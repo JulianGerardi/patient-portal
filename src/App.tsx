@@ -3,6 +3,7 @@ import { Toaster } from '@/components/ui/toaster'
 import { PortalProvider } from '@/data/store'
 import { MejorasProvider } from '@/data/mejoras'
 import { PortalShell } from '@/components/layout/PortalShell'
+import { TituloPagina } from '@/lib/titulo'
 import Login from '@/pages/auth/Login'
 import { ForgotPassword, SelectPatient, SignUp } from '@/pages/auth/flujos'
 import Overview from '@/pages/Overview'
@@ -21,6 +22,7 @@ export default function App() {
     <PortalProvider>
       <MejorasProvider>
       <Router>
+        <TituloPagina />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />

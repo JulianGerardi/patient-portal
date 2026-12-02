@@ -17,7 +17,6 @@ import { BarraAvance, Card, InnerCard, SOBRE_HOJA, SectionHeader } from '@/compo
 import { Alert } from '@/components/ui/alert'
 import { usePortal } from '@/data/store'
 import { useMejora } from '@/data/mejoras'
-import { control } from '@/components/patients/form'
 import { fecha, moneda, type Caso, type Plan } from '@/data/portal'
 
 /* Lista con la card de plan de la app (Julián, 2026-12-02) y detalle de Figma 3804:860445 (design-reference/portal.md, 4d). */
@@ -149,8 +148,7 @@ export function TreatmentDetail() {
   const plan = planes.find((p) => p.id === id)
   const [tab, setTab] = useState(() => plan?.casos.find((c) => c.estado === 'Pending')?.id ?? plan?.casos[0]?.id ?? '')
   const [decision, setDecision] = useState<{ caso: Caso; d: 'Accepted' | 'Discarded' } | null>(null)
-  const comparar = useMejora('G')
-  const [firmaRechazo, setFirmaRechazo] = useState('')
+  const comparar = useMejora('simple')
 
   if (!plan) return <Card><EmptyState icon={Archive} title="Treatment plan not found" accion={{ label: 'Back to treatment plans', onClick: () => navigate('/treatments') }} className="py-16" /></Card>
 
@@ -203,10 +201,8 @@ export function TreatmentDetail() {
           title={decision.d === 'Accepted' ? 'Accept this treatment plan?' : 'Discard this treatment plan?'}
           tone={decision.d === 'Accepted' ? 'primary' : 'danger'}
           confirmLabel={decision.d === 'Accepted' ? 'Accept' : 'Discard'}
-          onCancel={() => { setDecision(null); setFirmaRechazo('') }}
-          confirmDisabled={comparar && decision.d === 'Discarded' && firmaRechazo.trim().length < 3}
+          onCancel={() => setDecision(null)}
           onConfirm={() => {
-            setFirmaRechazo('')
             decidirCaso(plan.id, decision.caso.id, decision.d)
             aviso.ok(decision.d === 'Accepted'
               ? otras.length > 0
@@ -225,12 +221,6 @@ export function TreatmentDetail() {
             : ultimoPendiente
               ? 'This will discard all options in the group and complete your treatment decisions. The corresponding consent forms will be sent to you.'
               : 'You will no longer be able to choose it.'}
-          {comparar && decision.d === 'Discarded' && (
-            <label className="mt-3 flex flex-col gap-1.5">
-              <span className="text-[12px] font-semibold text-ink">Declining treatment may affect your oral health. Type your full name to sign.</span>
-              <input value={firmaRechazo} onChange={(e) => setFirmaRechazo(e.target.value)} placeholder={paciente.nombre} aria-label="Type your full name to sign" className={cn(control(), 'h-9 px-3')} />
-            </label>
-          )}
         </ConfirmDialog>
       )}
     </>

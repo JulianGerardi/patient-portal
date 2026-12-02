@@ -4,7 +4,7 @@
 const D: Record<string, string> = {
   // Shell, menú y panel del paciente
   'Patient Portal': 'Portal del paciente', 'Patient portal': 'Portal del paciente', Overview: 'Inicio', Documents: 'Documentos',
-  Questionnaires: 'Cuestionarios', Questionnaire: 'Cuestionario', 'Treatment plans': 'Tratamientos', Notifications: 'Notificaciones',
+  Questionnaires: 'Cuestionarios', Questionnaire: 'Cuestionario', 'Treatment plans': 'Tratamientos', Notifications: 'Notificaciones', 'Skip to main content': 'Ir al contenido',
   'Patient information': 'Datos del paciente', General: 'General', Contact: 'Contacto', Gender: 'Género', DOB: 'Fecha de nacimiento',
   Language: 'Idioma', Phone: 'Teléfono', 'Email address': 'Correo electrónico', Address: 'Dirección', Female: 'Femenino', Male: 'Masculino',
   English: 'Inglés', Active: 'Activo', 'Log out': 'Cerrar sesión', 'Collapse patient menu': 'Achicar el menú', 'Expand patient menu': 'Abrir el menú',
@@ -93,6 +93,8 @@ const fechaEs = (s: string) => s
   .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})\b/g, (_, m, d) => `${d} ${MESES[m]}`)
 
 const REGLAS: [RegExp, (...m: string[]) => string][] = [
+  [/^Need help\? (.+)$/, (_, t) => `¿Necesitás ayuda? ${t}`],
+  [/^Notifications (\d+) unread$/, (_, n) => `Notificaciones, ${n} sin leer`],
   [/^(\d+) of (\d+) steps completed(.*)$/, (_, a, b, r) => `${a} de ${b} pasos completados${r}`],
   [/^(\d+) of (\d+) done$/, (_, a, b) => `${a} de ${b} listos`],
   [/^(\d+) of (\d+)$/, (_, a, b) => `${a} de ${b}`],

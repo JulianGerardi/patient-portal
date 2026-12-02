@@ -62,7 +62,7 @@ export function Item({ lead, nombre, pill, detalle, accion }: { lead: ReactNode;
 
 /** Un documento como tarjeta: el Overview y la lista de Documents en el celular, donde la tabla no entra. */
 export function TarjetaDocumento({ d, onAbrir, verVencido }: { d: Documento; onAbrir: () => void; verVencido?: boolean }) {
-  const conVence = useMejora('A')
+  const conVence = useMejora('simple')
   return (
     <Item
       lead={<span className={cn(CAJA_ICONO, 'size-8')}><FileText className="size-4" /></span>}

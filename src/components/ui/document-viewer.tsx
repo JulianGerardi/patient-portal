@@ -64,7 +64,7 @@ export function DocumentViewer({
             )}
           </header>
 
-          <div className="min-h-0 flex-1 overflow-y-auto bg-surface-muted px-3 py-5 sm:px-6 sm:py-8">
+          <div tabIndex={0} role="region" aria-label="Document" className="min-h-0 flex-1 overflow-y-auto bg-surface-muted px-3 py-5 outline-none focus-visible:ring-2 focus-visible:ring-dash-blue focus-visible:ring-inset sm:px-6 sm:py-8">
             <div className="mx-auto w-full max-w-[900px]">
               {loading ? (
                 <p role="status" className="flex min-h-[360px] flex-col items-center justify-center gap-2 text-[13px] text-ink-muted">

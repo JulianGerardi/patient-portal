@@ -77,7 +77,7 @@ function PreguntaCampo({ p, valor, onChange, error }: { p: Pregunta; valor: stri
 
 function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   const { avance, guardarPaso, guardarBorrador } = usePortal()
-  const autoguardado = useMejora('B')
+  const autoguardado = useMejora('simple')
   const [borrador, setBorrador] = useState<'guardando' | 'guardado' | null>(null)
   const av = avance(q.id)
   const [paso, setPaso] = useState(Math.min(av.pasosHechos, q.pasos.length - 1))
@@ -172,7 +172,7 @@ function FilaCuestionario({ q, activo, onElegir }: { q: Cuestionario; activo: bo
   const av = avance(q.id)
   const hechos = av.enviado ? q.pasos.length : av.pasosHechos
   const estado: Estado = av.enviado ? 'Completed' : hechos > 0 ? 'In Progress' : 'Pending'
-  const conVence = useMejora('A')
+  const conVence = useMejora('simple')
   return (
     <li data-fluido="" className="relative">
       <button
@@ -200,7 +200,7 @@ export default function Questionnaires() {
   const { cuestionarios } = usePortal()
   const [params, setParams] = useSearchParams()
   const elegido = cuestionarios.find((q) => q.id === params.get('q'))
-  const conVence = useMejora('A')
+  const conVence = useMejora('simple')
   const elegir = (id: string | null) => setParams(id ? { q: id } : {})
   const formulario = useRef<HTMLDivElement>(null)
   /* En celular y tablet la lista y el panel del paciente quedan arriba: se baja directo al formulario. */

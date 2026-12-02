@@ -37,7 +37,7 @@ function Campana() {
   const ultimas = [...notificaciones].sort((a, b) => a.hace - b.hace).slice(0, EN_CAMPANA)
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={sinLeer.length ? `Notifications (${sinLeer.length} unread)` : 'Notifications'} className={BOTON_BARRA}>
+      <DropdownMenuTrigger aria-label={sinLeer.length ? `Notifications ${sinLeer.length} unread` : 'Notifications'} className={BOTON_BARRA}>
         <BellDot className="size-5" />
         <Globo n={sinLeer.length} texto={['unread notification', 'unread notifications']} aviso sinTooltip className="absolute -top-0.5 -right-0.5" />
       </DropdownMenuTrigger>
@@ -83,7 +83,7 @@ function Campana() {
 function Topbar() {
   const navigate = useNavigate()
   const { paciente, salir } = usePortal()
-  const idiomas = useMejora('H')
+  const idiomas = useMejora('simple')
   const { espanol, setEspanol } = useVista()
   return (
     <header className="h-16 shrink-0 border-b border-line-soft bg-surface">
@@ -97,6 +97,13 @@ function Topbar() {
         </Link>
         <TooltipProvider delayDuration={150}>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            {/* Easy read, WCAG 3.2.6: la ayuda siempre en el mismo lugar. */}
+            {idiomas && (
+              <a href={`tel:${CLINICA.telefono.replace(/\D/g, '')}`}
+                className="flex h-8 items-center gap-1.5 rounded-md border border-line px-2 text-[12px] font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue">
+                <Phone className="size-3.5 text-dash-blue" /><span className="max-sm:sr-only">Need help? {CLINICA.telefono}</span>
+              </a>
+            )}
             {idiomas && (
               <span data-no-traducir className="flex h-8 items-center rounded-md border border-line p-0.5 text-[11px] font-semibold" role="group" aria-label="Language">
                 {(['EN', 'ES'] as const).map((l) => (
@@ -217,7 +224,7 @@ function PatientPanel() {
         <div className="relative">
           <Avatar initials={inicialesDe(paciente.nombre)} size={62} className={cn(colapsado && 'lg:size-9 lg:text-[13px]')} />
           {colapsado && conTooltip(`${paciente.nombre} · Active · ${paciente.edad} years`, (
-            <span tabIndex={0} aria-label={`${paciente.nombre}, Active, ${paciente.edad} years`} className="absolute right-0 bottom-0 hidden size-3 rounded-full border-2 border-surface bg-green lg:block" />
+            <span tabIndex={0} role="img" aria-label={`${paciente.nombre}, Active, ${paciente.edad} years`} className="absolute right-0 bottom-0 hidden size-3 rounded-full border-2 border-surface bg-green lg:block" />
           ))}
         </div>
         <div className={cn('aparecer flex min-w-0 flex-col items-start gap-1.5 lg:items-center', colapsado && 'lg:hidden')}>
@@ -317,10 +324,11 @@ export function PortalShell() {
   const completa = /^\/(documents|treatments)\/.+/.test(pathname)
   return (
     <div className="flex min-h-svh flex-col bg-page-background pt-(--alto-mejoras,0px)">
+      <a href="#contenido" className="sr-only z-[70] rounded-md bg-dash-blue px-4 py-2.5 text-[13px] font-semibold text-white focus:not-sr-only focus:fixed focus:top-[calc(var(--alto-mejoras,0px)+8px)] focus:left-3">Skip to main content</a>
       <MejorasTabs />
       <Topbar />
       <BannerTareas />
-      <main className="revelar flex-1">
+      <main id="contenido" tabIndex={-1} className="revelar flex-1 outline-none">
         {completa ? <Outlet /> : (
           <div className={cn(CONTENEDOR_PAGINA, 'flex flex-col gap-5 lg:flex-row')}>
             <PatientPanel />

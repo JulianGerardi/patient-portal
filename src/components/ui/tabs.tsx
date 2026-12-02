@@ -136,7 +136,7 @@ export function Tabs<T extends string>({
             role="tab"
             aria-selected={activa}
             /* El lector oye "All (9)": el contador es sólo el dibujo. */
-            aria-label={t.count && typeof (t.label ?? t.value) === 'string' ? `${t.label ?? t.value} (${t.count})` : undefined}
+            aria-label={t.count && typeof (t.label ?? t.value) === 'string' ? `${t.label ?? t.value} ${t.count}` : undefined}
             tabIndex={activa ? 0 : -1}
             disabled={t.disabled}
             onClick={() => onChange(t.value)}

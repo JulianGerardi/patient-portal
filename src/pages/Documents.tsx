@@ -26,7 +26,7 @@ export default function Documents() {
   const navigate = useNavigate()
   const { documentos } = usePortal()
   /* Lo que espera firma va primero; después, lo más nuevo. */
-  const conVence = useMejora('A')
+  const conVence = useMejora('simple')
   const filas = [...documentos].sort((a, b) => Number(b.estado === 'Pending') - Number(a.estado === 'Pending') || (conVence ? porVencimiento(a.vence, b.vence) : 0) || b.creado.localeCompare(a.creado))
   const columnas = conVence ? [...COLUMNAS.slice(0, 4), VENCE, ...COLUMNAS.slice(4)] : COLUMNAS
   const abrir = (d: Documento) => navigate(`/documents/${d.id}`)
@@ -46,6 +46,7 @@ export default function Documents() {
       </div>
       <div className="max-sm:hidden">
       <DataTable
+        ariaLabel="Documents"
         columns={columnas}
         rows={filas}
         rowKey={(d) => d.id}

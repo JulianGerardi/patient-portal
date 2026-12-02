@@ -24,7 +24,7 @@ export default function DocumentDetail() {
   const doc = documentos.find((d) => d.id === id)
   const [firmar, setFirmar] = useState(false)
   const [rechazar, setRechazar] = useState(false)
-  const firmaFacil = useMejora('F')
+  const firmaFacil = useMejora('simple')
 
   if (!doc) return (
     <EmptyState icon={FileX} title="Document not found" detail="It may have been removed by the clinic." accion={{ label: 'Back to documents', onClick: () => navigate('/documents') }} className="py-16" />

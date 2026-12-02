@@ -159,20 +159,33 @@ Relationships & Billing, el botón Clinical Mode y los lápices de General / Con
 | GitHub Pages | Repo `JulianGerardi/patient-portal` y `.github/workflows/deploy-pages.yml` como el de red-clone (`vite build --base=/patient-portal/` con `VITE_HASH_ROUTER`, rama `gh-pages`): https://juliangerardi.github.io/patient-portal/ |
 | Link | Build de una sola página (`vite.config.single.ts`, IIFE, imágenes en línea) publicado como Artifact. `sessionStorage` va en try/catch porque en el iframe del Artifact puede no existir. |
 
-## 4f. Research: mejoras de otras plataformas (2026-12-02)
+## 4f. WCAG 2.2: base AA + cuatro propuestas (2026-12-02)
 
-**Julián: "todas, pero sumalas como tabs en la app de ahora así veo".** Arriba de todo va una tira fija, "Research preview" (`layout/MejorasTabs.tsx`, datos en `data/mejoras.tsx`), con estas pestañas: **Current** (el portal como estaba), **A–H**, una por mejora, y **All**, con todas juntas. La elegida se guarda en `localStorage` (`pp-mejora`) y te lleva a la pantalla donde se ve. La altura de la tira se guarda en `--alto-mejoras`, y el portal, `ui/drawer` y `ui/document-viewer` arrancan debajo de ella. Si se saca la tira, esa variable vale 0 y no hay nada más que tocar. Para estudiar las mejoras se revisaron MyChart, Curve, Denticon, Dental Intelligence, NexHealth, Dentrix Ascend, Dentally y la guía de HHS/AHRQ.
+**Julián, sobre las mejoras A–H del research: "no veo mucho la diferencia, deberían ser propuestas diferentes; me gustaría aplicar la WCAG".** Por eso las ocho pestañas se reemplazaron por cuatro propuestas de accesibilidad que se distinguen a la vista. Lo útil de A–H quedó dentro de *Easy read*, salvo la firma escrita para descartar un plan de G: se sacó porque es una barrera.
 
-| Pestaña | Qué cambia | Dónde |
+**Base (todas las vistas, también Current), auditada con axe-core 4 sobre las 8 pantallas a 1440, 375 y 320 px. Resultado: 0 violaciones de WCAG 2.2 A/AA.**
+
+| SC | Arreglo |
+| --- | --- |
+| 1.4.3 Contraste | `--color-ink-muted` pasa a #5e5e67, `--color-ink-faint` a #6d6d76 y `--color-ink-slate` a #5f6b7d. Ahora pasan 4.5:1 sobre blanco y sobre `surface-muted`. Antes faint daba 2.56:1 y muted daba 4.39:1 sobre gris. |
+| 1.3.1 Info y relaciones | En `ui/data-table`, encabezado y filas quedan dentro de un `role="table"` con nombre (prop `ariaLabel`) y la celda de acciones lleva `role="cell"`. El paginador queda afuera de la tabla. |
+| 2.5.3 Nombre con la etiqueta | Los nombres accesibles ahora contienen el texto visible: campana "Notifications 4 unread", tabs "Inbox 8" (`ui/tabs`) y "Need help?". |
+| 2.1.1 Teclado | El cuerpo de `ui/document-viewer` es una región con foco (`tabIndex=0`, "Document"), así que se puede bajar con las flechas. |
+| 2.4.1 Saltar bloques | Al primer Tab aparece "Skip to main content", que lleva a `<main id="contenido">`. |
+| 2.4.2 Título de página | Cada pantalla tiene su título, por ejemplo "Documents · Patient Portal" (`lib/titulo.tsx`). |
+| 2.4.11 Foco no tapado | `scroll-padding-top` con la altura de la tira fija. |
+| 4.1.2 Nombre, rol, valor | El punto verde de estado del paciente es `role="img"` con su etiqueta. |
+
+`ui/data-table`, `ui/tabs`, `ui/document-viewer` y los tokens de `index.css` son copia de red-clone: estos arreglos hay que llevarlos allá.
+
+**Las propuestas** viven en la tira fija de arriba, "WCAG 2.2 proposals" (`layout/MejorasTabs.tsx`, datos en `data/mejoras.tsx`, `localStorage` `pp-propuesta`). Pestañas: Current / 1–4 / All. Cada pestaña muestra los criterios que cubre.
+
+| Propuesta | SC | Qué se ve |
 | --- | --- | --- |
-| A · Due dates | Cada cuestionario y documento muestra cuándo vence: Due today, tomorrow, in N days o la fecha. A 3 días o menos el aviso pasa a ámbar. Las listas van ordenadas por vencimiento. | Overview, Questionnaires y Documents (columna Due) |
-| B · Autosave | Las respuestas se guardan mientras escribís, a los 500 ms, con un aviso de "Saving…" / "Draft saved". Si salís a mitad de un paso no se pierde nada. | Cuestionario |
-| C · Larger text | En el celular todo el texto sube 2 px: `[data-texto-grande]` en `index.css`, sólo debajo de 640 px. | Todo el portal |
-| D · Calendar & map | Cada turno tiene "Add to calendar", que baja un `.ics`, y "Get directions", que abre Google Maps. | Appointments del Overview |
-| E · Before your visit | Una lista de lo que hay que hacer antes del próximo turno: confirmar el turno y los cuestionarios y documentos que vencen antes de esa fecha. Tiene barra de avance y termina en "All set". Es como el eCheck-In de MyChart. | Arriba del Overview |
-| F · Easy sign | Un drawer de firma con "Sign with Face ID" (simulado) o con firma dibujada o escrita, más el "I agree". No pide contraseña. | `/documents/:id` |
-| G · Compare options | Las opciones del plan se ven lado a lado, con lo que paga el paciente, las visitas y la diferencia contra la recomendada, en lugar de las Tabs. Para descartar el plan hay que escribir el nombre completo. | `/treatments/:id` |
-| H · Español | Todo el portal en castellano, con el switch EN / ES en el topbar. Lo traduce `layout/Traductor.tsx` sobre el DOM, con el diccionario de `lib/espanol.ts`, y al apagarlo deja todo como estaba. | Todo el portal |
+| 1 · High contrast | 1.4.6 (AAA), 1.4.11, 1.4.1, 2.4.13 | Texto y estados a 7:1: axe `color-contrast-enhanced` pasa en los 116 textos del Overview. Las sombras se reemplazan por bordes sólidos de 1,5 px, los links van subrayados y el foco es un anillo negro de 3 px con halo amarillo. Todo sale de `[data-alto-contraste]` en `index.css`. |
+| 2 · Large & touch | 1.4.4, 1.4.12, 2.5.5 (AAA) | El texto sube 3 px en todas las pantallas, el interlineado pasa a 1,5 y todo botón, link o campo tiene 44 px de alto (los de sólo ícono, también de ancho). En el celular el banner conserva sus botones de 24 px con el toque de 44 px, porque si no el título no entra. Sale de `[data-texto-grande]`. |
+| 3 · Easy read | 3.3.7, 3.3.8, 3.2.6, 3.3.2, 3.1 | "Before your visit" con lo que hay que hacer antes del turno y vencimientos en palabras ("Due in 3 days"). El cuestionario se guarda solo (3.3.7). Se firma con Face ID o con la firma dibujada o escrita, sin contraseña (3.3.8; arrastrar tiene la alternativa de escribir, 2.5.7). Hay ayuda "Need help? (555) 210-4400" siempre en el mismo lugar del topbar (3.2.6). También: calendario y mapa en los turnos, las opciones del plan lado a lado y EN / ES (`layout/Traductor.tsx` + `lib/espanol.ts`). |
+| 4 · Screen reader view | 1.3.1, 2.4.1, 2.4.3, 2.4.6, 4.1.2 | `layout/VistaLector.tsx` dibuja sobre la pantalla lo que oye un lector: landmarks en violeta punteado, títulos en naranja (H1, H2…) y el orden de Tab con números. Abajo, una barra dice lo que anunciaría el lector al llegar a cada control, por ejemplo "button, Log out" o "link, Review and sign". Es para revisar la estructura con el equipo; no es una función para el paciente. |
 
 ## 5. Para validar
 

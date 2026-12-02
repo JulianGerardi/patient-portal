@@ -57,7 +57,7 @@ export function DataTable<T>({
   columns, rows, rowKey, rowLabel, selectable, rowActions, onRowClick, rowDetail, defaultExpanded, reorder,
   search, filter, columnPicker, hiddenColumns, resizable, actions, toolbarStart,
   llenar, pageSize: pageSizeInicial = 10, pageSizeOptions = FILAS_POR_PAGINA,
-  density = 'regular', selected, onSelectedChange,
+  density = 'regular', selected, onSelectedChange, ariaLabel,
   loading, error, disabled, isRowDisabled,
   empty = { title: 'No results', detail: 'Try a different search or filter.' },
 }: {
@@ -102,6 +102,8 @@ export function DataTable<T>({
   /** Opciones de "Rows per page" en el pie; por defecto 10, 25 y 50 (tablas estandarizadas v2, 2026-11-24). */
   pageSizeOptions?: number[]
   density?: keyof typeof ALTO_FILA
+  /** El nombre de la tabla para el lector de pantalla (WCAG 1.3.1). */
+  ariaLabel?: string
   empty?: { icon?: LucideIcon; title: string; detail?: string }
   /** Cargando: filas grises en lugar de datos, y nada se puede tocar. */
   loading?: boolean
@@ -279,6 +281,8 @@ export function DataTable<T>({
       >
         <div ref={cuerpo} {...hover.handlers} style={{ minWidth: minimo }} className={cn('relative', recienCargada && 'revelar-items', llenar && 'lg:flex lg:flex-1 lg:flex-col')}>
           <Deslizador estado={hover.estado} className="bg-surface-muted" />
+          {/* WCAG 1.3.1: encabezado y filas son la tabla; el pie (paginador) queda afuera. */}
+          <div role="table" aria-label={ariaLabel} className="contents">
           <div role="row" data-tabla-header className={cn('group/fila flex h-11 gap-3', TABLA_ENCABEZADO)}>
             {reorder && <span className="w-5 shrink-0" aria-hidden />}
             {rowDetail && <span className="w-4 shrink-0" aria-hidden />}
@@ -397,6 +401,7 @@ export function DataTable<T>({
                     {relleno}
                     {rowActions && (
                       <div
+                        role="cell"
                         className={cn('flex w-14 shrink-0 justify-end', fijo && cn(fijo, FIJO_ALTO[density], 'items-center bg-surface',
                           elegida ? 'bg-dash-count-bg' : abierta ? 'bg-surface-subtle' : alHacerClic && 'group-hover/fila:bg-surface-muted group-focus-visible/fila:bg-surface-muted'))}
                         onClick={(e) => e.stopPropagation()}
@@ -414,6 +419,7 @@ export function DataTable<T>({
             })
           )}
 
+          </div>
           {filtradas.length > 0 && !loading && !error && (
             <PieTabla
               /* Fijo al ancho que se ve: con la tabla más ancha que la pantalla (celular), Rows per page y el paginador no

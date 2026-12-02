@@ -1,39 +1,38 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
-/* Las mejoras del research (design-reference/portal.md, "Research"): cada una se prende desde su pestaña para compararla
-   con el portal actual; "All" las prende juntas. */
-export type IdMejora = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H'
-export type Vista = 'actual' | 'todas' | IdMejora
+/* Las propuestas de accesibilidad (design-reference/portal.md, "WCAG"): cada una se prende desde su pestaña para
+   compararla con el portal actual; "All" las prende juntas. */
+export type IdPropuesta = 'contraste' | 'grande' | 'simple' | 'lector'
+export type Vista = 'actual' | 'todas' | IdPropuesta
 
-export const MEJORAS: { id: IdMejora; tab: string; detalle: string; ruta: string }[] = [
-  { id: 'A', tab: 'Due dates', detalle: 'Due dates on questionnaires and documents, most urgent first.', ruta: '/questionnaires' },
-  { id: 'B', tab: 'Autosave', detalle: 'Answers save while you type: leave mid-step and nothing is lost.', ruta: '/questionnaires?q=q1' },
-  { id: 'C', tab: 'Larger text', detalle: 'Bigger text on phones (2 px more across the portal). Try it at phone width.', ruta: '/' },
-  { id: 'D', tab: 'Calendar & map', detalle: 'Add to calendar and Get directions on each appointment.', ruta: '/' },
-  { id: 'E', tab: 'Before your visit', detalle: 'Everything due before the next appointment in one checklist.', ruta: '/' },
-  { id: 'F', tab: 'Easy sign', detalle: 'Sign with Face ID, by drawing or typing your name, without the password.', ruta: '/documents/d1' },
-  { id: 'G', tab: 'Compare options', detalle: 'Treatment options side by side, and declining asks for a signature.', ruta: '/treatments/p1' },
-  { id: 'H', tab: 'Español', detalle: 'The portal in Spanish, with the EN / ES switch in the top bar.', ruta: '/' },
+export const PROPUESTAS: { id: IdPropuesta; n: number; tab: string; criterios: string; detalle: string; ruta: string }[] = [
+  { id: 'contraste', n: 1, tab: 'High contrast', criterios: '1.4.6 · 1.4.11 · 1.4.1 · 2.4.13', detalle: 'Text at 7:1 (AAA), solid borders instead of shadows, underlined links and a thick yellow and black focus ring.', ruta: '/' },
+  { id: 'grande', n: 2, tab: 'Large & touch', criterios: '1.4.4 · 1.4.12 · 2.5.5', detalle: 'Text 3 px bigger on every screen, 1.5 line height and 44 px targets for every button and link.', ruta: '/' },
+  { id: 'simple', n: 3, tab: 'Easy read', criterios: '3.3.7 · 3.3.8 · 3.2.6 · 3.3.2', detalle: 'One checklist before the visit, clear due dates, autosave, sign without a password, help always in the same place, options side by side and Spanish.', ruta: '/' },
+  { id: 'lector', n: 4, tab: 'Screen reader view', criterios: '1.3.1 · 2.4.1 · 2.4.3 · 4.1.2', detalle: 'Draws what a screen reader hears: landmarks, headings and tab order. Press Tab to hear each control.', ruta: '/' },
 ]
 
-const CLAVE = 'pp-mejora'
-const leer = (): Vista => { try { return (localStorage.getItem(CLAVE) as Vista) || 'actual' } catch { return 'actual' } }
+const CLAVE = 'pp-propuesta'
+const VALIDAS: Vista[] = ['actual', 'todas', ...PROPUESTAS.map((p) => p.id)]
+const leer = (): Vista => {
+  try { const v = localStorage.getItem(CLAVE) as Vista; return VALIDAS.includes(v) ? v : 'actual' } catch { return 'actual' }
+}
 
 type Estado = { vista: Vista; setVista: (v: Vista) => void; espanol: boolean; setEspanol: (v: boolean) => void }
-const Ctx = createContext<Estado>({ vista: 'actual', setVista: () => {}, espanol: true, setEspanol: () => {} })
+const Ctx = createContext<Estado>({ vista: 'actual', setVista: () => {}, espanol: false, setEspanol: () => {} })
 
 export function MejorasProvider({ children }: { children: ReactNode }) {
   const [vista, setVista] = useState<Vista>(leer)
-  /* Mejora H: el EN / ES del topbar. */
-  const [espanol, setEspanol] = useState(true)
+  /* Easy read: el EN / ES del topbar. */
+  const [espanol, setEspanol] = useState(false)
   useEffect(() => { try { localStorage.setItem(CLAVE, vista) } catch { /* sin almacenamiento */ } }, [vista])
   return <Ctx.Provider value={{ vista, setVista, espanol, setEspanol }}>{children}</Ctx.Provider>
 }
 
 export const useVista = () => useContext(Ctx)
 
-/** ¿Está prendida esta mejora? */
-export function useMejora(id: IdMejora) {
+/** ¿Está prendida esta propuesta? */
+export function useMejora(id: IdPropuesta) {
   const { vista } = useContext(Ctx)
   return vista === 'todas' || vista === id
 }
