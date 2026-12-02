@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Archive, ArrowRight, BellDot, Calendar, CheckCheck, ChevronDown, ClipboardList, FileText, Languages, LogOut, Mail, MapPin,
-  IdCard, PanelLeftClose, PanelLeftOpen, PanelTop, Phone, PersonStanding, type LucideIcon,
+  IdCard, Menu, PanelLeftClose, PanelLeftOpen, PanelTop, Phone, PersonStanding, X, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ANCHO_PAGINA, CAJA_ICONO, CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL } from '@/lib/estilos'
@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
+import { RailApp, useMenuApp } from './MenuApp'
 
 const BOTON_BARRA = 'relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink'
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
@@ -76,12 +77,17 @@ function Campana() {
   )
 }
 
-function Topbar() {
+function Topbar({ menu }: { menu?: { abierto: boolean; onToggle: () => void } }) {
   const navigate = useNavigate()
   const { paciente, salir } = usePortal()
   return (
     <header className="h-16 shrink-0 border-b border-line-soft bg-surface">
       <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-3 px-4 sm:px-6')}>
+        {menu && (
+          <button type="button" onClick={menu.onToggle} aria-label={menu.abierto ? 'Close menu' : 'Open menu'} aria-expanded={menu.abierto} className={cn(BOTON_BARRA, '-ml-1 md:hidden')}>
+            {menu.abierto ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        )}
         <Link to="/" className="flex min-w-0 items-center gap-2.5">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-dash-blue text-[13px] font-semibold text-white">{CLINICA.iniciales}</span>
           <span className="flex min-w-0 flex-col leading-tight">
@@ -157,7 +163,7 @@ function useColapso() {
 }
 
 /** El panel izquierdo del paciente de red-clone (PatientSidePanel): activo y hover se deslizan y colapsa a un riel de íconos. */
-function PatientPanel() {
+function PatientPanel({ sinMenu }: { sinMenu?: boolean }) {
   const { paciente } = usePortal()
   const { pathname } = useLocation()
   const [colapsado, alternar] = useColapso()
@@ -213,7 +219,7 @@ function PatientPanel() {
         </div>
       </div>
 
-      <div className="relative mt-3 lg:mt-0">
+      {!sinMenu && <div className="relative mt-3 lg:mt-0">
         <nav ref={lista} {...hover.handlers} aria-label="Patient portal" className={cn('relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0', colapsado && 'lg:mt-2 lg:items-center lg:gap-1')}>
           <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActivo }} className="rounded-md bg-surface-muted max-lg:hidden" />
           <Deslizador estado={indicador} velocidad="lenta" className="rounded-md bg-dash-blue max-lg:hidden" />
@@ -247,7 +253,7 @@ function PatientPanel() {
           })}
         </nav>
         <span aria-hidden className="pointer-events-none absolute top-0 right-0 h-full w-8 bg-gradient-to-l from-surface to-transparent lg:hidden" />
-      </div>
+      </div>}
 
       {/* Colapsado, General y Contact se leen desde un popover (el IdCard de red-clone). */}
       {colapsado && (
@@ -285,21 +291,37 @@ function PatientPanel() {
 export function PortalShell() {
   const { sesion } = usePortal()
   const { pathname } = useLocation()
+  const menuApp = useMenuApp()
+  const [rail, setRail] = useState(false)
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  useEffect(() => { if (window.matchMedia('(max-width: 767px)').matches) setRail(false) }, [pathname])
   if (!sesion) return <Navigate to="/login" replace />
   /* El detalle de un documento ocupa la pantalla entera, sin el panel (como el visor del original). */
   const completa = /^\/(documents|treatments)\/.+/.test(pathname)
+  const contenido = (
+    <main className="revelar flex-1">
+      {completa ? <Outlet /> : (
+        <div className={cn(CONTENEDOR_PAGINA, 'flex flex-col gap-5 lg:flex-row')}>
+          <PatientPanel sinMenu={menuApp} />
+          <div className="min-w-0 flex-1"><Outlet /></div>
+        </div>
+      )}
+    </main>
+  )
+  /* ?menu=app: el rail de la app general a la izquierda y el panel del paciente sólo con sus datos (MenuApp.tsx). */
+  if (menuApp) return (
+    <div className="flex min-h-svh bg-page-background">
+      <RailApp expanded={rail} onClose={() => setRail(false)} onToggle={() => setRail((v) => !v)} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Topbar menu={{ abierto: rail, onToggle: () => setRail((v) => !v) }} />
+        {contenido}
+      </div>
+    </div>
+  )
   return (
     <div className="flex min-h-svh flex-col bg-page-background">
       <Topbar />
-      <main className="revelar flex-1">
-        {completa ? <Outlet /> : (
-          <div className={cn(CONTENEDOR_PAGINA, 'flex flex-col gap-5 lg:flex-row')}>
-            <PatientPanel />
-            <div className="min-w-0 flex-1"><Outlet /></div>
-          </div>
-        )}
-      </main>
+      {contenido}
     </div>
   )
 }

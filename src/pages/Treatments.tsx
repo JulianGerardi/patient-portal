@@ -13,7 +13,7 @@ import { DocumentHtml } from '@/components/ui/document-html'
 import { DocumentViewer } from '@/components/ui/document-viewer'
 import { hojaCaso } from '@/components/portal/hojas'
 import { aviso } from '@/components/ui/toaster'
-import { Card, InnerCard, SOBRE_HOJA, SectionHeader } from '@/components/portal/piezas'
+import { BarraAvance, Card, InnerCard, SOBRE_HOJA, SectionHeader } from '@/components/portal/piezas'
 import { Alert } from '@/components/ui/alert'
 import { usePortal } from '@/data/store'
 import { fecha, moneda, type Caso, type Plan } from '@/data/portal'
@@ -33,15 +33,6 @@ function Dato({ label, valor, icono: Icono }: { label: string; valor: string; ic
       <span className="mt-0.5 flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap text-ink tabular-nums">
         {Icono && <Icono className={ICONO_DATO} aria-hidden />} {valor}
       </span>
-    </span>
-  )
-}
-
-/** La barra de avance de `BarraAvance` (red-clone, TreatmentPlanList). */
-function BarraAvance({ valor, label }: { valor: number; label: string }) {
-  return (
-    <span className="block h-[3px] w-full overflow-hidden rounded-full bg-line" role="progressbar" aria-label={label} aria-valuenow={valor} aria-valuemin={0} aria-valuemax={100}>
-      <span className={cn('block h-full rounded-full', valor === 100 ? 'bg-dash-ok-fg' : 'bg-dash-blue')} style={{ width: `${valor}%` }} />
     </span>
   )
 }

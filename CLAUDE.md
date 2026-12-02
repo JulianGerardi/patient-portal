@@ -47,5 +47,5 @@ resetean al recargar.
 | `/notifications` | `pages/Notifications.tsx` (copia de red-clone), datos en `data/notificaciones.ts` |
 | `/questionnaires?q=` | `pages/Questionnaires.tsx` |
 | `/treatments`, `/treatments/:id` | `pages/Treatments.tsx` |
-| Shell (topbar, campana, panel del paciente colapsable) | `components/layout/PortalShell.tsx` |
+| Shell (topbar, campana, panel del paciente colapsable) | `components/layout/PortalShell.tsx`; opción `?menu=app` con el rail de la app en `components/layout/MenuApp.tsx` |
 | Estado (sesión, turnos, documentos, planes, cuestionarios) | `data/store.tsx`, mock en `data/portal.ts` |

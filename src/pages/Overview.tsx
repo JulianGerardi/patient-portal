@@ -15,7 +15,7 @@ import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { Card, InnerCard, NOMBRE_ESTADO_DOC, TONO_DOCUMENTO } from '@/components/portal/piezas'
+import { BarraAvance, Card, InnerCard, NOMBRE_ESTADO_DOC, TONO_DOCUMENTO } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { DERIVACIONES, HOY, fecha, type EstadoTurno, type Turno } from '@/data/portal'
@@ -122,15 +122,19 @@ export default function Overview() {
               const estado = estadoDe(q.id)
               const hechos = estado === 'Completed' ? q.pasos.length : p.avance(q.id).pasosHechos
               return (
-                <InnerCard key={q.id} className={cn('flex flex-col gap-1.5 p-3', spans[i])}>
+                <InnerCard key={q.id} className={cn('flex flex-col gap-2 p-3', spans[i])}>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-[13px] font-semibold text-ink">{q.nombre}</span>
+                    <span className="text-[12px] leading-4 font-semibold text-ink">{q.nombre}</span>
                     <Pill tone={TONO_CUESTIONARIO[estado]} size="sm" className="shrink-0">{estado}</Pill>
                   </div>
-                  <p className="text-[12px] leading-snug text-ink-muted">{q.descripcion}</p>
-                  <div className="mt-auto flex items-end justify-between gap-2 pt-1.5">
-                    <span className={cn('text-[11px]', estado === 'In Progress' ? 'text-dash-blue' : 'text-ink-muted')}>
-                      {estado === 'Pending' ? `Estimated time: ${q.minutos} min` : `${hechos} of ${q.pasos.length} steps completed`}
+                  <p className="text-[11px] leading-snug text-ink-muted">{q.descripcion}</p>
+                  {/* El avance como Progress de los workflows de la app (WorkflowProgress): BarraAvance y "N of M steps completed". */}
+                  <div className="mt-auto flex items-end gap-4 pt-1">
+                    <span className="min-w-0 flex-1">
+                      <BarraAvance valor={Math.round((hechos / q.pasos.length) * 100)} label={`${q.nombre} progress`} />
+                      <span className="mt-1.5 block text-[11px] text-ink-faint">
+                        {hechos} of {q.pasos.length} steps completed{estado === 'Pending' && ` · ${q.minutos} min`}
+                      </span>
                     </span>
                     <Button size="sm" variant={estado === 'Completed' ? 'secondary' : 'primary'} onClick={() => navigate(`/questionnaires?q=${q.id}`)}>
                       {estado === 'Pending' ? 'Start' : estado === 'In Progress' ? 'Continue' : 'View'}

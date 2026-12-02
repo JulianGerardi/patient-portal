@@ -11,7 +11,7 @@ import { Chip } from '@/components/ui/chip'
 import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
 import { EmptyState } from '@/components/ui/empty-state'
 import { aviso } from '@/components/ui/toaster'
-import { Card, SectionHeader } from '@/components/portal/piezas'
+import { BarraAvance, Card, SectionHeader } from '@/components/portal/piezas'
 import { usePortal, type Respuestas } from '@/data/store'
 import { type Cuestionario, type Pregunta } from '@/data/portal'
 
@@ -147,9 +147,7 @@ function FilaCuestionario({ q, activo, onElegir }: { q: Cuestionario; activo: bo
             <Pill tone={TONO[estado]} size="sm" className="shrink-0">{estado}</Pill>
           </span>
           <span className="mt-1 block text-[11px] text-ink-muted">{hechos} of {q.pasos.length} steps completed</span>
-          <span className="mt-2 block h-[3px] w-full overflow-hidden rounded-full bg-line" role="progressbar" aria-label={`${q.nombre} progress`} aria-valuenow={Math.round((hechos / q.pasos.length) * 100)} aria-valuemin={0} aria-valuemax={100}>
-            <span className={cn('block h-full rounded-full', estado === 'Completed' ? 'bg-dash-ok-fg' : 'bg-dash-blue')} style={{ width: `${(hechos / q.pasos.length) * 100}%` }} />
-          </span>
+          <span className="mt-2 block"><BarraAvance valor={Math.round((hechos / q.pasos.length) * 100)} label={`${q.nombre} progress`} /></span>
         </span>
       </button>
     </li>
