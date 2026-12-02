@@ -4,6 +4,7 @@ import {
   type Documento, type Plan, type Turno,
 } from './portal'
 import { NOTIFICACIONES, type EstadoNotificacion } from './notificaciones'
+import { tareasDe } from './tareas'
 import { ITEMS_INICIALES, type Categoria, type ClinicalItem } from './clinicalItems'
 
 const VACIA: Record<Categoria, ClinicalItem[]> = { Allergies: [], 'Medical conditions': [], Medication: [], 'Past surgery and hospitalization': [] }
@@ -26,6 +27,7 @@ function usePortalState() {
     q2: { respuestas: { mc1: 'No', mc2: 'Yes' }, pasosHechos: 1, enviado: false },
   })
   const [notis, setNotis] = useState(NOTIFICACIONES)
+  const [ocultas, setOcultas] = useState<string[]>([])
 
   const paciente = PACIENTES.find((p) => p.id === pacienteId) ?? PACIENTES[0]
   const delPaciente = <T extends { paciente: string }>(l: T[]) => l.filter((x) => x.paciente === paciente.id)
@@ -61,6 +63,13 @@ function usePortalState() {
         creado: HOY, estado: 'Pending', profesional: plan.profesional,
       }, ...l])
     },
+
+    /* El banner global: las tareas de ahora menos las sacadas con la X (siguen en la campana), como red-clone. */
+    tareas: tareasDe({
+      documentos: delPaciente(documentos), turnos: delPaciente(turnos), planes: delPaciente(planes), cuestionarios: delPaciente(CUESTIONARIOS),
+      empezado: (id) => (avances[id]?.enviado ? null : avances[id]?.pasosHechos ?? 0),
+    }).filter((t) => !ocultas.includes(t.id)),
+    ocultarDelBanner: (id: string) => setOcultas((xs) => (xs.includes(id) ? xs : [...xs, id])),
 
     cuestionarios: delPaciente(CUESTIONARIOS),
     avance: (id: string): Avance => avances[id] ?? { respuestas: {}, pasosHechos: 0, enviado: false },

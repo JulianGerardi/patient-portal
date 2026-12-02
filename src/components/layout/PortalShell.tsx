@@ -19,6 +19,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
+import { aviso } from '@/components/ui/toaster'
+import { NotificationBanner } from './NotificationBanner'
 
 const BOTON_BARRA = 'relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink'
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
@@ -282,6 +284,18 @@ function PatientPanel() {
   )
 }
 
+/** El banner de tareas de la app madre (AppShell de red-clone), debajo del topbar en todas las pantallas. */
+function BannerTareas() {
+  const { tareas, ocultarDelBanner } = usePortal()
+  const [cursor, setCursor] = useState(0)
+  return (
+    <NotificationBanner
+      items={tareas} cursor={Math.min(cursor, Math.max(0, tareas.length - 1))} onCursor={setCursor}
+      onOcultar={(id) => { ocultarDelBanner(id); setCursor((c) => Math.min(c, Math.max(0, tareas.length - 2))); aviso.info('Moved to notifications.') }}
+    />
+  )
+}
+
 export function PortalShell() {
   const { sesion } = usePortal()
   const { pathname } = useLocation()
@@ -292,6 +306,7 @@ export function PortalShell() {
   return (
     <div className="flex min-h-svh flex-col bg-page-background">
       <Topbar />
+      <BannerTareas />
       <main className="revelar flex-1">
         {completa ? <Outlet /> : (
           <div className={cn(CONTENEDOR_PAGINA, 'flex flex-col gap-5 lg:flex-row')}>

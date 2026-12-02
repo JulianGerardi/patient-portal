@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
 import { EmptyState } from '@/components/ui/empty-state'
-import { Alert } from '@/components/ui/alert'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { ShowMore } from '@/components/ui/show-more'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -78,7 +77,6 @@ export default function Overview() {
   // Sólo turnos de hoy en adelante y sin Waitlist (CON-3491).
   const turnos = p.turnos.filter((t) => t.fecha >= HOY && t.estado !== 'Waitlist').sort((a, b) => a.fecha.localeCompare(b.fecha))
   const docs = [...p.documentos].sort((a, b) => ORDEN_DOC[a.estado] - ORDEN_DOC[b.estado] || b.creado.localeCompare(a.creado))
-  const porFirmar = docs.filter((d) => d.estado === 'Pending').length
   const estadoDe = (id: string): EstadoCuestionario => p.avance(id).enviado ? 'Completed' : p.avance(id).pasosHechos > 0 ? 'In Progress' : 'Pending'
   const cuestionarios = [...p.cuestionarios].sort((a, b) => Number(estadoDe(a.id) === 'Completed') - Number(estadoDe(b.id) === 'Completed'))
   const spans = tramos(cuestionarios.length)
@@ -178,7 +176,6 @@ export default function Overview() {
             <EmptyState title="No documents pending." className="py-6" />
           ) : (
             <>
-              {porFirmar > 0 && <Alert title={`${porFirmar} ${porFirmar === 1 ? 'document' : 'documents'} waiting for your review`} />}
               <ShowMore total={docs.length} limit={4} label="documents" enCaja alPie className="flex flex-col gap-2">
                 {(n) => docs.slice(0, n).map((d) => (
                   <Item
