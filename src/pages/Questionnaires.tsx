@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, CircleCheck, Play, X } from 'lucide-react'
+import { ArrowLeft, Check, Play, X } from 'lucide-react'
 import { Deslizador, useHoverFluido } from '@/lib/movimiento'
 import { cn } from '@/lib/utils'
 import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TARJETA_CON_BARRA } from '@/lib/estilos'
@@ -86,7 +86,17 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   const ultimo = paso === q.pasos.length - 1
 
   if (av.enviado) return (
-    <EmptyState icon={CircleCheck} title="Thanks, it's submitted" accion={{ label: 'Back to the list', onClick: onSalir }} className="py-16" />
+    <div className="flex h-full min-h-[420px] flex-col items-center justify-center gap-3 text-center">
+      {/* El tilde entra como el de un paso completo (paso-check), suelta un anillo y se dibuja (tilde-dibuja). */}
+      <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-tint text-dash-blue motion-safe:animate-[paso-check_420ms_cubic-bezier(0.34,1.56,0.64,1)_both,estrella-anillo_800ms_ease-out_200ms]">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-7">
+          <circle cx="12" cy="12" r="10" />
+          <path d="m9 12 2 2 4-4" pathLength={1} className="[stroke-dasharray:1] motion-safe:animate-[tilde-dibuja_360ms_var(--ease-fluido)_260ms_both]" />
+        </svg>
+      </span>
+      <p className="text-sm font-bold text-ink">Thanks, it's submitted</p>
+      <button type="button" onClick={onSalir} className="h-9 rounded-md bg-dash-blue px-4 text-[13px] font-medium text-white transition-colors hover:bg-dash-blue-hover">Back to the list</button>
+    </div>
   )
 
   const guardar = () => {
