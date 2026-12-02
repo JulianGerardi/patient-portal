@@ -106,7 +106,7 @@ de Treatment Plan (3962:460050) y un "Overview (Desktop)" están en **🧪 Prueb
 
 | Tema | Rediseño |
 | --- | --- |
-| Login | Mapa de puntos (`components/auth/mapa.ts`, dotted-map) con 10 ciudades que laten; sin anillos blancos. El pulso sube asistente → paciente → dentista y el paciente late sólo cuando el pulso lo toca (t = 0.30). Fotos nuevas en `.webp` desde los recortes de 1024 px de Figma Flows (las mismas personas). |
+| Login | Globo de puntos que gira (`components/auth/Globo.tsx`, canvas) con grilla, ciudades que laten y arcos de red con un cometa, según la referencia de globestudio.app (MIT) que pasó Julián; rearmado acá porque su componente React es un iframe a su sitio. Puntos de tierra en `components/auth/mapa.ts` (esfera de Fibonacci filtrada con los países de dotted-map). El pulso sube asistente → paciente → dentista y el paciente late sólo cuando el pulso lo toca (t = 0.30). Fotos `.webp` desde los recortes de 1024 px de Figma Flows. |
 | Select patient | Lista de `LocationSelector`: `useHoverFluido` + `Deslizador`, avatar, nombre · relación, número · edad. |
 | Notificaciones | Campana de red-clone (últimas 5, "Mark all as read", "View all notifications") y página `/notifications` copiada de red-clone (Inbox / Unread). Datos en `data/notificaciones.ts`. |
 | Historia clínica | Sólo lectura: la maneja el dentista. `ClinicalPopover` sin `onAdd/onEdit/onDelete` no muestra lápiz, tacho ni "Add" (divergencia mínima de red-clone: los handlers son opcionales). |
