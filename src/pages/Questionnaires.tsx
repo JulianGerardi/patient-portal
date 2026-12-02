@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, CircleCheck, ClipboardList, History, Stethoscope, X } from 'lucide-react'
+import { ArrowLeft, Check, CircleCheck, Play, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { StepIndicator } from '@/components/ui/step-indicator'
 import { aviso } from '@/components/ui/toaster'
+import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { Card, InnerCard, SectionHeader } from '@/components/portal/piezas'
 import { usePortal, type Respuestas } from '@/data/store'
 import { type Cuestionario, type Pregunta } from '@/data/portal'
@@ -170,48 +171,71 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   )
 }
 
+/** La tarjeta del frame de Figma: play en círculo azul, nombre, pasos completados y la lista de pasos con su check. */
+function TarjetaCuestionario({ q, activo, onElegir }: { q: Cuestionario; activo: boolean; onElegir: () => void }) {
+  const { avance } = usePortal()
+  const av = avance(q.id)
+  return (
+    <button type="button" onClick={onElegir} aria-current={activo || undefined} className="rounded-lg text-left focus-visible:outline-2 focus-visible:outline-dash-blue">
+      <InnerCard className={cn('flex flex-col gap-2.5 p-3 transition-colors hover:bg-surface-muted', activo && TARJETA_SELECCIONADA)}>
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-dash-blue text-white">
+            {av.enviado ? <Check className="size-3.5" strokeWidth={3} /> : <Play className="size-3 translate-x-px fill-current" />}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-semibold text-ink">{q.nombre}</span>
+            <span className="block text-[11px] text-ink-muted">{av.enviado ? q.pasos.length : av.pasosHechos}/{q.pasos.length} steps completed</span>
+          </span>
+        </div>
+        <ul className="flex flex-col gap-1.5 border-t border-line-soft pt-2.5">
+          {q.pasos.map((paso, i) => {
+            const hecho = av.enviado || i < av.pasosHechos
+            return (
+              <li key={paso.nombre} className={cn('flex items-center gap-2 text-[11px]', hecho ? 'text-dash-ok-fg' : 'text-ink-muted')}>
+                {hecho ? <Check className="size-3 shrink-0 text-ink" strokeWidth={2.5} /> : <span aria-hidden className="mx-[3px] size-1.5 shrink-0 rounded-full bg-line" />}
+                <span className="truncate">{paso.nombre}</span>
+              </li>
+            )
+          })}
+        </ul>
+      </InnerCard>
+    </button>
+  )
+}
+
 export default function Questionnaires() {
-  const { cuestionarios, avance } = usePortal()
+  const { cuestionarios } = usePortal()
   const [params, setParams] = useSearchParams()
   const elegido = cuestionarios.find((q) => q.id === params.get('q'))
   const elegir = (id: string | null) => setParams(id ? { q: id } : {})
   useEffect(() => { if (elegido) window.scrollTo({ top: 0 }) }, [elegido])
 
-  const grupo = (nombre: Cuestionario['grupo'], Icon: typeof History, vacio: string) => {
+  const grupo = (nombre: Cuestionario['grupo'], vacio: string) => {
     const lista = cuestionarios.filter((q) => q.grupo === nombre)
     return (
       <Card className="flex flex-col gap-3 p-4">
-        <h2 className="flex items-center gap-2 text-[13px] font-bold text-ink"><Icon className="size-4 text-dash-blue" /> {nombre}</h2>
-        {lista.length === 0 ? <p className="py-3 text-center text-[11px] text-ink-faint">{vacio}</p> : lista.map((q) => {
-          const av = avance(q.id)
-          const activo = elegido?.id === q.id
-          return (
-            <button key={q.id} type="button" onClick={() => elegir(q.id)} aria-current={activo || undefined} className="rounded-lg text-left focus-visible:outline-2 focus-visible:outline-dash-blue">
-              <InnerCard className={cn('flex flex-col gap-1.5 p-3 transition-colors hover:bg-surface-muted', activo && TARJETA_SELECCIONADA)}>
-                <div className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 text-[13px] font-semibold text-ink">{q.nombre}</span>
-                  {av.enviado ? <Pill tone="success" size="sm">Submitted</Pill> : av.pasosHechos > 0 ? <Pill tone="info" size="sm">In progress</Pill> : <Pill tone="warning" size="sm">To do</Pill>}
-                </div>
-                <span className="text-[11px] text-ink-muted">{av.pasosHechos} of {q.pasos.length} {q.pasos.length === 1 ? 'step' : 'steps'} completed</span>
-              </InnerCard>
-            </button>
-          )
-        })}
+        <h2 className="text-[13px] font-bold text-ink">{nombre}</h2>
+        {lista.length === 0 ? <p className="py-3 text-center text-[11px] text-ink-faint">{vacio}</p>
+          : lista.map((q) => <TarjetaCuestionario key={q.id} q={q} activo={elegido?.id === q.id} onElegir={() => elegir(q.id)} />)}
       </Card>
     )
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <SectionHeader title="Questionnaires" />
-      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="flex flex-col gap-2">
+        <Breadcrumb items={[{ label: 'Overview', to: '/' }, { label: 'Questionnaire' }]} />
+        <SectionHeader title="Questionnaire" />
+        <p className="-mt-1 text-[13px] text-ink-muted">Complete encounter questionnaires for the active session, and keep profile questionnaires updated over time.</p>
+      </div>
+      <div className="grid gap-5 lg:grid-cols-[288px_minmax(0,1fr)]">
         <div className={cn('flex flex-col gap-5', elegido && 'max-lg:hidden')}>
-          {grupo('Encounter', Stethoscope, 'Nothing to answer for your next visit.')}
-          {grupo('Patient History', History, 'Your health history is up to date.')}
+          {grupo('Encounter', 'Nothing to answer for your next visit.')}
+          {grupo('Patient History', 'Your health history is up to date.')}
         </div>
         <Card className={cn('p-5 sm:p-6', !elegido && 'max-lg:hidden')}>
           {elegido ? <Formulario key={elegido.id} q={elegido} onSalir={() => elegir(null)} /> : (
-            <EmptyState icon={ClipboardList} title="Pick a questionnaire" detail="Choose one from the list to start or continue where you left off." className="py-16" />
+            <EmptyState title="No Questionnaire Selected" detail="Select a questionnaire from the left panel to complete encounter-specific questions or edit the patient profile forms." className="h-full min-h-[420px]" />
           )}
         </Card>
       </div>

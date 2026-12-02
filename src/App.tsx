@@ -8,6 +8,7 @@ import Overview from '@/pages/Overview'
 import Documents from '@/pages/Documents'
 import DocumentDetail from '@/pages/DocumentDetail'
 import Questionnaires from '@/pages/Questionnaires'
+import Notifications from '@/pages/Notifications'
 import { TreatmentDetail, TreatmentsList } from '@/pages/Treatments'
 
 /* Con VITE_HASH_ROUTER=1 las rutas van con # (para publicarlo como página estática). */
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="documents" element={<Documents />} />
             <Route path="documents/:id" element={<DocumentDetail />} />
             <Route path="questionnaires" element={<Questionnaires />} />
+            <Route path="notifications" element={<Notifications />} />
             <Route path="treatments" element={<TreatmentsList />} />
             <Route path="treatments/:id" element={<TreatmentDetail />} />
           </Route>

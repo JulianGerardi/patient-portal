@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Ban, Eraser, FileX, Eye, Signature } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { ANCHO_PAGINA } from '@/lib/estilos'
+import { useNavigate, useParams } from 'react-router-dom'
+import { Ban, Eraser, FileX, Signature } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
-import { Alert } from '@/components/ui/alert'
+import { DocumentViewer } from '@/components/ui/document-viewer'
+import { DocumentSheet } from '@/components/ui/document-sheet'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Drawer, DrawerActions, DrawerSection } from '@/components/ui/drawer'
@@ -102,56 +101,46 @@ function FirmaDrawer({ doc, onClose, onFirmado }: { doc: Documento; onClose: () 
   )
 }
 
-/** El documento como lo arma la clínica (encabezado, datos del paciente y secciones), igual al visor del original. */
-function Hoja({ doc, paciente, firma }: { doc: Documento; paciente: Paciente; firma: string | null }) {
-  const secciones = doc.tipo === 'Clinical note' ? [
+const SECCIONES: Record<string, { t: string; l: string[] }[]> = {
+  'Clinical note': [
     { t: 'Medical history', l: ['Past medical conditions: patient reports no known medical conditions.', 'Current medications: ibuprofen 400 mg as needed.', 'Known allergies: penicillin (hives).', 'Past surgeries and/or hospitalizations: none reported.'] },
     { t: 'Findings', l: ['Missing tooth #19. Bone level adequate for implant placement.', 'Generalized mild plaque. No active caries detected.'] },
     { t: 'Additional notes', l: ['Patient responsibilities were discussed, including daily care, regular maintenance appointments and routine examination of the oral tissues.', 'The patient was discharged to return home in satisfactory condition.'] },
-  ] : [
+  ],
+  otro: [
     { t: 'Purpose', l: ['This document explains the procedure your dentist recommended, the benefits, the risks and the alternatives, including no treatment.'] },
     { t: 'Your responsibilities', l: ['Attend scheduled appointments and follow the recommended sequence.', 'Tell us about changes in your health, medications or allergies.', 'Communicate concerns or changes in preferences promptly.'] },
     { t: 'Affirmations', l: ['My questions have been answered and I understand the information above.', 'My goals, timeline and financial considerations have been discussed.'] },
-  ]
+  ],
+}
+
+/** La hoja de documentos de red-clone (ui/document-sheet) con los datos del documento. */
+function Hoja({ doc, paciente, firma }: { doc: Documento; paciente: Paciente; firma: string | null }) {
+  const firmado = doc.estado === 'Signed' && doc.firmado ? fecha(doc.firmado) : null
   return (
-    <article className="mx-auto w-full max-w-[760px] rounded-lg bg-surface p-6 shadow-panel sm:p-10">
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-line-soft pb-6">
-        <div className="flex items-center gap-3">
-          <span className="flex size-12 items-center justify-center rounded-full bg-info-bg text-base font-bold text-dash-blue">{CLINICA.iniciales}</span>
-          <div>
-            <p className="text-[15px] font-bold text-ink">{CLINICA.nombre}</p>
-            <p className="text-[11px] text-ink-muted">{CLINICA.sede}</p>
-          </div>
-        </div>
-        <p className="text-right text-[11px] leading-relaxed text-ink-muted">{CLINICA.direccion}<br />{CLINICA.telefono} · {CLINICA.email}</p>
-      </header>
-      <h2 className="mt-6 rounded-md bg-surface-alt px-3 py-2 text-[15px] font-bold text-ink">{doc.nombre.split(' · ')[0]}</h2>
-      <dl className="mt-4 grid gap-x-6 gap-y-2 text-[13px] sm:grid-cols-2">
-        <div><dt className="inline font-semibold text-ink">Patient: </dt><dd className="inline text-ink-soft">{paciente.nombre}</dd></div>
-        <div><dt className="inline font-semibold text-ink">Date of birth: </dt><dd className="inline text-ink-soft">{paciente.nacimiento} ({paciente.edad} yrs)</dd></div>
-        <div><dt className="inline font-semibold text-ink">Date: </dt><dd className="inline text-ink-soft">{fecha(doc.creado)}</dd></div>
-        <div><dt className="inline font-semibold text-ink">Provider: </dt><dd className="inline text-ink-soft">{doc.profesional}</dd></div>
-      </dl>
-      {secciones.map((s) => (
-        <section key={s.t} className="mt-6">
-          <h3 className="rounded-md bg-surface-alt px-3 py-2 text-[13px] font-bold text-ink">{s.t}</h3>
-          <ul className="mt-3 list-disc space-y-1.5 pl-8 text-[13px] leading-relaxed text-ink-soft">{s.l.map((x) => <li key={x}>{x}</li>)}</ul>
-        </section>
-      ))}
-      <footer className="mt-10 grid gap-6 border-t border-line-soft pt-6 sm:grid-cols-2">
-        <div>
-          <p className="text-[11px] text-ink-muted">Patient signature</p>
-          <div className="mt-2 flex h-16 items-end border-b border-ink-faint/60">
-            {doc.estado === 'Signed' && (firma ? <img src={firma} alt="Your signature" className="max-h-14" /> : <span className="font-[cursive] text-2xl text-[#0a2463] italic">{paciente.nombre}</span>)}
-          </div>
-          <p className="mt-1 text-[11px] text-ink-muted">{doc.estado === 'Signed' && doc.firmado ? `Signed ${fecha(doc.firmado)}` : 'Not signed yet'}</p>
-        </div>
-        <div>
-          <p className="text-[11px] text-ink-muted">Provider</p>
-          <p className="mt-2 flex h-16 items-end border-b border-ink-faint/60 text-[13px] font-semibold text-ink">{doc.profesional}</p>
-        </div>
-      </footer>
-    </article>
+    <DocumentSheet
+      clinic={{ initials: CLINICA.iniciales, name: CLINICA.nombre, detail: `${CLINICA.sede}\n${CLINICA.direccion}\n${CLINICA.telefono} · ${CLINICA.email}` }}
+      meta={['Created', fecha(doc.creado)]}
+      type={doc.tipo}
+      title={doc.nombre}
+      summary={[
+        { label: 'Patient', value: paciente.nombre },
+        { label: 'Date of birth', value: `${paciente.nacimiento} (${paciente.edad} yrs)` },
+        { label: 'Patient number', value: paciente.numero },
+        { label: 'Provider', value: doc.profesional },
+        { label: 'Date', value: fecha(doc.creado) },
+        { label: 'Location', value: CLINICA.sede },
+      ]}
+      sections={(SECCIONES[doc.tipo] ?? SECCIONES.otro).map((x) => ({
+        title: x.t,
+        content: <ul className="list-disc space-y-1 pl-5">{x.l.map((y) => <li key={y}>{y}</li>)}</ul>,
+      }))}
+      signatures={[
+        { role: 'Patient', name: paciente.nombre, signed: firmado ? { date: firmado, image: firma ?? undefined, text: firma ? undefined : paciente.nombre } : undefined },
+        { role: 'Provider', name: doc.profesional, signed: { date: fecha(doc.creado), text: doc.profesional } },
+      ]}
+      footer={`${CLINICA.nombre} · ${doc.nombre} · ${paciente.nombre}`}
+    />
   )
 }
 
@@ -164,41 +153,31 @@ export default function DocumentDetail() {
   const [rechazar, setRechazar] = useState(false)
 
   if (!doc) return (
-    <div className={cn(ANCHO_PAGINA, 'px-4 py-16')}>
-      <EmptyState icon={FileX} title="Document not found" detail="It may have been removed by the clinic." accion={{ label: 'Back to documents', onClick: () => navigate('/documents') }} />
-    </div>
+    <EmptyState icon={FileX} title="Document not found" detail="It may have been removed by the clinic." accion={{ label: 'Back to documents', onClick: () => navigate('/documents') }} className="py-16" />
   )
 
   return (
-    <div className="flex min-h-[calc(100svh-4rem)] flex-col">
-      <div className="sticky top-0 z-10 border-b border-line-soft bg-surface">
-        <div className={cn(ANCHO_PAGINA, 'flex h-14 items-center gap-3 px-4 sm:px-6')}>
-          <Link to="/documents" className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[13px] text-ink-soft hover:bg-surface-muted hover:text-ink"><ArrowLeft className="size-4" /> Back</Link>
-          <span className="h-5 border-l border-line" aria-hidden />
-          <h1 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">{doc.nombre}</h1>
-          <Pill tone={TONO_DOCUMENTO[doc.estado]} size="sm" className="hidden sm:inline-flex">{NOMBRE_ESTADO_DOC[doc.estado]}</Pill>
-          <Button variant="secondary" size="md" onClick={() => window.print()}><Eye /> <span className="max-sm:sr-only">View PDF</span></Button>
-        </div>
-      </div>
-
-      <div className={cn(ANCHO_PAGINA, 'flex-1 px-4 py-6 sm:px-6')}>
-        {doc.estado === 'Rejected' && (
-          <Alert tone="danger" title="You rejected this document" className="mx-auto mb-5 max-w-[760px]">
-            The clinic was notified. If it was a mistake, call {CLINICA.telefono} and they will send it again.
-          </Alert>
-        )}
-        <Hoja doc={doc} paciente={paciente} firma={firma} />
-      </div>
-
-      {doc.estado === 'Pending' && (
-        <div className="sticky bottom-0 border-t border-line-soft bg-surface">
-          <div className={cn(ANCHO_PAGINA, 'flex items-center justify-end gap-3 px-4 py-3 sm:px-6')}>
-            <p className="mr-auto hidden text-[12px] text-ink-muted sm:block">Read the whole document before signing.</p>
-            <Button variant="secondary" onClick={() => setRechazar(true)} className="hover:text-dash-bad-fg"><Ban /> Reject</Button>
-            <Button onClick={() => setFirmar(true)}><Signature /> Sign Document</Button>
+    <>
+      <DocumentViewer
+        title={doc.nombre}
+        subtitle={`${doc.tipo} · ${paciente.nombre}`}
+        status={<Pill tone={TONO_DOCUMENTO[doc.estado]}>{NOMBRE_ESTADO_DOC[doc.estado]}</Pill>}
+        backLabel="Back to documents"
+        onBack={() => navigate('/documents')}
+        onPdf={() => window.print()}
+        notice={doc.estado === 'Rejected'
+          ? { title: 'You rejected this document', detail: `The clinic was notified. If it was a mistake, call ${CLINICA.telefono} and they will send it again.` }
+          : doc.estado === 'Pending' ? 'Read the whole document before signing.' : undefined}
+        noticeTone={doc.estado === 'Rejected' ? 'neutral' : 'info'}
+        footer={doc.estado === 'Pending' ? (
+          <div className="ml-auto flex gap-3">
+            <Button variant="secondary" size="md" onClick={() => setRechazar(true)}><Ban /> Reject</Button>
+            <Button size="md" onClick={() => setFirmar(true)}><Signature /> Sign Document</Button>
           </div>
-        </div>
-      )}
+        ) : undefined}
+      >
+        <Hoja doc={doc} paciente={paciente} firma={firma} />
+      </DocumentViewer>
 
       {firmar && (
         <FirmaDrawer doc={doc} onClose={() => setFirmar(false)} onFirmado={() => {
@@ -213,6 +192,6 @@ export default function DocumentDetail() {
           Are you sure you want to reject this document?
         </ConfirmDialog>
       )}
-    </div>
+    </>
   )
 }

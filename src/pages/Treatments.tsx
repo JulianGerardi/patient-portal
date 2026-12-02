@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Archive, ArrowLeft, ArrowRight, Check, ChevronDown, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { CAJA_ICONO, TABLA_MINI_ENCABEZADO, TABLA_MINI_FILA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -10,7 +9,19 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { aviso } from '@/components/ui/toaster'
 import { Card, InnerCard, SectionHeader } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
-import { fecha, moneda, type Caso, type EstadoCaso, type Plan } from '@/data/portal'
+import { DataTable, AmountCell, TextCell, type DataTableColumn } from '@/components/ui/data-table'
+import { fecha, moneda, type Caso, type EstadoCaso, type Plan, type Procedimiento } from '@/data/portal'
+
+/* La tabla estándar de red-clone (ui/data-table) con las columnas del original. */
+const PROCEDIMIENTOS: DataTableColumn<Procedimiento>[] = [
+  { key: 'cdt', header: 'CDT', width: 72, locked: true, cell: (p) => <TextCell strong>{p.cdt}</TextCell> },
+  { key: 'nombre', header: 'Procedure', locked: true, cell: (p) => <TextCell>{p.nombre}</TextCell> },
+  { key: 'diente', header: 'Tooth/Area', width: 100, cell: (p) => p.diente },
+  { key: 'fase', header: 'Phase', width: 70, cell: (p) => p.fase },
+  { key: 'monto', header: 'Amount', width: 100, align: 'right', cell: (p) => <AmountCell value={p.monto} /> },
+  { key: 'seguro', header: 'Pri Ins', width: 100, align: 'right', cell: (p) => <AmountCell value={p.seguro} /> },
+  { key: 'paciente', header: 'Patient', width: 100, align: 'right', cell: (p) => <AmountCell value={p.monto - p.seguro} /> },
+]
 
 const TONO_CASO: Record<EstadoCaso, PillTone> = { Pending: 'warning', Accepted: 'success', Discarded: 'neutral' }
 const NOMBRE_CASO: Record<EstadoCaso, string> = { Pending: 'Pending', Accepted: 'Accepted', Discarded: 'Discarded' }
@@ -38,7 +49,6 @@ export function TreatmentsList() {
         const aceptado = pl.casos.find((c) => c.estado === 'Accepted')
         return (
           <Card key={pl.id} className="flex flex-wrap items-center gap-4 p-5">
-            <span className={cn(CAJA_ICONO, 'size-10')}><Archive className="size-5" /></span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-[15px] font-bold text-ink">{pl.nombre}</h2>
@@ -83,18 +93,8 @@ function CasoCard({ caso, onDecidir }: { caso: Caso; onDecidir: (c: Caso, d: 'Ac
       {abierto && (
         <div className="border-t border-line-soft px-4 pt-4 pb-4">
           <p className="text-[13px] leading-relaxed text-ink-soft">{caso.resumen}</p>
-          <div className="mt-4 overflow-x-auto rounded-md border border-line-row">
-            <div className="min-w-[600px]">
-              <div className={cn(TABLA_MINI_ENCABEZADO, 'grid grid-cols-[64px_minmax(0,1fr)_80px_50px_76px_76px_76px]')}>
-                <span>CDT</span><span>Procedure</span><span>Tooth/Area</span><span>Phase</span><span className="text-right">Amount</span><span className="text-right">Pri Ins</span><span className="text-right">Patient</span>
-              </div>
-              {caso.procedimientos.map((p, i) => (
-                <div key={i} className={cn(TABLA_MINI_FILA, 'grid grid-cols-[64px_minmax(0,1fr)_80px_50px_76px_76px_76px]')}>
-                  <span className="font-semibold text-ink">{p.cdt}</span><span className="truncate" title={p.nombre}>{p.nombre}</span>
-                  <span>{p.diente}</span><span>{p.fase}</span><span className="text-right">{moneda(p.monto)}</span><span className="text-right">{moneda(p.seguro)}</span><span className="text-right">{moneda(p.monto - p.seguro)}</span>
-                </div>
-              ))}
-            </div>
+          <div className="mt-4">
+            <DataTable columns={PROCEDIMIENTOS} rows={caso.procedimientos} rowKey={(p) => `${p.cdt}-${p.diente}`} rowLabel={(p) => p.nombre} density="compact" pageSize={50} pageSizeOptions={[50]} />
           </div>
           <dl className="mt-4 ml-auto grid max-w-xs gap-1.5 text-[13px]">
             <div className="flex justify-between"><dt className="text-ink-muted">Case total</dt><dd className="text-ink">{moneda(t.total)}</dd></div>

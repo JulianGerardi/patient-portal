@@ -1,65 +1,45 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, FileSignature, FileText, FileX } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { CAJA_ICONO, TABLA_ENCABEZADO, TABLA_FILA, TABLA_MARCO } from '@/lib/estilos'
-import { Button } from '@/components/ui/button'
+import { Eye, FileText, Signature } from 'lucide-react'
 import { Pill } from '@/components/ui/pill'
-import { SearchInput } from '@/components/ui/search-input'
-import { EmptyState } from '@/components/ui/empty-state'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { NOMBRE_ESTADO_DOC, SectionHeader, TONO_DOCUMENTO } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
-import { fecha } from '@/data/portal'
+import { fecha, type Documento } from '@/data/portal'
 
-const COLUMNAS = 'grid grid-cols-[minmax(0,1fr)_auto] gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_150px_130px_96px]'
+/* La tabla estándar de red-clone (ui/data-table), como Patient Profile › Documents: sin íconos en las filas. */
+const COLUMNAS: DataTableColumn<Documento>[] = [
+  { key: 'nombre', header: 'Name', locked: true, cell: (d) => <TextCell>{d.nombre}</TextCell> },
+  { key: 'profesional', header: 'From', width: 180, hideOnTablet: true, cell: (d) => d.profesional },
+  { key: 'formato', header: 'Format', width: 80, hideOnTablet: true, cell: () => 'PDF' },
+  { key: 'estado', header: 'Status', width: 140, cell: (d) => <Pill tone={TONO_DOCUMENTO[d.estado]}>{NOMBRE_ESTADO_DOC[d.estado]}</Pill> },
+  { key: 'creado', header: 'Created', width: 130, cell: (d) => fecha(d.creado) },
+]
 
 export default function Documents() {
   const navigate = useNavigate()
   const { documentos } = usePortal()
-  const [busqueda, setBusqueda] = useState('')
-  const lista = documentos
-    .filter((d) => d.nombre.toLowerCase().includes(busqueda.trim().toLowerCase()))
-    /* Lo que espera firma va primero; después, lo más nuevo. */
-    .sort((a, b) => Number(b.estado === 'Pending') - Number(a.estado === 'Pending') || b.creado.localeCompare(a.creado))
+  /* Lo que espera firma va primero; después, lo más nuevo. */
+  const filas = [...documentos].sort((a, b) => Number(b.estado === 'Pending') - Number(a.estado === 'Pending') || b.creado.localeCompare(a.creado))
+  const abrir = (d: Documento) => navigate(`/documents/${d.id}`)
 
   return (
     <div className="flex flex-col gap-5">
       <SectionHeader title="Documents" />
-      <div className="flex flex-wrap items-center gap-3">
-        <SearchInput value={busqueda} onChange={setBusqueda} placeholder="Search documents" clearable />
-      </div>
-
-      <div className={TABLA_MARCO}>
-        <div className={cn(TABLA_ENCABEZADO, COLUMNAS, 'hidden md:grid')}>
-          <span>Document</span><span>From</span><span>Created</span><span>Status</span><span className="text-right">Actions</span>
-        </div>
-        {lista.length === 0 ? (
-          <EmptyState icon={FileText} title={busqueda ? 'No matches' : 'No documents'} detail={busqueda ? `Nothing matches "${busqueda}".` : 'Documents your clinic shares with you will appear here.'} />
-        ) : lista.map((d) => {
-          const Icono = d.estado === 'Pending' ? FileSignature : d.estado === 'Rejected' ? FileX : FileText
-          return (
-            <div key={d.id} className={cn(TABLA_FILA, COLUMNAS, 'min-h-14')}>
-              <div className="flex min-w-0 items-center gap-3">
-                <span className={cn(CAJA_ICONO, 'size-8')}><Icono className="size-4" /></span>
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-ink">{d.nombre}</p>
-                  <p className="text-[11px] text-ink-muted md:hidden">{d.profesional} · {fecha(d.creado)}</p>
-                  <Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="mt-1 md:hidden">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>
-                </div>
-              </div>
-              <span className="hidden truncate md:block">{d.profesional}</span>
-              <span className="hidden md:block">{fecha(d.creado)}</span>
-              <span className="hidden md:block"><Pill tone={TONO_DOCUMENTO[d.estado]}>{NOMBRE_ESTADO_DOC[d.estado]}</Pill></span>
-              <div className="flex justify-end">
-                {d.estado === 'Pending'
-                  ? <Button size="sm" onClick={() => navigate(`/documents/${d.id}`)}>Review and sign</Button>
-                  : <Button variant="ghost" size="sm" onClick={() => navigate(`/documents/${d.id}`)}><Eye /> View</Button>}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-      <p className="text-[11px] text-ink-muted">Showing {lista.length} of {documentos.length} documents</p>
+      <DataTable
+        columns={COLUMNAS}
+        rows={filas}
+        rowKey={(d) => d.id}
+        rowLabel={(d) => d.nombre}
+        onRowClick={abrir}
+        search={{ placeholder: 'Search documents', match: (d, q) => d.nombre.toLowerCase().includes(q.toLowerCase()) }}
+        rowActions={(d) => (
+          <DropdownMenuItem onSelect={() => abrir(d)}>
+            {d.estado === 'Pending' ? <><Signature className="size-4 shrink-0" /> Review and sign</> : <><Eye className="size-4 shrink-0" /> View</>}
+          </DropdownMenuItem>
+        )}
+        empty={{ icon: FileText, title: 'No documents found', detail: 'Try a different document name.' }}
+      />
     </div>
   )
 }

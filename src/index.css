@@ -903,10 +903,29 @@ body { font-family: var(--font-sans); }
   from { width: 0; }
   to   { width: 100%; }
 }
+/* Las cards de Appointments: entran en cascada; en cada ronda la de arriba se resalta, su Check in late y se va, y la
+   lista sube (login.md). */
+@keyframes login-fila-entra {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes login-fila-resalta {
+  0%, 100% { background-color: transparent; }
+  25%, 70% { background-color: var(--color-info-subtle); }
+}
+@keyframes login-check-in {
+  0%   { transform: none; box-shadow: 0 0 0 0 rgba(26,128,77,.45); }
+  20%  { transform: scale(.94); }
+  45%  { transform: scale(1.04); }
+  100% { transform: none; box-shadow: 0 0 0 8px rgba(26,128,77,0); }
+}
+@keyframes login-fila-sale {
+  from { grid-template-rows: 1fr; opacity: 1; transform: none; }
+  to   { grid-template-rows: 0fr; opacity: 0; transform: translateX(-12px); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   [class*="tour-"], [style*="tour-"], [style*="coach-spotlight"],
-  [style*="col-hint"], [class*="col-grip-in"], [class*="login-barra"], [class*="login-aviso-ciclo"], [class*="login-deriva-lenta"], [class*="confibot-sheen"] {
+  [style*="col-hint"], [class*="col-grip-in"], [class*="login-barra"], [class*="login-fila-"], [class*="login-check-in"], [class*="login-aviso-ciclo"], [class*="login-deriva-lenta"], [class*="confibot-sheen"] {
     animation: none !important;
   }
 }

@@ -25,6 +25,8 @@ resetean al recargar.
 
 - `src/components/ui/`, `src/lib/estilos.ts`, `src/lib/movimiento.tsx`, `src/index.css` son **copia de red-clone
   (origin/main)**. Si cambian allá, se traen de allá; no divergir acá sin motivo.
+- `components/patients/ledger/LedgerRowDetail.tsx` es un stub (sólo `BotonExpandirTodo`) para que `ui/data-table` no
+  arrastre todo el Ledger; `ClinicalPopover` tiene los handlers opcionales (historia clínica de sólo lectura).
 - Las piezas propias del portal están en `src/components/portal/` (`piezas.tsx`: Card, SectionHeader, tonos de documentos).
 - Mismas reglas que red-clone: todo pop up es `ui/drawer` (con pasos si tiene varias partes); sólo las
   confirmaciones sí/no son `ConfirmDialog`; borrar deja Undo en el toast; contadores con `Globo`; código corto,
@@ -37,6 +39,7 @@ resetean al recargar.
 | `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` (ilustración: `components/auth/Atencion.tsx`) |
 | `/` Overview | `pages/Overview.tsx` |
 | `/documents`, `/documents/:id` | `pages/Documents.tsx`, `pages/DocumentDetail.tsx` |
+| `/notifications` | `pages/Notifications.tsx` (copia de red-clone), datos en `data/notificaciones.ts` |
 | `/questionnaires?q=` | `pages/Questionnaires.tsx` |
 | `/treatments`, `/treatments/:id` | `pages/Treatments.tsx` |
 | Shell (topbar, campana, panel del paciente) | `components/layout/PortalShell.tsx` |

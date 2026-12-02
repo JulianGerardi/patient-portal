@@ -3,6 +3,7 @@ import {
   CUESTIONARIOS, DOCUMENTOS, PACIENTES, PLANES, TURNOS, HOY,
   type Documento, type Plan, type Turno,
 } from './portal'
+import { NOTIFICACIONES, type EstadoNotificacion } from './notificaciones'
 import { ITEMS_INICIALES, type Categoria, type ClinicalItem } from './clinicalItems'
 
 const VACIA: Record<Categoria, ClinicalItem[]> = { Allergies: [], 'Medical conditions': [], Medication: [], 'Past surgery and hospitalization': [] }
@@ -15,12 +16,17 @@ function usePortalState() {
   const [sesion, setSesion] = useState(() => sessionStorage.getItem('pp-sesion') === '1')
   const [pacienteId, setPacienteId] = useState(() => sessionStorage.getItem('pp-paciente') ?? PACIENTES[0].id)
   useEffect(() => { sessionStorage.setItem('pp-sesion', sesion ? '1' : '0'); sessionStorage.setItem('pp-paciente', pacienteId) }, [sesion, pacienteId])
-  const [historia, setHistoria] = useState<Record<string, Record<Categoria, ClinicalItem[]>>>({ liseth: ITEMS_INICIALES, mateo: VACIA })
   const [turnos, setTurnos] = useState(TURNOS)
   const [documentos, setDocumentos] = useState(DOCUMENTOS)
   const [planes, setPlanes] = useState(PLANES)
-  const [avances, setAvances] = useState<Record<string, Avance>>({})
+  // Algunos pasos ya guardados, como las tarjetas del frame de Figma.
+  const [avances, setAvances] = useState<Record<string, Avance>>({
+    q1: { respuestas: { cc1: 'Pain or discomfort', cc2: ['19'] }, pasosHechos: 1, enviado: false },
+    q4: { respuestas: { tr1: ['19'], tr2: 'No' }, pasosHechos: 1, enviado: false },
+    q2: { respuestas: { mc1: 'No', mc2: 'Yes' }, pasosHechos: 1, enviado: false },
+  })
   const [firma, setFirma] = useState<string | null>(null)
+  const [notis, setNotis] = useState(NOTIFICACIONES)
 
   const paciente = PACIENTES.find((p) => p.id === pacienteId) ?? PACIENTES[0]
   const delPaciente = <T extends { paciente: string }>(l: T[]) => l.filter((x) => x.paciente === paciente.id)
@@ -29,19 +35,11 @@ function usePortalState() {
     sesion, entrar: () => setSesion(true), salir: () => setSesion(false),
     paciente, pacientes: PACIENTES, elegirPaciente: setPacienteId,
 
-    historia: historia[paciente.id],
-    guardarItem: (cat: Categoria, it: ClinicalItem) => setHistoria((h) => {
-      const lista = h[paciente.id][cat]
-      const nueva = lista.some((x) => x.id === it.id) ? lista.map((x) => (x.id === it.id ? it : x)) : [...lista, it]
-      return { ...h, [paciente.id]: { ...h[paciente.id], [cat]: nueva } }
-    }),
-    borrarItem: (cat: Categoria, id: string) => setHistoria((h) => ({
-      ...h, [paciente.id]: { ...h[paciente.id], [cat]: h[paciente.id][cat].filter((x) => x.id !== id) },
-    })),
-    restaurarItem: (cat: Categoria, it: ClinicalItem, i: number) => setHistoria((h) => {
-      const l = h[paciente.id][cat]
-      return { ...h, [paciente.id]: { ...h[paciente.id], [cat]: [...l.slice(0, i), it, ...l.slice(i)] } }
-    }),
+    // La historia clínica la carga el dentista: el paciente sólo la ve.
+    historia: paciente.id === 'liseth' ? ITEMS_INICIALES : VACIA,
+
+    notificaciones: delPaciente(notis),
+    marcarNotis: (ids: string[], estado: EstadoNotificacion) => setNotis((l) => l.map((n) => (ids.includes(n.id) ? { ...n, estado } : n))),
 
     turnos: delPaciente(turnos),
     cambiarTurno: (id: string, estado: Turno['estado']) => setTurnos((l) => l.map((t) => (t.id === id ? { ...t, estado } : t))),

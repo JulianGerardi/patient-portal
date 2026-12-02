@@ -12,10 +12,9 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { aviso } from '@/components/ui/toaster'
 import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { ClinicalItemModal } from '@/components/patients/ClinicalItemModal'
 import { Card, NOMBRE_ESTADO_DOC, TONO_DOCUMENTO } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
-import { ICONO_CATEGORIA, type Categoria, type ClinicalItem } from '@/data/clinicalItems'
+import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { DERIVACIONES, HOY, fecha, type EstadoTurno, type Turno } from '@/data/portal'
 
 /* El Overview del original: historia clínica, Questionnaires y Appointments · Documents · Referrals, con las piezas del
@@ -64,7 +63,6 @@ export default function Overview() {
   const navigate = useNavigate()
   const p = usePortal()
   const [open, setOpen] = useState<{ label: Categoria; rect: DOMRect } | null>(null)
-  const [clinico, setClinico] = useState<{ cat: Categoria; item?: ClinicalItem } | null>(null)
   const [cancelar, setCancelar] = useState<Turno | null>(null)
 
   // Sólo turnos de hoy en adelante y sin Waitlist (CON-3491).
@@ -72,12 +70,6 @@ export default function Overview() {
   const docs = p.documentos.filter((d) => d.estado === 'Pending')
   const cuestionarios = p.cuestionarios.filter((q) => !p.avance(q.id).enviado)
   const derivaciones = DERIVACIONES.filter((d) => d.paciente === p.paciente.id)
-
-  const borrar = (cat: Categoria) => (it: ClinicalItem) => {
-    const i = p.historia[cat].findIndex((x) => x.id === it.id)
-    p.borrarItem(cat, it.id)
-    aviso.ok(`${it.name} was removed from ${cat}.`, { label: 'Undo', onClick: () => p.restaurarItem(cat, it, i) })
-  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -195,14 +187,8 @@ export default function Overview() {
       {open && (
         <ClinicalPopover
           title={open.label} anchor={open.rect} items={p.historia[open.label]}
-          onAdd={() => setClinico({ cat: open.label })}
-          onEdit={(it) => setClinico({ cat: open.label, item: it })}
-          onDelete={borrar(open.label)}
           onClose={() => setOpen(null)}
         />
-      )}
-      {clinico && (
-        <ClinicalItemModal categoria={clinico.cat} item={clinico.item} onGuardar={(it) => p.guardarItem(clinico.cat, it)} onClose={() => setClinico(null)} />
       )}
       {cancelar && (
         <ConfirmDialog

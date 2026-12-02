@@ -135,6 +135,23 @@ export const CUESTIONARIOS: Cuestionario[] = [
     ],
   },
   {
+    id: 'q4', paciente: 'liseth', grupo: 'Encounter', nombre: 'Triage', vence: '2026-12-09',
+    descripcion: 'Quick questions so the team can prioritize your visit.',
+    pasos: [
+      {
+        nombre: 'Tooth and Location',
+        preguntas: [
+          { id: 'tr1', texto: 'Where is the problem?', tipo: 'teeth', ayuda: 'Tap the teeth involved.' },
+          { id: 'tr2', texto: 'Did it start after an injury?', tipo: 'yesno', requerida: true },
+        ],
+      },
+      {
+        nombre: 'Urgency',
+        preguntas: [{ id: 'tr3', texto: 'Can you eat and sleep normally?', tipo: 'yesno', requerida: true }],
+      },
+    ],
+  },
+  {
     id: 'q2', paciente: 'liseth', grupo: 'Patient History', nombre: 'Family History',
     descripcion: 'Conditions in your close family that can affect your care.',
     pasos: [
@@ -150,6 +167,23 @@ export const CUESTIONARIOS: Cuestionario[] = [
         preguntas: [
           { id: 'mc3', texto: 'Do any of these run in your family?', tipo: 'multiple', opciones: ['Diabetes', 'Asthma', 'Thyroid disease', 'Bleeding disorder', 'None of these'] },
                   ],
+      },
+    ],
+  },
+  {
+    id: 'q5', paciente: 'liseth', grupo: 'Patient History', nombre: 'Oral History',
+    descripcion: 'Your past dental care and habits at home.',
+    pasos: [
+      {
+        nombre: 'Past care',
+        preguntas: [
+          { id: 'oh1', texto: 'When was your last dental visit?', tipo: 'single', requerida: true, opciones: ['Less than 6 months', '6 to 12 months', 'More than a year', 'I don\'t remember'] },
+          { id: 'oh2', texto: 'Have you had any of these treatments?', tipo: 'multiple', opciones: ['Braces', 'Root canal', 'Implants', 'Gum surgery', 'None of these'] },
+        ],
+      },
+      {
+        nombre: 'Home care',
+        preguntas: [{ id: 'oh3', texto: 'How many times a day do you brush?', tipo: 'number', min: 0, max: 5, requerida: true }],
       },
     ],
   },

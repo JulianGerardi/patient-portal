@@ -30,9 +30,10 @@ export function ClinicalPopover({
   /** Ancho mínimo del panel; colgado de un contador de la barra clínica, el del dashboard (560). */
   anchoMinimo?: number
   items: ClinicalItem[]
-  onAdd: () => void
-  onEdit: (it: ClinicalItem) => void
-  onDelete: (it: ClinicalItem) => void
+  /** Sin onAdd/onEdit/onDelete queda de sólo lectura (portal del paciente: lo carga el dentista). */
+  onAdd?: () => void
+  onEdit?: (it: ClinicalItem) => void
+  onDelete?: (it: ClinicalItem) => void
   onClose: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -82,7 +83,7 @@ export function ClinicalPopover({
     >
       <div className="flex flex-col gap-0.5">
         {items.length === 0 && (
-          <EmptyState title="Nothing recorded" detail={`No ${title.toLowerCase()} for this patient yet.`} className="py-6" />
+          <EmptyState title="Nothing recorded" detail={onAdd ? `No ${title.toLowerCase()} for this patient yet.` : 'Your dentist has not recorded anything yet.'} className="py-6" />
         )}
 
         {items.map((it) => (
@@ -105,25 +106,31 @@ export function ClinicalPopover({
                 {it.detail}
               </span>
               <span className="shrink-0 text-[11px] text-ink-muted">Since: {it.since}</span>
-              <Button variant="ghost" size="sm" iconOnly aria-label={`Edit ${it.name}`} onClick={() => onEdit(it)} className="-my-1.5">
-                <Pencil />
-              </Button>
-              <button
-                type="button"
-                aria-label={`Delete ${it.name}`}
-                onClick={() => onDelete(it)}
-                className={cn(ICONO_TACHO, '-my-1.5')}
-              >
-                <Trash2 className="size-4" />
-              </button>
+              {onEdit && (
+                <Button variant="ghost" size="sm" iconOnly aria-label={`Edit ${it.name}`} onClick={() => onEdit(it)} className="-my-1.5">
+                  <Pencil />
+                </Button>
+              )}
+              {onDelete && (
+                <button
+                  type="button"
+                  aria-label={`Delete ${it.name}`}
+                  onClick={() => onDelete(it)}
+                  className={cn(ICONO_TACHO, '-my-1.5')}
+                >
+                  <Trash2 className="size-4" />
+                </button>
+              )}
             </div>
           </div>
         ))}
 
         {/* Alta desde el propio listado; el botón + de la card hace lo mismo. */}
-        <Button variant="secondary" size="sm" onClick={onAdd} className="mt-1 w-full">
-          <Plus /> Add {title}
-        </Button>
+        {onAdd && (
+          <Button variant="secondary" size="sm" onClick={onAdd} className="mt-1 w-full">
+            <Plus /> Add {title}
+          </Button>
+        )}
       </div>
     </div>,
     document.body,

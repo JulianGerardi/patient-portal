@@ -74,7 +74,7 @@ Criterio de Julián: **sólo lo que tiene el original**; lo demás lo decide él
 | Header | Campana ("Review and sign", documentos pendientes), Log out y el usuario, como el original. |
 | Menú | Overview, Documents, Questionnaires, Treatment plans; sin contadores; activo y hover se deslizan como `PatientSidePanel`. |
 | General / Contact | `InfoBlock` de `PatientSidePanel` sin lápiz; el panel baja hasta el final del contenido (`lg:self-stretch`). |
-| Overview | Historia clínica (`ClinicalPopover` + `ClinicalItemModal` de red-clone), Questionnaires, y Appointments (`TarjetaTurno`) · Documents · Referrals. |
+| Overview | Historia clínica (`ClinicalPopover` de red-clone, sólo lectura: ver 4c), Questionnaires, y Appointments (`TarjetaTurno`) · Documents · Referrals. |
 | Documents | Búsqueda + tabla; sin pestañas. Visor: View PDF, Reject, Sign Document. Firma: Draw + vista previa + "Adopt Signature". |
 | Treatment plans | Columnas y totales del original (CDT, Tooth/Area, Phase, Amount, Pri Ins, Patient · Case total, Insurance payment, Guarantor portion). |
 
@@ -102,6 +102,20 @@ Se sacó el indicador de pasos, la lista de reglas de la clave y los botones Ret
 "Patient Portal", 3751:76505: 4 Home, Questionnaire y 2 Treatment plan; y "Patient Portal — Expired link"). Las tarjetas
 de Treatment Plan (3962:460050) y un "Overview (Desktop)" están en **🧪 Pruebas**, lejos del resto (x −30006).
 
+## 4c. Cuarta vuelta (2026-12-02)
+
+| Tema | Rediseño |
+| --- | --- |
+| Login | Mapa de puntos (`components/auth/mapa.ts`, dotted-map) con 10 ciudades que laten; sin anillos blancos. El pulso sube asistente → paciente → dentista y el paciente late sólo cuando el pulso lo toca (t = 0.30). Fotos nuevas en `.webp` desde los recortes de 1024 px de Figma Flows (las mismas personas). |
+| Select patient | Lista de `LocationSelector`: `useHoverFluido` + `Deslizador`, avatar, nombre · relación, número · edad. |
+| Notificaciones | Campana de red-clone (últimas 5, "Mark all as read", "View all notifications") y página `/notifications` copiada de red-clone (Inbox / Unread). Datos en `data/notificaciones.ts`. |
+| Historia clínica | Sólo lectura: la maneja el dentista. `ClinicalPopover` sin `onAdd/onEdit/onDelete` no muestra lápiz, tacho ni "Add" (divergencia mínima de red-clone: los handlers son opcionales). |
+| Documents | `ui/data-table` (sin íconos en filas) y el visor `ui/document-viewer` + `ui/document-sheet` de red-clone. |
+| Treatments | Procedimientos en `ui/data-table` compacta; sin la caja con ícono en la lista. |
+| Questionnaire | Según Figma 3684:59647: breadcrumb, columna de 288 px con tarjetas Encounter / Patient History y pasos, estado vacío "No Questionnaire Selected". Se sumaron Triage y Oral History para tener los dos grupos con más de uno. |
+
+`ui/data-table` arrastraba ~115 archivos por `ledger/LedgerRowDetail`; acá ese archivo es un stub con sólo `BotonExpandirTodo`.
+
 ## 5. Para validar
 
 - Botones de planes: el original dice "Accept Case / Discard Case" y Jira "Accept / Discard Treatment Plan".
@@ -110,3 +124,4 @@ de Treatment Plan (3962:460050) y un "Overview (Desktop)" están en **🧪 Prueb
 - Login: el original dice "Welcome! {clínica}!" y Figma "Welcome! to Patient Portal"; quedó el del original.
 - Forgot password: el primer paso (pedir el email) no está en Figma; se mantuvo el del original.
 - "Please choose a stronger password." sin mostrar las reglas (8+, mayúscula, minúscula, número, especial).
+- Triage y Oral History son cuestionarios de ejemplo para el layout de Figma; confirmar los reales.

@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, ChevronRight, Hash, KeyRound, Lock, Mail, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
+import { Deslizador, useHoverFluido } from '@/lib/movimiento'
 import { aviso } from '@/components/ui/toaster'
 import { AuthField, AuthHeader, AuthLayout, BackToLogin } from '@/components/auth/AuthLayout'
 import { OjoClave } from './Login'
@@ -133,21 +134,28 @@ export function SignUp() {
 export function SelectPatient() {
   const navigate = useNavigate()
   const { pacientes, elegirPaciente } = usePortal()
+  const lista = useRef<HTMLUListElement>(null)
+  const hover = useHoverFluido(lista, '[data-fluido]')
   return (
     <AuthLayout>
       <AuthHeader title="Select a patient" detail="Your account manages more than one patient." />
-      <ul className="mt-7 flex flex-col gap-2">
+      {/* La lista de LocationSelector de red-clone: el resalte se desliza entre filas (lib/movimiento). */}
+      <ul ref={lista} {...hover.handlers} className="relative mt-7 -mx-2.5 flex flex-col gap-1">
+        <Deslizador estado={hover.estado} className="rounded-lg bg-surface-muted" />
         {pacientes.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} data-fluido="" className="relative">
             <button
               type="button"
               onClick={() => { elegirPaciente(p.id); navigate('/') }}
-              className="flex w-full items-center gap-3 rounded-lg border border-line bg-surface px-3 py-3 text-left transition-colors hover:border-dash-blue hover:bg-info-bg focus-visible:outline-2 focus-visible:outline-dash-blue"
+              className="flex w-full items-center gap-2.5 rounded-lg p-2.5 text-left focus-visible:outline-2 focus-visible:outline-dash-blue"
             >
-              <Avatar initials={inicialesDe(p.nombre)} size={40} />
+              <Avatar initials={inicialesDe(p.nombre)} size={32} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[13px] font-semibold text-ink">{p.nombre}</span>
-                <span className="block text-[11px] text-ink-muted">{p.relacion === 'Self' ? 'You' : p.relacion} · {p.edad} years · {p.numero}</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate text-[13px] leading-none font-semibold text-ink">{p.nombre}</span>
+                  <span className="truncate text-[13px] leading-none text-ink-muted">· {p.relacion === 'Self' ? 'You' : p.relacion}</span>
+                </span>
+                <span className="mt-1 block truncate text-[11px] leading-relaxed text-ink-faint">{p.numero} · {p.edad} years</span>
               </span>
               <ChevronRight className="size-4 text-ink-muted" />
             </button>

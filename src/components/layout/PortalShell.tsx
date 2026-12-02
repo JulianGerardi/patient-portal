@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Archive, Bell, Calendar, ChevronDown, ClipboardList, FileSignature, FileText, Languages, LogOut, Mail, MapPin,
+  Archive, ArrowRight, BellDot, Calendar, CheckCheck, ChevronDown, ClipboardList, FileText, Languages, LogOut, Mail, MapPin,
   PanelTop, Phone, PersonStanding, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ANCHO_PAGINA, CAJA_ICONO, CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL } from '@/lib/estilos'
-import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
+import { Deslizador, ResalteDeMenu, useHoverFluido, useIndicador } from '@/lib/movimiento'
+import { Button } from '@/components/ui/button'
+import { haceCuanto } from '@/data/notificaciones'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { Pill } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
@@ -15,38 +17,59 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { usePortal } from '@/data/store'
-import { CLINICA, fecha } from '@/data/portal'
+import { CLINICA } from '@/data/portal'
 
 const BOTON_BARRA = 'relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink'
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
 
-/** La campana del original: avisos de documentos para revisar y firmar ("Review and sign"). */
+const EN_CAMPANA = 5
+
+/** La campana de red-clone (layout/Topbar): las últimas, sin leer con punto y negrita, Mark all as read y "View all notifications". */
 function Campana() {
   const navigate = useNavigate()
-  const { documentos } = usePortal()
-  const pendientes = documentos.filter((d) => d.estado === 'Pending')
+  const { notificaciones, marcarNotis } = usePortal()
+  const sinLeer = notificaciones.filter((n) => n.estado === 'unread')
+  const ultimas = [...notificaciones].sort((a, b) => a.hace - b.hace).slice(0, EN_CAMPANA)
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label="Notifications" className={BOTON_BARRA}>
-        <Bell className="size-5" />
-        <Globo n={pendientes.length} texto={['notification', 'notifications']} aviso sinTooltip className="absolute -top-0.5 -right-0.5" />
+      <DropdownMenuTrigger aria-label={sinLeer.length ? `Notifications (${sinLeer.length} unread)` : 'Notifications'} className={BOTON_BARRA}>
+        <BellDot className="size-5" />
+        <Globo n={sinLeer.length} texto={['unread notification', 'unread notifications']} aviso sinTooltip className="absolute -top-0.5 -right-0.5" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[340px] p-0">
-        <DropdownMenuLabel className="px-3 pt-2.5 pb-2 text-[13px] font-bold text-ink">Notifications</DropdownMenuLabel>
+      <DropdownMenuContent align="end" className="w-[360px] p-0">
+        <div className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-2">
+          <DropdownMenuLabel className="p-0 text-[13px] font-bold text-ink">
+            Notifications {sinLeer.length > 0 && <span className="font-normal text-ink-muted">({sinLeer.length} unread)</span>}
+          </DropdownMenuLabel>
+          {sinLeer.length > 0 && (
+            <Button variant="link" size="sm" onClick={() => marcarNotis(sinLeer.map((n) => n.id), 'read')}>
+              <CheckCheck /> Mark all as read
+            </Button>
+          )}
+        </div>
         <DropdownMenuSeparator className="m-0" />
-        <div className="max-h-[360px] overflow-y-auto p-1">
-          {pendientes.length === 0 ? (
-            <p className="px-2 py-6 text-center text-[13px] text-ink-faint">No new notifications.</p>
-          ) : pendientes.map((d) => (
-            <DropdownMenuItem key={d.id} onSelect={() => navigate(`/documents/${d.id}`)} className="items-start gap-2.5 py-2.5 pl-1.5">
-              <span className={cn(CAJA_ICONO, 'size-8')}><FileSignature className="size-4" /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13px] font-semibold text-ink">Review and sign</span>
-                <span className="block truncate text-[11px] text-ink-muted">{d.nombre} · {fecha(d.creado)}</span>
+        <div className="revelar-items relative max-h-[380px] overflow-y-auto p-1">
+          <ResalteDeMenu />
+          {ultimas.length === 0 ? (
+            <p className="px-2 py-6 text-center text-[13px] text-ink-faint">You&apos;re all caught up.</p>
+          ) : ultimas.map((n) => (
+            <DropdownMenuItem key={n.id} onSelect={() => { marcarNotis([n.id], 'read'); navigate(n.to) }} className="items-start gap-2.5 py-2.5 pl-1.5">
+              <span aria-hidden className={cn('mt-3 size-2 shrink-0 rounded-full bg-dash-blue transition-[scale,opacity] duration-(--duracion-media) ease-fluido', n.estado !== 'unread' && 'scale-0 opacity-0')} />
+              <span className={cn(CAJA_ICONO, 'size-8')}><n.icon className="size-4" /></span>
+              <span className="min-w-0 flex-1 pt-1.5">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className={cn('truncate text-[13px] leading-5 text-ink', n.estado === 'unread' ? 'font-semibold' : 'font-medium')}>{n.titulo}</span>
+                  <span className="shrink-0 text-[11px] text-ink-faint">{haceCuanto(n.hace)}</span>
+                </span>
+                <span className={cn('block text-[12px] leading-snug', n.estado === 'unread' ? 'text-ink-medium' : 'text-ink-muted')}>{n.detalle}</span>
               </span>
             </DropdownMenuItem>
           ))}
         </div>
+        <DropdownMenuSeparator className="m-0" />
+        <DropdownMenuItem onSelect={() => navigate('/notifications')} className="m-1 justify-center gap-1.5 py-2 text-[13px] font-semibold text-dash-blue">
+          View all notifications <ArrowRight className="size-3.5" />
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -196,11 +219,13 @@ export function PortalShell() {
   if (!sesion) return <Navigate to="/login" replace />
   /* El detalle de un documento ocupa la pantalla entera, sin el panel (como el visor del original). */
   const completa = /^\/documents\/.+/.test(pathname)
+  /* Questionnaire va a ancho completo, como el frame de Figma (Platform Design 3684:59647). */
+  const sinPanel = pathname.startsWith('/questionnaires')
   return (
     <div className="flex min-h-svh flex-col bg-page-background">
       <Topbar />
       <main className="revelar flex-1">
-        {completa ? <Outlet /> : (
+        {completa ? <Outlet /> : sinPanel ? <div className={CONTENEDOR_PAGINA}><Outlet /></div> : (
           <div className={cn(CONTENEDOR_PAGINA, 'flex flex-col gap-5 lg:flex-row')}>
             <PatientPanel />
             <div className="min-w-0 flex-1"><Outlet /></div>
