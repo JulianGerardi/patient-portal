@@ -39,7 +39,7 @@ function Campana() {
         <BellDot className="size-5" />
         <Globo n={sinLeer.length} texto={['unread notification', 'unread notifications']} aviso sinTooltip className="absolute -top-0.5 -right-0.5" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[360px] p-0">
+      <DropdownMenuContent align="end" collisionPadding={8} className="w-[360px] max-w-[calc(100vw-16px)] p-0">
         <div className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-2">
           <DropdownMenuLabel className="p-0 text-[13px] font-bold text-ink">
             Notifications {sinLeer.length > 0 && <span className="font-normal text-ink-muted">({sinLeer.length} unread)</span>}
@@ -216,7 +216,7 @@ function PatientPanel() {
       </div>
 
       <div className="relative mt-3 lg:mt-0">
-        <nav ref={lista} {...hover.handlers} aria-label="Patient portal" className={cn('relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0', colapsado && 'lg:mt-2 lg:items-center lg:gap-1')}>
+        <nav ref={lista} {...hover.handlers} aria-label="Patient portal" className={cn('relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 max-sm:mx-0 max-sm:grid max-sm:grid-cols-2 max-sm:overflow-visible max-sm:px-0 max-sm:pb-0 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0', colapsado && 'lg:mt-2 lg:items-center lg:gap-1')}>
           <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActivo }} className="rounded-md bg-surface-muted max-lg:hidden" />
           <Deslizador estado={indicador} velocidad="lenta" className="rounded-md bg-dash-blue max-lg:hidden" />
           {NAV.map(({ label, icon: Icon, to }) => {
@@ -231,7 +231,7 @@ function PatientPanel() {
                   aria-current={isActive ? 'page' : undefined}
                   aria-label={colapsado ? label : undefined}
                   className={cn(
-                    'relative flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap transition-colors duration-(--duracion-media)',
+                    'relative flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 max-sm:h-10 text-left text-[13px] font-medium whitespace-nowrap transition-colors duration-(--duracion-media)',
                     FOCO,
                     'lg:h-auto lg:shrink lg:gap-2.5 lg:rounded-md lg:border-0 lg:px-2.5 lg:py-2 lg:text-xs',
                     colapsado && 'lg:size-9 lg:justify-center lg:gap-0 lg:p-0',
@@ -248,7 +248,7 @@ function PatientPanel() {
             )
           })}
         </nav>
-        <span aria-hidden className="pointer-events-none absolute top-0 right-0 h-full w-8 bg-gradient-to-l from-surface to-transparent lg:hidden" />
+        <span aria-hidden className="pointer-events-none absolute top-0 right-0 h-full w-8 bg-gradient-to-l from-surface to-transparent max-sm:hidden lg:hidden" />
       </div>
 
       {/* Colapsado, General y Contact se leen desde un popover (el IdCard de red-clone). */}

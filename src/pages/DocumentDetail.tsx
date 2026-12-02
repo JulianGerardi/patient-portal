@@ -43,7 +43,7 @@ export default function DocumentDetail() {
         onBack={() => navigate('/documents')}
         onPdf={() => window.print()}
         footer={doc.estado === 'Pending' ? (
-          <div className="ml-auto flex gap-3">
+          <div className="flex gap-3 max-sm:w-full max-sm:[&>button]:flex-1 sm:ml-auto">
             <Button variant="secondary" size="md" onClick={() => setRechazar(true)}><Ban /> Reject</Button>
             <Button size="md" onClick={() => setFirmar(true)}><PenLine /> Sign document</Button>
           </div>

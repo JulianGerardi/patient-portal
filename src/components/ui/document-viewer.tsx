@@ -43,7 +43,7 @@ export function DocumentViewer({
         >
           <header className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-6">
             <div className="flex items-center gap-3">
-              <Button variant="ghost" size="sm" className="shrink-0" onClick={onBack}><ArrowLeft /> {backLabel}</Button>
+              <Button variant="ghost" size="sm" className="shrink-0" onClick={onBack} aria-label={backLabel}><ArrowLeft /> <span className="max-sm:hidden">{backLabel}</span></Button>
               <span aria-hidden className="h-5 w-px shrink-0 bg-line max-sm:hidden" />
               <div className="flex min-w-0 flex-1 flex-col">
                 {subtitle && <span className="truncate text-[11px] font-medium text-ink-muted">{subtitle}</span>}

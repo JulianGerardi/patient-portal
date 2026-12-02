@@ -133,7 +133,7 @@ export function TreatmentDetail() {
         onBack={() => navigate('/treatments')}
         onPdf={() => window.print()}
         footer={caso.estado === 'Pending' ? (
-          <div className="ml-auto flex gap-3">
+          <div className="flex gap-3 max-sm:w-full max-sm:[&>button]:flex-1 sm:ml-auto">
             <Button variant="secondary" size="md" onClick={() => setDecision({ caso, d: 'Discarded' })}><Ban /> Discard</Button>
             <Button size="md" onClick={() => setDecision({ caso, d: 'Accepted' })}><Check /> Accept</Button>
           </div>

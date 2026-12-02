@@ -62,7 +62,7 @@ function PreguntaCampo({ p, valor, onChange, error }: { p: Pregunta; valor: stri
           {opciones.map((o) => {
             const on = p.tipo === 'multiple' ? lista.includes(o) : uno === o
             return (
-              <button key={o} type="button" aria-pressed={on} onClick={() => elegir(o)} className={cn(CHIP_OPCION, p.tipo === 'number' && 'min-w-8 px-0 tabular-nums', on ? SELECCIONADO : CHIP_OPCION_LIBRE)}>
+              <button key={o} type="button" aria-pressed={on} onClick={() => elegir(o)} className={cn(CHIP_OPCION, 'max-sm:h-9 max-sm:text-[13px]', p.tipo === 'number' && 'min-w-8 px-0 tabular-nums max-sm:min-w-9', on ? SELECCIONADO : CHIP_OPCION_LIBRE)}>
                 {o}
               </button>
             )
@@ -84,6 +84,14 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   const preguntas = q.pasos[paso].preguntas
   const falta = (p: Pregunta) => p.requerida && (resp[p.id] === undefined || resp[p.id] === '' || (Array.isArray(resp[p.id]) && !resp[p.id].length))
   const ultimo = paso === q.pasos.length - 1
+  const raiz = useRef<HTMLDivElement>(null)
+  const primero = useRef(true)
+  /* Al pasar de paso, si el principio quedó arriba de la pantalla (celular), se vuelve a él. */
+  useEffect(() => {
+    if (primero.current) { primero.current = false; return }
+    const r = raiz.current?.getBoundingClientRect()
+    if (r && r.top < 0) raiz.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [paso])
 
   if (av.enviado) return (
     <div className="flex h-full min-h-[420px] flex-col items-center justify-center gap-3 text-center">
@@ -113,7 +121,9 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   }
 
   return (
-    <div className="flex min-h-[460px] flex-col">
+    <div ref={raiz} className="flex min-h-[460px] scroll-mt-3 flex-col">
+      {/* Hasta xl la lista se esconde al abrir uno: la vuelta, arriba. */}
+      <Button variant="ghost" size="sm" onClick={onSalir} className="-ml-2 mb-3 self-start xl:hidden"><ArrowLeft /> All questionnaires</Button>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-line-soft pb-5">
         <div className="min-w-0">
           <h2 className="text-[17px] leading-6 font-bold text-ink">{q.nombre}</h2>
@@ -169,7 +179,13 @@ export default function Questionnaires() {
   const [params, setParams] = useSearchParams()
   const elegido = cuestionarios.find((q) => q.id === params.get('q'))
   const elegir = (id: string | null) => setParams(id ? { q: id } : {})
-  useEffect(() => { if (elegido) window.scrollTo({ top: 0 }) }, [elegido])
+  const formulario = useRef<HTMLDivElement>(null)
+  /* En celular y tablet la lista y el panel del paciente quedan arriba: se baja directo al formulario. */
+  useEffect(() => {
+    if (!elegido) return
+    if (window.matchMedia('(min-width: 1280px)').matches) window.scrollTo({ top: 0 })
+    else formulario.current?.scrollIntoView({ block: 'start' })
+  }, [elegido])
 
   const lista = useRef<HTMLDivElement>(null)
   const hover = useHoverFluido(lista, '[data-fluido]')
@@ -196,11 +212,13 @@ export default function Questionnaires() {
             {grupo('Patient History', 'Your health history is up to date.')}
           </div>
         </Card>
-        <Card className={cn('p-6', !elegido && 'max-xl:hidden')}>
+        <div ref={formulario} className={cn('scroll-mt-3', !elegido && 'max-xl:hidden')}>
+        <Card className="h-full p-6">
           {elegido ? <Formulario key={elegido.id} q={elegido} onSalir={() => elegir(null)} /> : (
             <EmptyState title="No Questionnaire Selected" detail="Select a questionnaire from the left panel to complete encounter-specific questions or edit the patient profile forms." className="h-full min-h-[420px]" />
           )}
         </Card>
+        </div>
       </div>
     </div>
   )

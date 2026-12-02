@@ -17,6 +17,11 @@ html, body { overflow: hidden; }
   .hoja { padding: 20px 16px 16px; }
   .membrete { flex-wrap: wrap; }
   .meta { text-align: left; }
+  .clinica, .ficha { flex: 1 1 100%; max-width: none; }
+  .ficha { text-align: left; }
+  .tabla { display: block; overflow-x: auto; font-size: 7.5pt; }
+  .tabla th { padding: 3pt 4px; letter-spacing: 0; font-size: 6pt; }
+  .tabla td { padding: 4pt 4px; }
   .resumen { grid-template-columns: 1fr 1fr; }
 }
 </style>`

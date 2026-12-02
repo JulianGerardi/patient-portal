@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, ChevronDown, FileText } from 'lucide-react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,7 @@ import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { BarraAvance, Card, InnerCard, NOMBRE_ESTADO_DOC, TONO_DOCUMENTO } from '@/components/portal/piezas'
+import { BarraAvance, Card, InnerCard, Item, TarjetaDocumento } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { DERIVACIONES, HOY, fecha, type EstadoTurno, type Turno } from '@/data/portal'
@@ -47,23 +47,6 @@ function tramos(n: number): string[] {
     filas.push(3); k -= 3
   }
   return filas.sort((a, b) => a - b).flatMap((f) => Array(f).fill(f === 1 ? 'lg:col-span-6' : f === 2 ? 'lg:col-span-3' : 'lg:col-span-2'))
-}
-
-/** La tarjeta de cada ítem de Documents y Referral (Figma Home 3908:62011): card interna con ícono o avatar, pill y acción. */
-function Item({ lead, nombre, pill, detalle, accion }: { lead: ReactNode; nombre: ReactNode; pill: ReactNode; detalle: ReactNode; accion?: ReactNode }) {
-  return (
-    <InnerCard className="flex flex-col gap-2 p-3">
-      <div className="flex items-start gap-2.5">
-        {lead}
-        <span className="min-w-0 flex-1">{nombre}</span>
-        {pill}
-      </div>
-      <div className="flex items-end justify-between gap-2">
-        <span className="text-[11px] text-ink-muted">{detalle}</span>
-        {accion}
-      </div>
-    </InnerCard>
-  )
 }
 
 const ORDEN_DOC = { Pending: 0, Signed: 1, Rejected: 2, Expired: 3 } as const
@@ -178,16 +161,7 @@ export default function Overview() {
             <>
               <ShowMore total={docs.length} limit={4} label="documents" enCaja alPie className="flex flex-col gap-2">
                 {(n) => docs.slice(0, n).map((d) => (
-                  <Item
-                    key={d.id}
-                    lead={<span className={cn(CAJA_ICONO, 'size-8')}><FileText className="size-4" /></span>}
-                    nombre={<span className="line-clamp-2 text-[12px] leading-4 font-semibold text-ink">{d.nombre}</span>}
-                    pill={<Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>}
-                    detalle={`Assigned: ${fecha(d.creado)}`}
-                    accion={d.estado !== 'Expired' && (
-                      <Button size="sm" onClick={() => navigate(`/documents/${d.id}`)}>{d.estado === 'Pending' ? 'Sign' : 'Review'}</Button>
-                    )}
-                  />
+                  <TarjetaDocumento key={d.id} d={d} onAbrir={() => navigate(`/documents/${d.id}`)} />
                 ))}
               </ShowMore>
             </>

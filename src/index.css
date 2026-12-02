@@ -1016,3 +1016,8 @@ body { font-family: var(--font-sans); }
   .fondo-clinico:has(> .entrada-puntos) > .contenido-clinico { animation: entrar-clinico 700ms var(--ease-fluido) 2350ms backwards; }
 }
 
+
+/* Portal: en pantallas táctiles los campos van a 16 px; con menos, el iPhone hace zoom al tocarlos (portal.md, "Celular"). */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: 16px; }
+}
