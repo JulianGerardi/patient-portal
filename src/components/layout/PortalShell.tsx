@@ -1,56 +1,49 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Bell, CalendarCheck, CalendarDays, Check, ChevronDown, ClipboardList, FileSignature, FileText, Languages, LogOut, Mail,
-  MapPin, PanelTop, Phone, PersonStanding, Calendar, Archive, ChevronRight, type LucideIcon,
+  Archive, Bell, Calendar, ChevronDown, ClipboardList, FileSignature, FileText, Languages, LogOut, Mail, MapPin,
+  PanelTop, Phone, PersonStanding, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ANCHO_PAGINA, CAJA_ICONO, CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, SELECCIONADO, TARJETA_PANEL } from '@/lib/estilos'
+import { ANCHO_PAGINA, CAJA_ICONO, CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL } from '@/lib/estilos'
+import { Deslizador, useHoverFluido, useIndicador } from '@/lib/movimiento'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { Pill } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { usePendientes, usePortal } from '@/data/store'
-import { CLINICA, CUENTA, fecha } from '@/data/portal'
+import { usePortal } from '@/data/store'
+import { CLINICA, fecha } from '@/data/portal'
 
+const BOTON_BARRA = 'relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink'
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
 
-/** La campana: lo que el paciente tiene por hacer, cada cosa con su atajo (en el original sólo decía "Review and sign"). */
+/** La campana del original: avisos de documentos para revisar y firmar ("Review and sign"). */
 function Campana() {
   const navigate = useNavigate()
-  const { docs, turnos, planes, cuestionarios, total } = usePendientes()
-  const filas: { icon: LucideIcon; titulo: string; detalle: string; to: string }[] = [
-    ...turnos.map((t) => ({ icon: CalendarCheck, titulo: 'Confirm your appointment', detalle: `${t.motivo} · ${fecha(t.fecha)}`, to: '/appointments' })),
-    ...docs.map((d) => ({ icon: FileSignature, titulo: 'Review and sign', detalle: d.nombre, to: `/documents/${d.id}` })),
-    ...planes.map((p) => ({ icon: Archive, titulo: 'Treatment plan ready for review', detalle: p.nombre, to: `/treatments/${p.id}` })),
-    ...cuestionarios.map((q) => ({ icon: ClipboardList, titulo: 'Complete a questionnaire', detalle: q.nombre, to: `/questionnaires?q=${q.id}` })),
-  ]
+  const { documentos } = usePortal()
+  const pendientes = documentos.filter((d) => d.estado === 'Pending')
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={`To do (${total})`} className="relative shrink-0 rounded-md p-1.5 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink">
+      <DropdownMenuTrigger aria-label="Notifications" className={BOTON_BARRA}>
         <Bell className="size-5" />
-        <Globo n={total} texto={['thing to do', 'things to do']} aviso sinTooltip className="absolute -top-0.5 -right-0.5" />
+        <Globo n={pendientes.length} texto={['notification', 'notifications']} aviso sinTooltip className="absolute -top-0.5 -right-0.5" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[360px] p-0">
-        <div className="px-3 pt-2.5 pb-2">
-          <DropdownMenuLabel className="p-0 text-[13px] font-bold text-ink">
-            To do {total > 0 && <span className="font-normal text-ink-muted">({total})</span>}
-          </DropdownMenuLabel>
-        </div>
+      <DropdownMenuContent align="end" className="w-[340px] p-0">
+        <DropdownMenuLabel className="px-3 pt-2.5 pb-2 text-[13px] font-bold text-ink">Notifications</DropdownMenuLabel>
         <DropdownMenuSeparator className="m-0" />
-        <div className="revelar-items max-h-[380px] overflow-y-auto p-1">
-          {filas.length === 0 ? (
-            <p className="px-2 py-6 text-center text-[13px] text-ink-faint">You&apos;re all caught up.</p>
-          ) : filas.map((f) => (
-            <DropdownMenuItem key={f.to + f.detalle} onSelect={() => navigate(f.to)} className="items-start gap-2.5 py-2.5 pl-1.5">
-              <span className={cn(CAJA_ICONO, 'size-8')}><f.icon className="size-4" /></span>
+        <div className="max-h-[360px] overflow-y-auto p-1">
+          {pendientes.length === 0 ? (
+            <p className="px-2 py-6 text-center text-[13px] text-ink-faint">No new notifications.</p>
+          ) : pendientes.map((d) => (
+            <DropdownMenuItem key={d.id} onSelect={() => navigate(`/documents/${d.id}`)} className="items-start gap-2.5 py-2.5 pl-1.5">
+              <span className={cn(CAJA_ICONO, 'size-8')}><FileSignature className="size-4" /></span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[13px] font-semibold text-ink">{f.titulo}</span>
-                <span className="block truncate text-[11px] text-ink-muted">{f.detalle}</span>
+                <span className="block text-[13px] font-semibold text-ink">Review and sign</span>
+                <span className="block truncate text-[11px] text-ink-muted">{d.nombre} · {fecha(d.creado)}</span>
               </span>
-              <ChevronRight className="mt-2 size-4 text-ink-muted" />
             </DropdownMenuItem>
           ))}
         </div>
@@ -59,47 +52,9 @@ function Campana() {
   )
 }
 
-function Cuenta() {
-  const navigate = useNavigate()
-  const { paciente, pacientes, elegirPaciente, salir } = usePortal()
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 rounded-md px-1 py-0.5 transition-colors hover:bg-surface-muted">
-        <Avatar initials={inicialesDe(paciente.nombre)} size={32} />
-        <span className="hidden flex-col items-start text-[11px] leading-[1.25] sm:flex">
-          <span className="font-medium text-ink">{paciente.nombre}</span>
-          <span className="font-semibold text-ink-muted">{paciente.numero}</span>
-        </span>
-        <ChevronDown className="hidden size-3.5 shrink-0 text-ink-muted sm:block" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[260px]">
-        <DropdownMenuLabel className="text-[11px] font-semibold text-ink-muted">Signed in as {CUENTA.email}</DropdownMenuLabel>
-        {pacientes.length > 1 && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-[13px] font-bold text-ink">Viewing</DropdownMenuLabel>
-            {pacientes.map((p) => (
-              <DropdownMenuItem key={p.id} onSelect={() => { elegirPaciente(p.id); navigate('/') }} className="gap-2.5 py-2 text-[13px]">
-                <Avatar initials={inicialesDe(p.nombre)} size={24} />
-                <span className="flex-1">{p.nombre}<span className="block text-[11px] text-ink-muted">{p.relacion === 'Self' ? 'You' : p.relacion}</span></span>
-                {p.id === paciente.id && <Check className="size-4 text-dash-blue" />}
-              </DropdownMenuItem>
-            ))}
-          </>
-        )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => { window.location.href = `tel:${CLINICA.telefono}` }} className="gap-2.5 py-2 text-[13px]">
-          <Phone className="size-4 shrink-0" /> Call the clinic
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => { salir(); navigate('/login') }} className="gap-2.5 py-2 text-[13px]">
-          <LogOut className="size-4 shrink-0" /> Log out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
 function Topbar() {
+  const navigate = useNavigate()
+  const { paciente, salir } = usePortal()
   return (
     <header className="h-16 shrink-0 border-b border-line-soft bg-surface">
       <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-3 px-4 sm:px-6')}>
@@ -110,70 +65,99 @@ function Topbar() {
             <span className="text-[11px] text-ink-muted">Patient Portal</span>
           </span>
         </Link>
-        <div className="ml-auto flex items-center gap-2 sm:gap-4">
-          <Campana />
-          <div className="flex h-[42px] items-center border-l border-line pl-3 sm:pl-[18px]">
-            <Cuenta />
+        <TooltipProvider delayDuration={150}>
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <Campana />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button type="button" aria-label="Log out" onClick={() => { salir(); navigate('/login') }} className={BOTON_BARRA}>
+                  <LogOut className="size-5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="bg-tooltip text-white">Log out</TooltipContent>
+            </Tooltip>
+            <div className="ml-1 flex h-[42px] items-center gap-2 border-l border-line pl-3 sm:pl-[18px]">
+              <span className="hidden flex-col items-end text-[11px] leading-[1.25] sm:flex">
+                <span className="font-medium text-ink">{paciente.nombre}</span>
+                <span className="font-semibold text-ink-muted">{paciente.numero}</span>
+              </span>
+              <Avatar initials={inicialesDe(paciente.nombre)} size={32} />
+            </div>
           </div>
-        </div>
+        </TooltipProvider>
       </div>
     </header>
   )
 }
 
-function Dato({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
+/** General y Contact: el InfoBlock del PatientSidePanel de red-clone, sin lápiz (el paciente sólo consulta). */
+function InfoBlock({ title, items }: { title: string; items: { icon: LucideIcon; label: string; value: string }[] }) {
   return (
-    <div>
-      <dt className={cn(ROTULO_DATO, 'flex items-center gap-2')}><Icon className={ICONO_DATO} /> {label}</dt>
-      <dd className="mt-0.5 text-[13px] break-words text-ink">{value}</dd>
+    <div className="mt-5">
+      <div className="flex items-center justify-between border-b border-line pb-1.5">
+        <span className="text-[13px] font-semibold text-ink">{title}</span>
+      </div>
+      <dl className="mt-3 flex flex-col gap-3">
+        {items.map(({ icon: Icon, label, value }) => (
+          <div key={label}>
+            <dt className={cn(ROTULO_DATO, 'flex items-center gap-2')}><Icon className={ICONO_DATO} /> {label}</dt>
+            <dd className="mt-0.5 text-[13px] break-words text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   )
 }
 
-/** El panel izquierdo del paciente de red-clone (PatientSidePanel), sin edición: el paciente sólo consulta sus datos. */
+/* Los ítems del menú del original (Overview, Documents, Questionnaires, Treatment Plans), sin contadores. */
+const NAV: { label: string; icon: LucideIcon; to: string }[] = [
+  { label: 'Overview', icon: PanelTop, to: '/' },
+  { label: 'Documents', icon: FileText, to: '/documents' },
+  { label: 'Questionnaires', icon: ClipboardList, to: '/questionnaires' },
+  { label: 'Treatment plans', icon: Archive, to: '/treatments' },
+]
+
+/** El panel izquierdo del paciente de red-clone (PatientSidePanel): activo y hover se deslizan como en la app. */
 function PatientPanel() {
   const { paciente } = usePortal()
-  const { docs, turnos, planes, cuestionarios } = usePendientes()
+  const { pathname } = useLocation()
   const [datos, setDatos] = useState(false)
-  const NAV: { label: string; icon: LucideIcon; to: string; n?: number; texto?: [string, string] }[] = [
-    { label: 'Overview', icon: PanelTop, to: '/' },
-    { label: 'Appointments', icon: CalendarDays, to: '/appointments', n: turnos.length, texto: ['to confirm', 'to confirm'] },
-    { label: 'Documents', icon: FileText, to: '/documents', n: docs.length, texto: ['to sign', 'to sign'] },
-    { label: 'Questionnaires', icon: ClipboardList, to: '/questionnaires', n: cuestionarios.length, texto: ['to complete', 'to complete'] },
-    { label: 'Treatment plans', icon: Archive, to: '/treatments', n: planes.length, texto: ['to review', 'to review'] },
-  ]
+  const lista = useRef<HTMLElement>(null)
+  const indicador = useIndicador(lista, '[aria-current="page"]', pathname)
+  const hover = useHoverFluido(lista, '[data-fluido]')
+  const sobreActivo = !!hover.resaltado.current?.matches('[aria-current="page"]')
   return (
-    <aside className={cn(TARJETA_PANEL, 'w-full p-4 lg:w-[218px] lg:shrink-0 lg:self-start')}>
+    <aside className={cn('panel-paciente', TARJETA_PANEL, 'w-full p-4 lg:w-[218px] lg:shrink-0 lg:self-stretch')}>
       <div className="flex items-center gap-3 lg:flex-col lg:gap-1.5">
         <Avatar initials={inicialesDe(paciente.nombre)} size={62} />
         <div className="flex min-w-0 flex-col items-start gap-1.5 lg:items-center">
           <p className="truncate text-lg font-bold text-ink">{paciente.nombre}</p>
           <Pill tone="success">Active</Pill>
-          <p className="text-[11px] text-ink-muted">{paciente.edad} years · {paciente.numero}</p>
+          <p className="text-[11px] text-ink-muted">{paciente.edad} years</p>
         </div>
       </div>
 
-      <div className="relative mt-3">
-        <nav aria-label="Patient portal" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
-          {NAV.map(({ label, icon: Icon, to, n, texto }) => (
+      <div className="relative mt-3 lg:mt-0">
+        <nav ref={lista} {...hover.handlers} aria-label="Patient portal" className="relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
+          <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActivo }} className="rounded-md bg-surface-muted max-lg:hidden" />
+          <Deslizador estado={indicador} velocidad="lenta" className="rounded-md bg-dash-blue max-lg:hidden" />
+          {NAV.map(({ label, icon: Icon, to }) => (
             <NavLink
               key={to}
               to={to}
               end={to === '/'}
+              data-fluido
               className={({ isActive }) => cn(
-                'flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-[13px] font-medium whitespace-nowrap transition-colors',
-                'lg:h-auto lg:gap-2.5 lg:rounded-md lg:border-0 lg:px-2.5 lg:py-2 lg:text-xs',
+                'relative flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap transition-colors duration-(--duracion-media)',
                 FOCO,
-                isActive ? SELECCIONADO : 'border-line bg-surface text-ink hover:bg-surface-muted',
+                'lg:h-auto lg:shrink lg:gap-2.5 lg:rounded-md lg:border-0 lg:px-2.5 lg:py-2 lg:text-xs',
+                isActive
+                  ? 'border-dash-blue bg-dash-blue text-white lg:border-transparent lg:bg-transparent'
+                  : 'border-line bg-surface text-ink hover:bg-surface-muted lg:border-transparent lg:bg-transparent lg:hover:bg-transparent',
               )}
             >
-              {({ isActive }) => (
-                <>
-                  <Icon className="size-4 shrink-0 lg:size-3.5" />
-                  <span className="flex-1">{label}</span>
-                  {n !== undefined && texto && <Globo n={n} texto={texto} invertido={isActive} sinTooltip />}
-                </>
-              )}
+              <Icon className="size-4 shrink-0 lg:size-3.5" />
+              <span>{label}</span>
             </NavLink>
           ))}
         </nav>
@@ -190,23 +174,16 @@ function PatientPanel() {
         <ChevronDown aria-hidden className={cn('size-4 text-ink-muted transition-transform', datos && 'rotate-180')} />
       </button>
       <div className={cn('gap-x-6 sm:grid-cols-2 lg:grid lg:grid-cols-1', datos ? 'grid' : 'hidden')}>
-        <section className="mt-5">
-          <h2 className="border-b border-line pb-1.5 text-[13px] font-semibold text-ink">General</h2>
-          <dl className="mt-3 flex flex-col gap-3">
-            <Dato icon={PersonStanding} label="Gender" value={paciente.genero} />
-            <Dato icon={Calendar} label="Date of birth" value={paciente.nacimiento} />
-            <Dato icon={Languages} label="Language" value={paciente.idioma} />
-          </dl>
-        </section>
-        <section className="mt-5">
-          <h2 className="border-b border-line pb-1.5 text-[13px] font-semibold text-ink">Contact</h2>
-          <dl className="mt-3 flex flex-col gap-3">
-            <Dato icon={Phone} label="Phone" value={paciente.telefono} />
-            <Dato icon={Mail} label="Email" value={paciente.email} />
-            <Dato icon={MapPin} label="Address" value={paciente.direccion} />
-          </dl>
-          <p className="mt-4 text-[11px] leading-relaxed text-ink-muted">Something out of date? Call us at {CLINICA.telefono} and we&apos;ll update it.</p>
-        </section>
+        <InfoBlock title="General" items={[
+          { icon: PersonStanding, label: 'Gender', value: paciente.genero },
+          { icon: Calendar, label: 'DOB', value: paciente.nacimiento },
+          { icon: Languages, label: 'Language', value: paciente.idioma },
+        ]} />
+        <InfoBlock title="Contact" items={[
+          { icon: Phone, label: 'Phone', value: paciente.telefono },
+          { icon: Mail, label: 'Email address', value: paciente.email },
+          { icon: MapPin, label: 'Address', value: paciente.direccion },
+        ]} />
       </div>
     </aside>
   )

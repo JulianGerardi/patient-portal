@@ -39,22 +39,8 @@ export const PACIENTES: Paciente[] = [
   },
 ]
 
-export type Categoria = 'Medication' | 'Medical conditions' | 'Allergies' | 'Past surgery and hospitalization'
-export const CATEGORIAS: Categoria[] = ['Medication', 'Medical conditions', 'Allergies', 'Past surgery and hospitalization']
-
-export type ItemClinico = { id: string; nombre: string; detalle: string; desde: string }
-
-export const HISTORIA: Record<string, Record<Categoria, ItemClinico[]>> = {
-  liseth: {
-    Medication: [{ id: 'm1', nombre: 'Ibuprofen 400 mg', detalle: 'As needed · up to 3 times a day', desde: '01/2026' }],
-    'Medical conditions': [],
-    Allergies: [{ id: 'a1', nombre: 'Penicillin', detalle: 'Hives · moderate', desde: '2010' }],
-    'Past surgery and hospitalization': [],
-  },
-  mateo: { Medication: [], 'Medical conditions': [], Allergies: [], 'Past surgery and hospitalization': [] },
-}
-
-export type EstadoTurno = 'Unconfirmed' | 'Confirmed' | 'Fulfilled' | 'Cancelled' | 'No show'
+// Estados de Jira (CON-3242, CON-3293, CON-3244): proposed → booked o cancelled. Waitlist no se muestra (CON-3491).
+export type EstadoTurno = 'Proposed' | 'Booked' | 'Cancelled' | 'Fulfilled' | 'Waitlist'
 
 export type Turno = {
   id: string
@@ -68,11 +54,12 @@ export type Turno = {
 }
 
 export const TURNOS: Turno[] = [
-  { id: 't1', paciente: 'liseth', motivo: 'Implant consultation', fecha: '2026-12-09', hora: '10:00 - 11:00 AM', profesional: 'Dr. Elena Martinez', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Unconfirmed' },
-  { id: 't2', paciente: 'liseth', motivo: 'Routine cleaning', fecha: '2027-01-14', hora: '9:30 - 10:15 AM', profesional: 'Dr. Emily Chen', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Confirmed' },
+  { id: 't1', paciente: 'liseth', motivo: 'Implant consultation', fecha: '2026-12-09', hora: '10:00 - 11:00 AM', profesional: 'Dr. Elena Martinez', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Proposed' },
+  { id: 't2', paciente: 'liseth', motivo: 'Routine cleaning', fecha: '2027-01-14', hora: '9:30 - 10:15 AM', profesional: 'Dr. Emily Chen', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Booked' },
   { id: 't3', paciente: 'liseth', motivo: 'Comprehensive exam', fecha: '2026-11-12', hora: '11:54 AM - 12:30 PM', profesional: 'Dr. Elena Martinez', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Fulfilled' },
   { id: 't4', paciente: 'liseth', motivo: 'Follow-up', fecha: '2026-10-02', hora: '3:00 - 3:30 PM', profesional: 'Dr. Salgado', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Cancelled' },
-  { id: 't5', paciente: 'mateo', motivo: 'Pediatric check-up', fecha: '2026-12-18', hora: '4:00 - 4:30 PM', profesional: 'Dr. Emily Chen', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Unconfirmed' },
+  { id: 't6', paciente: 'liseth', motivo: 'Whitening', fecha: '2026-12-21', hora: '2:00 - 3:00 PM', profesional: 'Dr. Emily Chen', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Waitlist' },
+  { id: 't5', paciente: 'mateo', motivo: 'Pediatric check-up', fecha: '2026-12-18', hora: '4:00 - 4:30 PM', profesional: 'Dr. Emily Chen', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Proposed' },
 ]
 
 export type EstadoDocumento = 'Pending' | 'Signed' | 'Rejected'
@@ -123,7 +110,7 @@ export type Cuestionario = {
 
 export const CUESTIONARIOS: Cuestionario[] = [
   {
-    id: 'q1', paciente: 'liseth', grupo: 'Encounter', nombre: 'Chief complaint', vence: '2026-12-09',
+    id: 'q1', paciente: 'liseth', grupo: 'Encounter', nombre: 'Chief Complaint', vence: '2026-12-09',
     descripcion: 'Share the key clinical details before the appointment begins.',
     pasos: [
       {
@@ -148,27 +135,26 @@ export const CUESTIONARIOS: Cuestionario[] = [
     ],
   },
   {
-    id: 'q2', paciente: 'liseth', grupo: 'Patient History', nombre: 'Medical conditions',
-    descripcion: 'Current and past medical conditions relevant to care.',
+    id: 'q2', paciente: 'liseth', grupo: 'Patient History', nombre: 'Family History',
+    descripcion: 'Conditions in your close family that can affect your care.',
     pasos: [
       {
         nombre: 'Heart',
         preguntas: [
-          { id: 'mc1', texto: 'Have you ever had a heart condition?', tipo: 'yesno', requerida: true },
-          { id: 'mc2', texto: 'Do you have high blood pressure?', tipo: 'yesno', requerida: true },
+          { id: 'mc1', texto: 'Has anyone in your family had a heart condition?', tipo: 'yesno', requerida: true },
+          { id: 'mc2', texto: 'Does anyone in your family have high blood pressure?', tipo: 'yesno', requerida: true },
         ],
       },
       {
         nombre: 'Other',
         preguntas: [
-          { id: 'mc3', texto: 'Do any of these apply to you?', tipo: 'multiple', opciones: ['Diabetes', 'Asthma', 'Thyroid disease', 'Bleeding disorder', 'None of these'] },
-          { id: 'mc4', texto: 'Are you pregnant or nursing?', tipo: 'yesno' },
-        ],
+          { id: 'mc3', texto: 'Do any of these run in your family?', tipo: 'multiple', opciones: ['Diabetes', 'Asthma', 'Thyroid disease', 'Bleeding disorder', 'None of these'] },
+                  ],
       },
     ],
   },
   {
-    id: 'q3', paciente: 'liseth', grupo: 'Patient History', nombre: 'Social history',
+    id: 'q3', paciente: 'liseth', grupo: 'Patient History', nombre: 'Social History',
     descripcion: 'Overview of lifestyle factors and habits relevant to oral health.',
     pasos: [
       {
@@ -243,13 +229,6 @@ export const PLANES: Plan[] = [
     ],
   },
 ]
-
-export type Seguro = { orden: 'Primary' | 'Secondary'; aseguradora: string; plan: string; titular: string; relacion: string; vigencia: string }
-
-export const SEGUROS: Record<string, Seguro[]> = {
-  liseth: [{ orden: 'Primary', aseguradora: 'Delta Dental', plan: 'PPO Plus Premier', titular: 'Liseth Roman', relacion: 'Self', vigencia: '01/2026 – 12/2026' }],
-  mateo: [{ orden: 'Primary', aseguradora: 'Delta Dental', plan: 'PPO Plus Premier', titular: 'Liseth Roman', relacion: 'Child', vigencia: '01/2026 – 12/2026' }],
-}
 
 export type Derivacion = { id: string; paciente: string; especialista: string; especialidad: string; fecha: string; estado: 'Sent' | 'Scheduled' }
 

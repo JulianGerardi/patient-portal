@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Ban, Eraser, FileX, PenLine, Printer, Signature } from 'lucide-react'
+import { ArrowLeft, Ban, Eraser, FileX, Eye, Signature } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ANCHO_PAGINA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
-import { Tabs } from '@/components/ui/tabs'
 import { Alert } from '@/components/ui/alert'
-import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Drawer, DrawerActions, DrawerSection } from '@/components/ui/drawer'
@@ -77,46 +75,29 @@ function Lienzo({ onFirma }: { onFirma: (img: string | null) => void }) {
   )
 }
 
-function FirmaDrawer({ doc, paciente, onClose, onFirmado }: { doc: Documento; paciente: Paciente; onClose: () => void; onFirmado: () => void }) {
+function FirmaDrawer({ doc, onClose, onFirmado }: { doc: Documento; onClose: () => void; onFirmado: () => void }) {
   const { firma, adoptarFirma } = usePortal()
-  const [modo, setModo] = useState<'Draw' | 'Type'>(firma ? 'Draw' : 'Type')
   const [dibujo, setDibujo] = useState<string | null>(firma)
-  const [texto, setTexto] = useState(paciente.nombre)
-  const [acepto, setAcepto] = useState(false)
+  const [redibujar, setRedibujar] = useState(!firma)
   const [firmando, setFirmando] = useState(false)
-  const lista = (modo === 'Draw' ? !!dibujo : !!texto.trim()) && acepto
   const firmar = () => {
     setFirmando(true)
-    window.setTimeout(() => {
-      if (modo === 'Draw') adoptarFirma(dibujo)
-      onFirmado()
-    }, 600)
+    window.setTimeout(() => { adoptarFirma(dibujo); onFirmado() }, 600)
   }
+  /* Como el original: se dibuja la firma, se ve la vista previa y "Adopt Signature" firma. */
   return (
     <Drawer open onClose={onClose} title="Sign document" size="lg"
-      footer={<DrawerActions onCancel={onClose} onSave={firmar} saveDisabled={!lista || firmando} saveLabel={firmando ? 'Signing…' : 'Adopt and sign'} />}>
-      <div className="flex flex-col gap-6">
-        <DrawerSection title="Your signature" description={doc.nombre}>
-          <Tabs size="sm" aria-label="Signature method" tabs={[{ value: 'Type', icon: PenLine }, { value: 'Draw', icon: Signature }] as const} value={modo} onChange={setModo} />
-          {modo === 'Draw' ? <Lienzo onFirma={setDibujo} /> : (
-            <div className="flex flex-col gap-3">
-              <label className="flex flex-col gap-2">
-                <span className="text-xs font-medium text-ink">Full name</span>
-                <input value={texto} onChange={(e) => setTexto(e.target.value)} className="h-9 rounded-md border border-line bg-surface px-3 text-[13px] focus:border-dash-blue focus:outline-none" />
-              </label>
-              <div aria-label="Signature preview" className="flex h-28 items-end justify-center rounded-lg border border-dashed border-line-strong bg-surface-alt px-6 pb-5">
-                <span className="w-full border-b border-ink-faint/50 pb-1 text-center font-[cursive] text-[32px] leading-none text-[#0a2463] italic">{texto || ' '}</span>
-              </div>
+      footer={<DrawerActions onCancel={onClose} onSave={firmar} saveDisabled={!dibujo || firmando} saveLabel={firmando ? 'Signing…' : 'Adopt Signature'} />}>
+      <DrawerSection title="Draw" description={doc.nombre}>
+        {redibujar ? <Lienzo onFirma={setDibujo} /> : (
+          <div className="flex flex-col items-start gap-2">
+            <div aria-label="Signature preview" className="flex h-40 w-full items-center justify-center rounded-lg border border-dashed border-line-strong bg-surface-alt">
+              {dibujo && <img src={dibujo} alt="Your signature" className="max-h-full" />}
             </div>
-          )}
-        </DrawerSection>
-        <label className="flex items-start gap-2.5 rounded-lg bg-surface-alt p-3">
-          <Checkbox on={acepto} onChange={setAcepto} label="I agree to sign electronically" className="mt-0.5" />
-          <span className="text-[12px] leading-relaxed text-ink-soft">
-            I have read this document and agree that this electronic signature is as valid as my handwritten one.
-          </span>
-        </label>
-      </div>
+            <Button variant="ghost" size="sm" onClick={() => { setDibujo(null); setRedibujar(true) }}><Eraser /> Draw again</Button>
+          </div>
+        )}
+      </DrawerSection>
     </Drawer>
   )
 }
@@ -196,7 +177,7 @@ export default function DocumentDetail() {
           <span className="h-5 border-l border-line" aria-hidden />
           <h1 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">{doc.nombre}</h1>
           <Pill tone={TONO_DOCUMENTO[doc.estado]} size="sm" className="hidden sm:inline-flex">{NOMBRE_ESTADO_DOC[doc.estado]}</Pill>
-          <Button variant="secondary" size="md" onClick={() => window.print()}><Printer /> <span className="max-sm:sr-only">Download PDF</span></Button>
+          <Button variant="secondary" size="md" onClick={() => window.print()}><Eye /> <span className="max-sm:sr-only">View PDF</span></Button>
         </div>
       </div>
 
@@ -214,22 +195,22 @@ export default function DocumentDetail() {
           <div className={cn(ANCHO_PAGINA, 'flex items-center justify-end gap-3 px-4 py-3 sm:px-6')}>
             <p className="mr-auto hidden text-[12px] text-ink-muted sm:block">Read the whole document before signing.</p>
             <Button variant="secondary" onClick={() => setRechazar(true)} className="hover:text-dash-bad-fg"><Ban /> Reject</Button>
-            <Button onClick={() => setFirmar(true)}><Signature /> Sign document</Button>
+            <Button onClick={() => setFirmar(true)}><Signature /> Sign Document</Button>
           </div>
         </div>
       )}
 
       {firmar && (
-        <FirmaDrawer doc={doc} paciente={paciente} onClose={() => setFirmar(false)} onFirmado={() => {
+        <FirmaDrawer doc={doc} onClose={() => setFirmar(false)} onFirmado={() => {
           resolverDocumento(doc.id, 'Signed')
           setFirmar(false)
-          aviso.ok('Document signed. A copy stays in your documents.')
+          aviso.ok('Document signed.')
         }} />
       )}
       {rechazar && (
-        <ConfirmDialog title="Reject this document?" tone="danger" confirmLabel="Reject document" onCancel={() => setRechazar(false)}
-          onConfirm={() => { resolverDocumento(doc.id, 'Rejected'); setRechazar(false); aviso.ok('Document rejected. The clinic has been notified.') }}>
-          The clinic will see it as rejected and may contact you. You won&apos;t be able to sign it afterwards unless they send it again.
+        <ConfirmDialog title="Reject document" tone="danger" confirmLabel="Reject" onCancel={() => setRechazar(false)}
+          onConfirm={() => { resolverDocumento(doc.id, 'Rejected'); setRechazar(false); aviso.ok('Document rejected.') }}>
+          Are you sure you want to reject this document?
         </ConfirmDialog>
       )}
     </div>

@@ -52,25 +52,37 @@ Reglas de contraseña: 8+ caracteres, mayúscula, minúscula, número y carácte
 - Typos: "Treatments Plans" (sidebar), "Check yout email". El campo de Patient Number tiene placeholder
   "Enter your phone".
 
-## 3. Decisiones del rediseño
+## 3. Jira (proyecto CON)
 
-| Tema | Original | Rediseño | Por qué |
-| --- | --- | --- | --- |
-| Login | Formulario solo | Login nuevo de red-clone, contado para el paciente (slides con turnos y documentos reales) | Mismo lenguaje que la app de la clínica |
-| Alta | 3 pantallas sueltas | Una pantalla con `StepIndicator` (Patient number → Verify email → Password) y checklist de contraseña en vivo | El paciente ve cuánto falta y por qué la contraseña no pasa |
-| Campana | Muerta | Menú "To do" con todo lo pendiente (firmar, confirmar, completar, decidir), cada ítem lleva a su página | Es lo primero que el paciente necesita saber |
-| Avatar | Sin menú | Cambiar de paciente, llamar a la clínica, Log out | Faltaba salida y el cambio de paciente |
-| Turnos | 404 | Página `/appointments` (Upcoming / Past), Confirm y Cancel con `ConfirmDialog` | El link existía; ahora lleva a algo |
-| Perfil | 404 | Panel lateral de sólo lectura + "Call us to update" | El paciente no edita datos demográficos en el original |
-| Historia clínica | Acordeones que se pisan | Cards con popover + `ItemDrawer` para agregar/editar; borrar con Undo en el toast | Regla de red-clone: pop ups = drawer; Undo en vez de confirmar |
-| Documentos | Tabla + visor | Tabs All / To sign / Signed / Rejected, pendientes arriba; visor a pantalla completa con barra fija Reject / Sign | Lo que hay que firmar no se pierde |
-| Firma | "Adopt Signature" | Drawer con Type / Draw, vista previa y checkbox de aceptación; "Adopt and sign" | Una sola acción, consentimiento explícito |
-| Cuestionarios | Lista + workflow | Lista agrupada ("Before your visit" / "Health history") + formulario con pasos, validación de obligatorios y "Each step is saved" | Mismo modelo, más claro |
-| Planes | Accept / Discard Case | Opciones comparables con "Est. your part", Accept / Discard con mensajes específicos y aviso de que aceptar descarta las otras | Decidir con el costo a la vista |
+- **CON-3241** (épica Appointment Patient Portal): CON-3242 turno `proposed` por la secretaria → el paciente lo
+  confirma (CON-3293, pasa a `booked`); CON-3244 el paciente cancela con modal de confirmación; CON-3491 el widget del
+  Home muestra sólo turnos de hoy en adelante y nunca Waitlist.
+- **CON-3189** (Treatment Decision): CON-3190 sólo planes PRESENTED; CON-3191 aceptar descarta las otras opciones del
+  grupo (ya no es inferido); CON-3192 descartar, con mensaje distinto si es la última. Textos de modales y toasts tal cual.
+- **CON-3628** cuestionarios en dos secciones: Encounter (Chief Complaint, Triage; sólo con encuentro activo) y
+  Patient History (Family, Oral, Social History; siempre visibles, última versión).
+- **CON-3171** (UX, cancelado): pendientes del paciente, Treatments con tabs para comparar opciones, historial de
+  cuestionarios. No se aplicó; queda para decidir.
 
-## 4. Para validar
+## 4. Decisiones del rediseño (2026-12-02, segunda vuelta)
 
-- Que aceptar un caso descarte los demás (hoy es inferido).
-- Si el paciente puede o no editar sus datos de contacto desde el portal.
-- Si el diagrama de dientes necesita Pediatric (A–T) y superficies en el rediseño (hoy sólo permanente 1–32).
-- Si "Cancel appointment" debe pedir motivo.
+Criterio de Julián: **sólo lo que tiene el original**; lo demás lo decide él. Todo con piezas de red-clone.
+
+| Tema | Rediseño |
+| --- | --- |
+| Login | La imagen del original (dentista · paciente · asistente) animada: el pulso azul sube por las líneas hasta el dentista, que se ilumina (`components/auth/Atencion.tsx`). Textos del original. |
+| Header | Campana ("Review and sign", documentos pendientes), Log out y el usuario, como el original. |
+| Menú | Overview, Documents, Questionnaires, Treatment plans; sin contadores; activo y hover se deslizan como `PatientSidePanel`. |
+| General / Contact | `InfoBlock` de `PatientSidePanel` sin lápiz; el panel baja hasta el final del contenido (`lg:self-stretch`). |
+| Overview | Historia clínica (`ClinicalPopover` + `ClinicalItemModal` de red-clone), Questionnaires, y Appointments (`TarjetaTurno`) · Documents · Referrals. |
+| Documents | Búsqueda + tabla; sin pestañas. Visor: View PDF, Reject, Sign Document. Firma: Draw + vista previa + "Adopt Signature". |
+| Treatment plans | Columnas y totales del original (CDT, Tooth/Area, Phase, Amount, Pri Ins, Patient · Case total, Insurance payment, Guarantor portion). |
+
+Se sacaron: página Appointments, menú del avatar, "To do" de la campana, Upcoming, "Treatment plans to review",
+Insurance, pestañas de Documents, "Before you decide", bajadas de las páginas y el checkbox de la firma.
+
+## 5. Para validar
+
+- Botones de planes: el original dice "Accept Case / Discard Case" y Jira "Accept / Discard Treatment Plan".
+- Si Treatments compara opciones con tabs (CON-3171) o sigue en tarjetas apiladas como el original.
+- Si el diagrama de dientes necesita Pediatric (A–T) y superficies.

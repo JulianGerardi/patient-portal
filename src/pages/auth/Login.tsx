@@ -38,8 +38,8 @@ export default function Login() {
   return (
     <AuthLayout>
       <form onSubmit={enviar} noValidate className="flex flex-col">
-        <AuthHeader title={`Welcome to ${CLINICA.nombre}`} detail="Sign in to see your appointments, documents and treatment plans." />
-        <AuthField label="Email" icon={Mail} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="example@example.com" className="mt-7" />
+        <AuthHeader title={`Welcome! ${CLINICA.nombre}!`} detail="Enter your credentials to access your account" />
+        <AuthField label="Email" icon={Mail} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="Enter your email" className="mt-7" />
         <AuthField
           label={<><span>Password<span className="text-required">*</span></span><Link to="/forgot-password" className="text-xs font-medium text-dash-blue hover:underline">Forgot your password?</Link></>}
           icon={Lock}
@@ -47,14 +47,14 @@ export default function Login() {
           value={clave}
           onChange={(e) => setClave(e.target.value)}
           autoComplete="current-password"
-          placeholder="••••••••"
+          placeholder="Enter your password"
           error={error || undefined}
           adorno={<OjoClave ver={ver} onClick={() => setVer((v) => !v)} />}
         />
         <Button type="submit" loading={cargando} className="mt-6 h-10">Login</Button>
         <p className="mt-6 text-center text-[13px] text-ink-soft">
-          First time here?{' '}
-          <Link to="/sign-up" className="font-semibold text-dash-blue hover:underline">Create your account</Link>
+          Don&apos;t have an account?{' '}
+          <Link to="/sign-up" className="font-semibold text-dash-blue hover:underline">Sign up</Link>
         </p>
       </form>
     </AuthLayout>

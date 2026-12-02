@@ -5,7 +5,6 @@ import { PortalShell } from '@/components/layout/PortalShell'
 import Login from '@/pages/auth/Login'
 import { ForgotPassword, SelectPatient, SignUp } from '@/pages/auth/flujos'
 import Overview from '@/pages/Overview'
-import Appointments from '@/pages/Appointments'
 import Documents from '@/pages/Documents'
 import DocumentDetail from '@/pages/DocumentDetail'
 import Questionnaires from '@/pages/Questionnaires'
@@ -25,7 +24,6 @@ export default function App() {
           <Route path="/select-patient" element={<SelectPatient />} />
           <Route element={<PortalShell />}>
             <Route index element={<Overview />} />
-            <Route path="appointments" element={<Appointments />} />
             <Route path="documents" element={<Documents />} />
             <Route path="documents/:id" element={<DocumentDetail />} />
             <Route path="questionnaires" element={<Questionnaires />} />

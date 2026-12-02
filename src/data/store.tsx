@@ -1,8 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import {
-  CUESTIONARIOS, DOCUMENTOS, HISTORIA, PACIENTES, PLANES, TURNOS, HOY,
-  type Categoria, type Documento, type ItemClinico, type Plan, type Turno,
+  CUESTIONARIOS, DOCUMENTOS, PACIENTES, PLANES, TURNOS, HOY,
+  type Documento, type Plan, type Turno,
 } from './portal'
+import { ITEMS_INICIALES, type Categoria, type ClinicalItem } from './clinicalItems'
+
+const VACIA: Record<Categoria, ClinicalItem[]> = { Allergies: [], 'Medical conditions': [], Medication: [], 'Past surgery and hospitalization': [] }
 
 export type Respuestas = Record<string, string | string[]>
 type Avance = { respuestas: Respuestas; pasosHechos: number; enviado: boolean }
@@ -12,7 +15,7 @@ function usePortalState() {
   const [sesion, setSesion] = useState(() => sessionStorage.getItem('pp-sesion') === '1')
   const [pacienteId, setPacienteId] = useState(() => sessionStorage.getItem('pp-paciente') ?? PACIENTES[0].id)
   useEffect(() => { sessionStorage.setItem('pp-sesion', sesion ? '1' : '0'); sessionStorage.setItem('pp-paciente', pacienteId) }, [sesion, pacienteId])
-  const [historia, setHistoria] = useState(HISTORIA)
+  const [historia, setHistoria] = useState<Record<string, Record<Categoria, ClinicalItem[]>>>({ liseth: ITEMS_INICIALES, mateo: VACIA })
   const [turnos, setTurnos] = useState(TURNOS)
   const [documentos, setDocumentos] = useState(DOCUMENTOS)
   const [planes, setPlanes] = useState(PLANES)
@@ -27,7 +30,7 @@ function usePortalState() {
     paciente, pacientes: PACIENTES, elegirPaciente: setPacienteId,
 
     historia: historia[paciente.id],
-    guardarItem: (cat: Categoria, it: ItemClinico) => setHistoria((h) => {
+    guardarItem: (cat: Categoria, it: ClinicalItem) => setHistoria((h) => {
       const lista = h[paciente.id][cat]
       const nueva = lista.some((x) => x.id === it.id) ? lista.map((x) => (x.id === it.id ? it : x)) : [...lista, it]
       return { ...h, [paciente.id]: { ...h[paciente.id], [cat]: nueva } }
@@ -35,7 +38,7 @@ function usePortalState() {
     borrarItem: (cat: Categoria, id: string) => setHistoria((h) => ({
       ...h, [paciente.id]: { ...h[paciente.id], [cat]: h[paciente.id][cat].filter((x) => x.id !== id) },
     })),
-    restaurarItem: (cat: Categoria, it: ItemClinico, i: number) => setHistoria((h) => {
+    restaurarItem: (cat: Categoria, it: ClinicalItem, i: number) => setHistoria((h) => {
       const l = h[paciente.id][cat]
       return { ...h, [paciente.id]: { ...h[paciente.id], [cat]: [...l.slice(0, i), it, ...l.slice(i)] } }
     }),
@@ -85,14 +88,4 @@ export function usePortal() {
   const v = useContext(Ctx)
   if (!v) throw new Error('usePortal must be used within PortalProvider')
   return v
-}
-
-/** Lo que el paciente tiene por hacer: alimenta la campana y el resumen del Overview. */
-export function usePendientes() {
-  const p = usePortal()
-  const docs = p.documentos.filter((d) => d.estado === 'Pending')
-  const turnos = p.turnos.filter((t) => t.estado === 'Unconfirmed' && t.fecha >= HOY)
-  const planes = p.planes.filter((pl) => pl.casos.some((c) => c.estado === 'Pending'))
-  const cuestionarios = p.cuestionarios.filter((q) => !p.avance(q.id).enviado)
-  return { docs, turnos, planes, cuestionarios, total: docs.length + turnos.length + planes.length + cuestionarios.length }
 }

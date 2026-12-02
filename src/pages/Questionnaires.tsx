@@ -12,7 +12,7 @@ import { StepIndicator } from '@/components/ui/step-indicator'
 import { aviso } from '@/components/ui/toaster'
 import { Card, InnerCard, SectionHeader } from '@/components/portal/piezas'
 import { usePortal, type Respuestas } from '@/data/store'
-import { fecha, type Cuestionario, type Pregunta } from '@/data/portal'
+import { type Cuestionario, type Pregunta } from '@/data/portal'
 
 const DIENTES = [
   'Upper Right Third Molar', 'Upper Right Second Molar', 'Upper Right First Molar', 'Upper Right Second Premolar', 'Upper Right First Premolar',
@@ -134,7 +134,7 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   const ultimo = paso === q.pasos.length - 1
 
   if (av.enviado) return (
-    <EmptyState icon={CircleCheck} title="Thanks, it's submitted" detail="Your dentist will review your answers before your visit." accion={{ label: 'Back to the list', onClick: onSalir }} className="py-16" />
+    <EmptyState icon={CircleCheck} title="Thanks, it's submitted" accion={{ label: 'Back to the list', onClick: onSalir }} className="py-16" />
   )
 
   const guardar = () => {
@@ -157,16 +157,14 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
           <h2 className="text-[17px] font-bold text-ink">{q.nombre}</h2>
           <p className="mt-0.5 text-[13px] text-ink-muted">{q.descripcion}</p>
         </div>
-        {q.vence && <Pill tone="warning" size="sm">Before {fecha(q.vence)}</Pill>}
       </div>
       {q.pasos.length > 1 && <StepIndicator total={q.pasos.length} current={paso + 1} labels={q.pasos.map((s) => s.nombre)} className="mt-6" />}
       <div key={paso} className="mt-6 flex flex-col gap-7 motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]">
         {preguntas.map((p) => <PreguntaCampo key={p.id} p={p} valor={resp[p.id]} onChange={(v) => setResp((r) => ({ ...r, [p.id]: v }))} error={intento && !!falta(p)} />)}
       </div>
-      <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line-soft pt-4 [&>button]:flex-1 sm:[&>button]:flex-none">
-        <p className="mr-auto hidden text-[11px] text-ink-muted sm:block">Each step is saved, so you can finish later.</p>
+      <div className="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-4 [&>button]:flex-1 sm:[&>button]:flex-none">
         {paso === 0 ? <Button variant="secondary" onClick={onSalir}><X /> Close</Button> : <Button variant="secondary" onClick={() => setPaso((p) => p - 1)}><ArrowLeft /> Return</Button>}
-        <Button loading={guardando} onClick={guardar}><Check /> {ultimo ? 'Submit' : 'Save and continue'}</Button>
+        <Button loading={guardando} onClick={guardar}><Check /> {ultimo ? 'Submit' : 'Save Step'}</Button>
       </div>
     </div>
   )
@@ -183,7 +181,7 @@ export default function Questionnaires() {
     const lista = cuestionarios.filter((q) => q.grupo === nombre)
     return (
       <Card className="flex flex-col gap-3 p-4">
-        <h2 className="flex items-center gap-2 text-[13px] font-bold text-ink"><Icon className="size-4 text-dash-blue" /> {nombre === 'Encounter' ? 'Before your visit' : 'Health history'}</h2>
+        <h2 className="flex items-center gap-2 text-[13px] font-bold text-ink"><Icon className="size-4 text-dash-blue" /> {nombre}</h2>
         {lista.length === 0 ? <p className="py-3 text-center text-[11px] text-ink-faint">{vacio}</p> : lista.map((q) => {
           const av = avance(q.id)
           const activo = elegido?.id === q.id
@@ -205,7 +203,7 @@ export default function Questionnaires() {
 
   return (
     <div className="flex flex-col gap-5">
-      <SectionHeader title="Questionnaires" detail="Complete them before your visit so your dentist has the full picture." />
+      <SectionHeader title="Questionnaires" />
       <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <div className={cn('flex flex-col gap-5', elegido && 'max-lg:hidden')}>
           {grupo('Encounter', Stethoscope, 'Nothing to answer for your next visit.')}

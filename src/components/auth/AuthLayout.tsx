@@ -1,86 +1,17 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarCheck, ClipboardList, FileSignature } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { TarjetaAviso } from '@/components/ui/toaster'
-import { AppointmentCard, DocumentRow, PanelHeader } from '@/components/portal/piezas'
-import { CLINICA, DOCUMENTOS, TURNOS } from '@/data/portal'
+import { CLINICA } from '@/data/portal'
+import { Atencion } from './Atencion'
 
-/* El login nuevo de red-clone (login.md) contado desde el paciente: tres slides con un aviso cada uno. */
-const PITCH = [
-  { lead: 'Your next visit,', acento: 'one tap away.', nota: 'See every appointment and confirm it without calling the front desk.' },
-  { lead: 'Sign your forms', acento: 'from home.', nota: 'Consents and clinical notes arrive here, ready to review and sign.' },
-  { lead: 'Your treatment,', acento: 'clearly explained.', nota: 'Compare the options your dentist presented and decide with the costs in view.' },
-]
-const AVISOS = ['Appointment confirmed · Dec 9, 10:00 AM', 'Informed consent signed', 'Treatment option accepted · Implant and crown']
-const RITMO = 3800
-
-function Vista({ slide }: { slide: number }) {
-  return (
-    <div className="relative min-h-[400px] w-full flex-1">
-      <div
-        inert
-        aria-hidden
-        className="absolute top-1/2 left-1/2 flex w-[440px] -translate-1/2 scale-[0.82] flex-col gap-3 rounded-xl bg-surface/70 p-3 shadow-[0_24px_60px_rgb(29_86_188/0.12)] ring-1 ring-line-soft xl:scale-95 [mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
-      >
-        <div className="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-panel">
-          <PanelHeader icon={CalendarCheck} title="Appointments" />
-          <AppointmentCard turno={TURNOS[0]} />
-        </div>
-        <div className="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-panel">
-          <PanelHeader icon={FileSignature} title="Documents to sign" />
-          <DocumentRow doc={DOCUMENTOS[0]} />
-          <DocumentRow doc={DOCUMENTOS[1]} />
-        </div>
-        <div className="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-panel">
-          <PanelHeader icon={ClipboardList} title="Questionnaires" />
-        </div>
-      </div>
-      <div key={slide} style={{ animationDuration: `${RITMO}ms` }} className="absolute top-[calc(50%+150px)] left-1/2 flex w-full max-w-[420px] -translate-x-1/2 justify-center px-3 motion-safe:animate-[login-aviso-ciclo_linear_both]">
-        <TarjetaAviso tipo="ok" mensaje={AVISOS[slide]} />
-      </div>
-    </div>
-  )
-}
-
-/** Panel de color con los slides a la izquierda (sólo desde lg) y el formulario a la derecha. */
+/** La imagen del original, animada, a la izquierda (sólo desde lg) y el formulario a la derecha. */
 export function AuthLayout({ children }: { children: ReactNode }) {
-  const [slide, setSlide] = useState(0)
-  useEffect(() => {
-    const id = setInterval(() => setSlide((s) => (s + 1) % PITCH.length), RITMO)
-    return () => clearInterval(id)
-  }, [slide])
-
   return (
     <div className="flex min-h-svh bg-surface">
-      <div className="relative hidden w-[46%] shrink-0 flex-col items-center overflow-hidden bg-[linear-gradient(160deg,var(--color-info-subtle)_0%,var(--color-info-strong-bg)_100%)] px-10 py-12 lg:flex">
-        <span aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-dash-blue-glow/15 blur-3xl motion-safe:animate-[login-deriva-lenta_16s_ease-in-out_infinite_alternate]" />
-        <div className="relative h-[150px] w-full max-w-[420px] shrink-0 text-center">
-          {PITCH.map((p, i) => (
-            <div key={p.lead} className={cn('absolute inset-0 transition-[opacity,transform] duration-300 ease-out', i === slide ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0')}>
-              <p className="text-[32px] leading-[1.15] font-bold text-ink">
-                {p.lead}
-                <br />
-                <span className="text-dash-blue">{p.acento}</span>
-              </p>
-              <p className="mx-auto mt-3 max-w-[340px] text-[13px] leading-relaxed text-ink-muted">{p.nota}</p>
-            </div>
-          ))}
-        </div>
-        <Vista slide={slide} />
-        <div className="relative mt-4 flex shrink-0 items-center gap-1.5">
-          {PITCH.map((p, i) => (
-            <button key={p.lead} type="button" onClick={() => setSlide(i)} aria-label={`Show ${p.acento}`} className="relative h-1 w-10 overflow-hidden rounded-full bg-dash-blue/15">
-              <span
-                key={slide}
-                style={i === slide ? { animationDuration: `${RITMO}ms` } : undefined}
-                className={cn('absolute inset-y-0 left-0 bg-dash-blue', i < slide ? 'w-full' : i === slide ? 'w-full motion-safe:animate-[login-barra_linear_both]' : 'w-0')}
-              />
-            </button>
-          ))}
-        </div>
+      <div className="relative hidden w-2/5 shrink-0 overflow-hidden bg-page-background lg:block">
+        <Atencion />
       </div>
-
       <div className="flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">
         <div className="flex w-full max-w-[392px] flex-col">
           {children}
