@@ -3,21 +3,23 @@ import { useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Check, CircleCheck, Play, X } from 'lucide-react'
 import { Deslizador, useHoverFluido } from '@/lib/movimiento'
 import { cn } from '@/lib/utils'
-import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TARJETA_CON_BARRA } from '@/lib/estilos'
+import { control } from '@/components/patients/form'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Chip } from '@/components/ui/chip'
 import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
-import { RadioMark } from '@/components/ui/radio-mark'
-import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { aviso } from '@/components/ui/toaster'
 import { Card, SectionHeader } from '@/components/portal/piezas'
 import { usePortal, type Respuestas } from '@/data/store'
 import { type Cuestionario, type Pregunta } from '@/data/portal'
 
-const OPCION = 'flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue'
-const opcionClase = (on: boolean) => cn(OPCION, on ? cn('border-dash-blue', TARJETA_SELECCIONADA, 'shadow-none') : 'border-line bg-surface hover:bg-surface-muted')
+/* Qué se responde, como TIPO_PREGUNTA de red-clone (data/workflows). */
+const TIPO: Record<Pregunta['tipo'], string> = {
+  yesno: 'Yes / No', single: 'Multiple option · one selection', multiple: 'Multiple option · multiple selection',
+  number: 'Range number', text: 'Text', teeth: 'Multiple tooth selection',
+}
 
 /** Los dientes con el dibujo de arcadas de la app (Teeth & surface de red-clone): se tocan en el dibujo y quedan como Chips. */
 function Dientes({ valor, onChange }: { valor: string[]; onChange: (v: string[]) => void }) {
@@ -36,60 +38,37 @@ function Dientes({ valor, onChange }: { valor: string[]; onChange: (v: string[])
   )
 }
 
+/* La pregunta como QuestionBlock de red-clone (Clinical mode › Workflows): card con barra (azul si está contestada), la
+   pregunta y su tipo; las opciones, la escala y Yes / No son chips de la app (tocar el elegido lo saca). */
 function PreguntaCampo({ p, valor, onChange, error }: { p: Pregunta; valor: string | string[] | undefined; onChange: (v: string | string[]) => void; error: boolean }) {
   const lista = Array.isArray(valor) ? valor : []
   const uno = typeof valor === 'string' ? valor : ''
+  const contestada = Array.isArray(valor) ? valor.length > 0 : !!uno
+  const opciones = p.tipo === 'yesno' ? ['Yes', 'No']
+    : p.tipo === 'number' ? Array.from({ length: (p.max ?? 10) - (p.min ?? 0) + 1 }, (_, i) => String((p.min ?? 0) + i))
+      : p.opciones ?? []
+  const elegir = (o: string) => (p.tipo === 'multiple' ? onChange(lista.includes(o) ? lista.filter((x) => x !== o) : [...lista, o]) : onChange(uno === o ? '' : o))
   return (
-    <div role="group" aria-labelledby={`${p.id}-t`} className="flex flex-col gap-3">
-      {/* Sin <legend>: no toma el gap del flex y la pregunta quedaba pegada a las opciones (Julián, video 2026-12-02). */}
+    <div className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-2 px-3 py-2.5', error ? 'border-l-dash-bad-fg' : contestada ? 'border-l-dash-blue' : 'border-l-line-strong')}>
       <div>
-        <p id={`${p.id}-t`} className="text-[13px] leading-5 font-semibold text-ink">{p.texto}{p.requerida && <span className="text-required">*</span>}</p>
-        {p.ayuda && <p className="mt-0.5 text-xs leading-4 text-ink-muted">{p.ayuda}</p>}
+        <p className="text-[12px] font-semibold text-ink">{p.texto}{!p.requerida && <span className="font-normal text-ink-muted"> (optional)</span>}</p>
+        <p className="text-[10px] font-semibold tracking-wide text-ink-muted uppercase">{TIPO[p.tipo]}</p>
+        {p.ayuda && <p className="mt-1 text-[11px] text-ink-muted">{p.ayuda}</p>}
       </div>
-      {p.tipo === 'yesno' && (
-        <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
-          {['Yes', 'No'].map((o) => (
-            <button key={o} type="button" role="radio" aria-checked={uno === o} onClick={() => onChange(o)} className={opcionClase(uno === o)}>
-              <RadioMark on={uno === o} /> {o}
-            </button>
-          ))}
-        </div>
-      )}
-      {p.tipo === 'single' && (
-        <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
-          {p.opciones!.map((o) => (
-            <button key={o} type="button" role="radio" aria-checked={uno === o} onClick={() => onChange(o)} className={opcionClase(uno === o)}>
-              <RadioMark on={uno === o} /> {o}
-            </button>
-          ))}
-        </div>
-      )}
-      {p.tipo === 'multiple' && (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {p.opciones!.map((o) => {
-            const on = lista.includes(o)
-            const cambiar = () => onChange(on ? lista.filter((x) => x !== o) : [...lista, o])
+      {p.tipo === 'text' && <textarea value={uno} onChange={(e) => onChange(e.target.value)} rows={3} placeholder="Enter text here..." aria-label={p.texto} className={cn(control(), 'resize-none px-3 py-2')} />}
+      {p.tipo === 'teeth' && <Dientes valor={lista} onChange={onChange} />}
+      {opciones.length > 0 && (
+        <div role="group" aria-label={p.texto} className="flex flex-wrap gap-1.5">
+          {opciones.map((o) => {
+            const on = p.tipo === 'multiple' ? lista.includes(o) : uno === o
             return (
-              <div key={o} onClick={cambiar} className={cn(opcionClase(on), 'cursor-pointer')}>
-                <Checkbox on={on} onChange={cambiar} label={o} /> {o}
-              </div>
+              <button key={o} type="button" aria-pressed={on} onClick={() => elegir(o)} className={cn(CHIP_OPCION, p.tipo === 'number' && 'min-w-8 px-0 tabular-nums', on ? SELECCIONADO : CHIP_OPCION_LIBRE)}>
+                {o}
+              </button>
             )
           })}
         </div>
       )}
-      {p.tipo === 'number' && (
-        <div role="radiogroup" className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${(p.max ?? 10) - (p.min ?? 0) + 1}, minmax(0, 1fr))` }}>
-          {Array.from({ length: (p.max ?? 10) - (p.min ?? 0) + 1 }, (_, i) => String((p.min ?? 0) + i)).map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={uno === n} onClick={() => onChange(n)} className={cn(CHIP_OPCION, 'h-10 w-full px-0 text-[13px]', uno === n ? SELECCIONADO : CHIP_OPCION_LIBRE)}>
-              {n}
-            </button>
-          ))}
-        </div>
-      )}
-      {p.tipo === 'text' && (
-        <textarea value={uno} onChange={(e) => onChange(e.target.value)} rows={4} placeholder="Type your answer" className="rounded-md border border-line bg-surface px-3 py-2 text-[13px] focus:border-dash-blue focus:outline-none" />
-      )}
-      {p.tipo === 'teeth' && <Dientes valor={lista} onChange={onChange} />}
       {error && <p role="alert" className="text-[11px] text-dash-bad-fg">This question is required.</p>}
     </div>
   )
@@ -133,7 +112,7 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
         {/* Sin stepper (Julián, 2026-12-02): sólo dónde está parado. */}
         {q.pasos.length > 1 && <span className="rounded-full bg-surface-muted px-3 py-1 text-[12px] leading-5 text-ink-muted">Step {paso + 1} of {q.pasos.length} · <span className="font-semibold text-ink">{q.pasos[paso].nombre}</span></span>}
       </div>
-      <div key={paso} className="mt-6 flex max-w-2xl flex-1 flex-col gap-8 motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]">
+      <div key={paso} className="mt-6 flex max-w-2xl flex-1 flex-col gap-2 motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]">
         {preguntas.map((p) => <PreguntaCampo key={p.id} p={p} valor={resp[p.id]} onChange={(v) => setResp((r) => ({ ...r, [p.id]: v }))} error={intento && !!falta(p)} />)}
       </div>
       <div className="mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-5 [&>button]:flex-1 sm:[&>button]:flex-none">
