@@ -16,6 +16,8 @@ import { aviso } from '@/components/ui/toaster'
 import { BarraAvance, Card, InnerCard, SOBRE_HOJA, SectionHeader } from '@/components/portal/piezas'
 import { Alert } from '@/components/ui/alert'
 import { usePortal } from '@/data/store'
+import { useMejora } from '@/data/mejoras'
+import { control } from '@/components/patients/form'
 import { fecha, moneda, type Caso, type Plan } from '@/data/portal'
 
 /* Lista con la card de plan de la app (Julián, 2026-12-02) y detalle de Figma 3804:860445 (design-reference/portal.md, 4d). */
@@ -34,6 +36,41 @@ function Dato({ label, valor, icono: Icono }: { label: string; valor: string; ic
         {Icono && <Icono className={ICONO_DATO} aria-hidden />} {valor}
       </span>
     </span>
+  )
+}
+
+/** Mejora G: las opciones lado a lado, con lo que cambia frente a la recomendada y para elegir desde acá. */
+function Comparar({ casos, actual, onVer, onElegir }: { casos: Caso[]; actual: string; onVer: (id: string) => void; onElegir: (c: Caso) => void }) {
+  const base = casos.find((c) => c.tipo === 'Recommended') ?? casos[0]
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {casos.map((c) => {
+        const t = totales(c), b = totales(base)
+        const dif = t.paciente - b.paciente, visitas = c.visitas - base.visitas
+        return (
+          <InnerCard key={c.id} className={cn('flex flex-col gap-3 bg-surface p-4', c.id === actual && 'border-dash-blue ring-1 ring-dash-blue')}>
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-[13px] leading-snug font-semibold text-ink">{c.nombre}</span>
+              {c.tipo === 'Recommended' ? <Pill tone="info" size="sm" className="shrink-0 gap-1"><Star className="size-3" /> Recommended</Pill> : <Pill tone="neutral" size="sm" className="shrink-0">Alternative</Pill>}
+            </div>
+            <p className="text-[12px] leading-snug text-ink-muted">{c.resumen}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <Dato label="Your portion" valor={moneda(t.paciente)} icono={Wallet} />
+              <Dato label="Visits" valor={String(c.visitas)} icono={CalendarDays} />
+            </div>
+            {c.id !== base.id && (
+              <p className="text-[11px] font-medium text-ink-muted">
+                {`vs recommended: ${dif === 0 ? 'same cost' : `${moneda(Math.abs(dif))} ${dif < 0 ? 'less' : 'more'}`}${visitas !== 0 ? ` · ${Math.abs(visitas)} ${visitas < 0 ? 'fewer' : 'more'} visit${Math.abs(visitas) > 1 ? 's' : ''}` : ''}`}
+              </p>
+            )}
+            <div className="mt-auto flex gap-2 [&>button]:flex-1">
+              <Button variant="secondary" size="sm" onClick={() => onVer(c.id)}>{c.id === actual ? 'Viewing below' : 'View details'}</Button>
+              {c.estado === 'Pending' && <Button size="sm" onClick={() => onElegir(c)}>Choose</Button>}
+            </div>
+          </InnerCard>
+        )
+      })}
+    </div>
   )
 }
 
@@ -112,6 +149,8 @@ export function TreatmentDetail() {
   const plan = planes.find((p) => p.id === id)
   const [tab, setTab] = useState(() => plan?.casos.find((c) => c.estado === 'Pending')?.id ?? plan?.casos[0]?.id ?? '')
   const [decision, setDecision] = useState<{ caso: Caso; d: 'Accepted' | 'Discarded' } | null>(null)
+  const comparar = useMejora('G')
+  const [firmaRechazo, setFirmaRechazo] = useState('')
 
   if (!plan) return <Card><EmptyState icon={Archive} title="Treatment plan not found" accion={{ label: 'Back to treatment plans', onClick: () => navigate('/treatments') }} className="py-16" /></Card>
 
@@ -143,7 +182,8 @@ export function TreatmentDetail() {
           {caso.estado === 'Pending'
             ? <Alert title={pendientes.length > 1 ? `Review the ${plan.casos.length} options and choose one. Accepting one discards the others.` : 'Read the whole plan before deciding.'} />
             : <Alert tone="neutral" title={caso.estado === 'Accepted' ? 'You accepted this option.' : 'This option was discarded.'}>{caso.estado === 'Accepted' ? 'The consent form was sent to your documents.' : undefined}</Alert>}
-          {plan.casos.length > 1 && (
+          {comparar && plan.casos.length > 1 && <Comparar casos={plan.casos} actual={caso.id} onVer={setTab} onElegir={(c) => { setTab(c.id); setDecision({ caso: c, d: 'Accepted' }) }} />}
+          {plan.casos.length > 1 && !comparar && (
             <Tabs aria-label="Treatment options" fullWidth value={caso.id} onChange={setTab}
               tabs={plan.casos.map((c) => ({ value: c.id, label: c.nombre, icon: c.tipo === 'Recommended' ? Star : undefined }))} />
           )}
@@ -163,8 +203,10 @@ export function TreatmentDetail() {
           title={decision.d === 'Accepted' ? 'Accept this treatment plan?' : 'Discard this treatment plan?'}
           tone={decision.d === 'Accepted' ? 'primary' : 'danger'}
           confirmLabel={decision.d === 'Accepted' ? 'Accept' : 'Discard'}
-          onCancel={() => setDecision(null)}
+          onCancel={() => { setDecision(null); setFirmaRechazo('') }}
+          confirmDisabled={comparar && decision.d === 'Discarded' && firmaRechazo.trim().length < 3}
           onConfirm={() => {
+            setFirmaRechazo('')
             decidirCaso(plan.id, decision.caso.id, decision.d)
             aviso.ok(decision.d === 'Accepted'
               ? otras.length > 0
@@ -183,6 +225,12 @@ export function TreatmentDetail() {
             : ultimoPendiente
               ? 'This will discard all options in the group and complete your treatment decisions. The corresponding consent forms will be sent to you.'
               : 'You will no longer be able to choose it.'}
+          {comparar && decision.d === 'Discarded' && (
+            <label className="mt-3 flex flex-col gap-1.5">
+              <span className="text-[12px] font-semibold text-ink">Declining treatment may affect your oral health. Type your full name to sign.</span>
+              <input value={firmaRechazo} onChange={(e) => setFirmaRechazo(e.target.value)} placeholder={paciente.nombre} aria-label="Type your full name to sign" className={cn(control(), 'h-9 px-3')} />
+            </label>
+          )}
         </ConfirmDialog>
       )}
     </>

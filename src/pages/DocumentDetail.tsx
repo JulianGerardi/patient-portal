@@ -9,6 +9,8 @@ import { hojaDocumento } from '@/components/portal/hojas'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { FirmarDialog } from '@/components/portal/FirmarDialog'
+import { FirmaFacil } from '@/components/portal/FirmaFacil'
+import { useMejora } from '@/data/mejoras'
 import { aviso } from '@/components/ui/toaster'
 import { NOMBRE_ESTADO_DOC, SOBRE_HOJA, TONO_DOCUMENTO } from '@/components/portal/piezas'
 import { Alert } from '@/components/ui/alert'
@@ -22,11 +24,13 @@ export default function DocumentDetail() {
   const doc = documentos.find((d) => d.id === id)
   const [firmar, setFirmar] = useState(false)
   const [rechazar, setRechazar] = useState(false)
+  const firmaFacil = useMejora('F')
 
   if (!doc) return (
     <EmptyState icon={FileX} title="Document not found" detail="It may have been removed by the clinic." accion={{ label: 'Back to documents', onClick: () => navigate('/documents') }} className="py-16" />
   )
 
+  const firmado = () => { resolverDocumento(doc.id, 'Signed'); setFirmar(false); aviso.ok('Document signed.') }
   const nota = doc.estado === 'Rejected'
     ? { title: 'You rejected this document', detail: `The clinic was notified. If it was a mistake, call ${CLINICA.telefono} and they will send it again.` }
     : doc.estado === 'Expired'
@@ -54,13 +58,9 @@ export default function DocumentDetail() {
         <DocumentHtml html={hojaDocumento(doc, paciente)} title={doc.nombre} />
       </DocumentViewer>
 
-      {firmar && (
-        <FirmarDialog onCancel={() => setFirmar(false)} onFirmar={() => {
-          resolverDocumento(doc.id, 'Signed')
-          setFirmar(false)
-          aviso.ok('Document signed.')
-        }} />
-      )}
+      {firmar && (firmaFacil
+        ? <FirmaFacil onCancel={() => setFirmar(false)} onFirmar={firmado} />
+        : <FirmarDialog onCancel={() => setFirmar(false)} onFirmar={firmado} />)}
       {rechazar && (
         <ConfirmDialog title="Reject document" tone="danger" confirmLabel="Reject" onCancel={() => setRechazar(false)}
           onConfirm={() => { resolverDocumento(doc.id, 'Rejected'); setRechazar(false); aviso.ok('Document rejected.') }}>

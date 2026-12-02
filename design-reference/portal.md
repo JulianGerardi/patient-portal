@@ -159,6 +159,21 @@ Relationships & Billing, el botón Clinical Mode y los lápices de General / Con
 | GitHub Pages | Repo `JulianGerardi/patient-portal` y `.github/workflows/deploy-pages.yml` como el de red-clone (`vite build --base=/patient-portal/` con `VITE_HASH_ROUTER`, rama `gh-pages`): https://juliangerardi.github.io/patient-portal/ |
 | Link | Build de una sola página (`vite.config.single.ts`, IIFE, imágenes en línea) publicado como Artifact. `sessionStorage` va en try/catch porque en el iframe del Artifact puede no existir. |
 
+## 4f. Research: mejoras de otras plataformas (2026-12-02)
+
+**Julián: "todas, pero sumalas como tabs en la app de ahora así veo".** Arriba de todo va una tira fija, "Research preview" (`layout/MejorasTabs.tsx`, datos en `data/mejoras.tsx`), con estas pestañas: **Current** (el portal como estaba), **A–H**, una por mejora, y **All**, con todas juntas. La elegida se guarda en `localStorage` (`pp-mejora`) y te lleva a la pantalla donde se ve. La altura de la tira se guarda en `--alto-mejoras`, y el portal, `ui/drawer` y `ui/document-viewer` arrancan debajo de ella. Si se saca la tira, esa variable vale 0 y no hay nada más que tocar. Para estudiar las mejoras se revisaron MyChart, Curve, Denticon, Dental Intelligence, NexHealth, Dentrix Ascend, Dentally y la guía de HHS/AHRQ.
+
+| Pestaña | Qué cambia | Dónde |
+| --- | --- | --- |
+| A · Due dates | Cada cuestionario y documento muestra cuándo vence: Due today, tomorrow, in N days o la fecha. A 3 días o menos el aviso pasa a ámbar. Las listas van ordenadas por vencimiento. | Overview, Questionnaires y Documents (columna Due) |
+| B · Autosave | Las respuestas se guardan mientras escribís, a los 500 ms, con un aviso de "Saving…" / "Draft saved". Si salís a mitad de un paso no se pierde nada. | Cuestionario |
+| C · Larger text | En el celular todo el texto sube 2 px: `[data-texto-grande]` en `index.css`, sólo debajo de 640 px. | Todo el portal |
+| D · Calendar & map | Cada turno tiene "Add to calendar", que baja un `.ics`, y "Get directions", que abre Google Maps. | Appointments del Overview |
+| E · Before your visit | Una lista de lo que hay que hacer antes del próximo turno: confirmar el turno y los cuestionarios y documentos que vencen antes de esa fecha. Tiene barra de avance y termina en "All set". Es como el eCheck-In de MyChart. | Arriba del Overview |
+| F · Easy sign | Un drawer de firma con "Sign with Face ID" (simulado) o con firma dibujada o escrita, más el "I agree". No pide contraseña. | `/documents/:id` |
+| G · Compare options | Las opciones del plan se ven lado a lado, con lo que paga el paciente, las visitas y la diferencia contra la recomendada, en lugar de las Tabs. Para descartar el plan hay que escribir el nombre completo. | `/treatments/:id` |
+| H · Español | Todo el portal en castellano, con el switch EN / ES en el topbar. Lo traduce `layout/Traductor.tsx` sobre el DOM, con el diccionario de `lib/espanol.ts`, y al apagarlo deja todo como estaba. | Todo el portal |
+
 ## 5. Para validar
 
 - Botones de planes: el original dice "Accept Case / Discard Case" y Jira "Accept / Discard Treatment Plan".

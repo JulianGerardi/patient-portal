@@ -1,6 +1,7 @@
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from '@/components/ui/toaster'
 import { PortalProvider } from '@/data/store'
+import { MejorasProvider } from '@/data/mejoras'
 import { PortalShell } from '@/components/layout/PortalShell'
 import Login from '@/pages/auth/Login'
 import { ForgotPassword, SelectPatient, SignUp } from '@/pages/auth/flujos'
@@ -18,6 +19,7 @@ const Router = import.meta.env.VITE_HASH_ROUTER ? HashRouter : BrowserRouter
 export default function App() {
   return (
     <PortalProvider>
+      <MejorasProvider>
       <Router>
         <Routes>
           <Route path="/login" element={<Login />} />
@@ -37,6 +39,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Router>
+      </MejorasProvider>
       <Toaster />
     </PortalProvider>
   )

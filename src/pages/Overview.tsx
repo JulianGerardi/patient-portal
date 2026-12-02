@@ -14,7 +14,9 @@ import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { BarraAvance, Card, InnerCard, Item, TarjetaDocumento } from '@/components/portal/piezas'
+import { BarraAvance, Card, InnerCard, Item, TarjetaDocumento, Vence, porVencimiento, AccionesTurno } from '@/components/portal/piezas'
+import { useMejora } from '@/data/mejoras'
+import { AntesDeLaVisita } from '@/components/portal/AntesDeLaVisita'
 import { usePortal } from '@/data/store'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { DERIVACIONES, HOY, fecha, type EstadoTurno, type Turno } from '@/data/portal'
@@ -59,22 +61,26 @@ export default function Overview() {
 
   // Sólo turnos de hoy en adelante y sin Waitlist (CON-3491).
   const turnos = p.turnos.filter((t) => t.fecha >= HOY && t.estado !== 'Waitlist').sort((a, b) => a.fecha.localeCompare(b.fecha))
-  const docs = [...p.documentos].sort((a, b) => ORDEN_DOC[a.estado] - ORDEN_DOC[b.estado] || b.creado.localeCompare(a.creado))
+  const conVence = useMejora('A')
+  const conMapa = useMejora('D')
+  const antesDeLaVisita = useMejora('E')
+  const docs = [...p.documentos].sort((a, b) => ORDEN_DOC[a.estado] - ORDEN_DOC[b.estado] || (conVence ? porVencimiento(a.vence, b.vence) : 0) || b.creado.localeCompare(a.creado))
   const estadoDe = (id: string): EstadoCuestionario => p.avance(id).enviado ? 'Completed' : p.avance(id).pasosHechos > 0 ? 'In Progress' : 'Pending'
-  const cuestionarios = [...p.cuestionarios].sort((a, b) => Number(estadoDe(a.id) === 'Completed') - Number(estadoDe(b.id) === 'Completed'))
+  const cuestionarios = [...p.cuestionarios].sort((a, b) => Number(estadoDe(a.id) === 'Completed') - Number(estadoDe(b.id) === 'Completed') || (conVence ? porVencimiento(a.vence, b.vence) : 0))
   const spans = tramos(cuestionarios.length)
   const derivaciones = DERIVACIONES.filter((d) => d.paciente === p.paciente.id)
 
   return (
     <div className="flex flex-col gap-5">
       <h1 className="sr-only">Overview</h1>
+      {antesDeLaVisita && <AntesDeLaVisita />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         {CLINICAL.map((label) => {
           const Icon = ICONO_CATEGORIA[label]
           const activa = open?.label === label
           return (
-            <Card key={label} className={cn(activa && TARJETA_SELECCIONADA)}>
+            <Card key={label} className={cn('min-w-0', activa && TARJETA_SELECCIONADA)}>
               <button
                 type="button"
                 onClick={(e) => {
@@ -116,6 +122,7 @@ export default function Overview() {
                       <span className="mt-1.5 block text-[11px] text-ink-faint">
                         {hechos} of {q.pasos.length} steps completed{estado === 'Pending' && ` · ${q.minutos} min`}
                       </span>
+                      {conVence && q.vence && estado !== 'Completed' && <Vence fecha={q.vence} className="mt-1" />}
                     </span>
                     <Button size="sm" variant={estado === 'Completed' ? 'secondary' : 'primary'} onClick={() => navigate(`/questionnaires?q=${q.id}`)}>
                       {estado === 'Pending' ? 'Start' : estado === 'In Progress' ? 'Continue' : 'View'}
@@ -140,6 +147,7 @@ export default function Overview() {
                   cuando={`${fecha(t.fecha)} · ${t.hora}`} lugar={t.lugar}
                   acciones={(t.estado === 'Proposed' || t.estado === 'Booked') && (
                     <>
+                      {conMapa && <AccionesTurno t={t} />}
                       <Button variant="secondary" size="sm" onClick={() => setCancelar(t)}>Cancel</Button>
                       {t.estado === 'Proposed' && (
                         <Button size="sm" onClick={() => { p.cambiarTurno(t.id, 'Booked'); aviso.ok('The appointment has been successfully confirmed.') }}>

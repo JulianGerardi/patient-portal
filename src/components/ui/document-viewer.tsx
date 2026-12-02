@@ -39,7 +39,7 @@ export function DocumentViewer({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="fixed inset-0 z-50 flex flex-col bg-surface outline-none motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)]"
+          className="fixed inset-x-0 top-(--alto-mejoras,0px) bottom-0 z-50 flex flex-col bg-surface outline-none motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)]"
         >
           <header className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-6">
             <div className="flex items-center gap-3">

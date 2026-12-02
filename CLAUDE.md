@@ -48,4 +48,5 @@ resetean al recargar.
 | `/questionnaires?q=` | `pages/Questionnaires.tsx` |
 | `/treatments`, `/treatments/:id` | `pages/Treatments.tsx` |
 | Shell (topbar, campana, banner de tareas, panel del paciente colapsable) | `components/layout/PortalShell.tsx`, `NotificationBanner.tsx` (copia de red-clone), tareas en `data/tareas.ts` |
+| Research preview (tira de pestañas A–H arriba de todo) | `components/layout/MejorasTabs.tsx`, `data/mejoras.tsx` (`useMejora`), `layout/Traductor.tsx` + `lib/espanol.ts` (H), `portal/AntesDeLaVisita.tsx` (E), `portal/FirmaFacil.tsx` (F); ver portal.md §4f |
 | Estado (sesión, turnos, documentos, planes, cuestionarios) | `data/store.tsx`, mock en `data/portal.ts` |

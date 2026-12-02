@@ -73,17 +73,19 @@ export type Documento = {
   estado: EstadoDocumento
   profesional: string
   firmado?: string
+  /** Hasta cuándo firmarlo (mejora A del research). */
+  vence?: string
 }
 
 export const DOCUMENTOS: Documento[] = [
-  { id: 'd1', paciente: 'liseth', nombre: 'Clinical Note · Comprehensive exam', tipo: 'Clinical note', creado: '2026-11-14', estado: 'Pending', profesional: 'Dr. Elena Martinez' },
-  { id: 'd2', paciente: 'liseth', nombre: 'Medical History Update', tipo: 'Form', creado: '2026-11-19', estado: 'Pending', profesional: 'Front desk' },
+  { id: 'd1', paciente: 'liseth', nombre: 'Clinical Note · Comprehensive exam', tipo: 'Clinical note', creado: '2026-11-14', estado: 'Pending', profesional: 'Dr. Elena Martinez', vence: '2026-12-09' },
+  { id: 'd2', paciente: 'liseth', nombre: 'Medical History Update', tipo: 'Form', creado: '2026-11-19', estado: 'Pending', profesional: 'Front desk', vence: '2026-12-05' },
   { id: 'd7', paciente: 'liseth', nombre: 'Informed Consent · Scaling and root planing', tipo: 'Consent', creado: '2026-08-10', estado: 'Signed', profesional: 'Dr. Emily Chen', firmado: '2026-08-11' },
   { id: 'd3', paciente: 'liseth', nombre: 'HIPAA Acknowledgement', tipo: 'Form', creado: '2026-08-03', estado: 'Signed', profesional: 'Front desk', firmado: '2026-08-03' },
   { id: 'd4', paciente: 'liseth', nombre: 'Financial Policy', tipo: 'Form', creado: '2026-08-03', estado: 'Signed', profesional: 'Front desk', firmado: '2026-08-04' },
   { id: 'd8', paciente: 'liseth', nombre: 'Informed Consent · Teeth whitening', tipo: 'Consent', creado: '2026-09-01', estado: 'Expired', profesional: 'Dr. Emily Chen' },
   { id: 'd5', paciente: 'liseth', nombre: 'Clinical Note · Follow-up', tipo: 'Clinical note', creado: '2026-10-02', estado: 'Rejected', profesional: 'Dr. Salgado' },
-  { id: 'd6', paciente: 'mateo', nombre: 'Consent for treatment of a minor', tipo: 'Consent', creado: '2026-11-28', estado: 'Pending', profesional: 'Front desk' },
+  { id: 'd6', paciente: 'mateo', nombre: 'Consent for treatment of a minor', tipo: 'Consent', creado: '2026-11-28', estado: 'Pending', profesional: 'Front desk', vence: '2026-12-18' },
 ]
 
 export type TipoPregunta = 'yesno' | 'single' | 'multiple' | 'number' | 'text' | 'teeth'

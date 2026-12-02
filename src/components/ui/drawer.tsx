@@ -101,7 +101,7 @@ export function Drawer({
     <DialogPrimitive.Root open={open && !saliendo} onOpenChange={(v) => !v && !saliendo && salir()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/20 data-open:animate-in data-open:fade-in-0 data-open:duration-(--duracion-lenta) data-closed:animate-out data-closed:fade-out-0 data-closed:duration-(--duracion-salida-lenta)" />
-        <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:data-open:animate-[drawer-in_var(--duracion-lenta)_var(--ease-fluido)] motion-safe:data-closed:animate-[drawer-out_var(--duracion-salida-lenta)_ease-in_forwards]">
+        <DialogPrimitive.Content className="fixed top-(--alto-mejoras,0px) bottom-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:data-open:animate-[drawer-in_var(--duracion-lenta)_var(--ease-fluido)] motion-safe:data-closed:animate-[drawer-out_var(--duracion-salida-lenta)_ease-in_forwards]">
           {aside && (
             <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] hidden w-[300px] shrink-0 flex-col overflow-y-auto border-r border-line bg-surface text-ink shadow-[-12px_0_32px_rgb(0_0_0/0.10)] lg:flex">
               {aside}

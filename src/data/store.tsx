@@ -73,6 +73,11 @@ function usePortalState() {
 
     cuestionarios: delPaciente(CUESTIONARIOS),
     avance: (id: string): Avance => avances[id] ?? { respuestas: {}, pasosHechos: 0, enviado: false },
+    /* Mejora B: lo contestado se guarda mientras se escribe, sin marcar el paso como hecho. */
+    guardarBorrador: (id: string, respuestas: Respuestas) => setAvances((a) => {
+      const previo = a[id] ?? { respuestas: {}, pasosHechos: 0, enviado: false }
+      return { ...a, [id]: { ...previo, respuestas: { ...previo.respuestas, ...respuestas } } }
+    }),
     guardarPaso: (id: string, respuestas: Respuestas, paso: number, total: number) => setAvances((a) => {
       const previo = a[id] ?? { respuestas: {}, pasosHechos: 0, enviado: false }
       const pasosHechos = Math.max(previo.pasosHechos, paso + 1)

@@ -1021,3 +1021,13 @@ body { font-family: var(--font-sans); }
 @media (pointer: coarse) {
   input, textarea, select { font-size: 16px; }
 }
+
+/* Mejora C del research: en el celular todo el texto del portal 2 px más grande (portal.md, "Research"). */
+@media (max-width: 639px) {
+  [data-texto-grande] .text-\[10px\] { font-size: 12px; }
+  [data-texto-grande] .text-\[11px\] { font-size: 13px; }
+  [data-texto-grande] .text-\[12px\], [data-texto-grande] .text-xs { font-size: 14px; }
+  [data-texto-grande] .text-\[13px\] { font-size: 15px; }
+  [data-texto-grande] .text-\[14px\], [data-texto-grande] .text-sm { font-size: 16px; }
+  [data-texto-grande] .text-\[15px\] { font-size: 17px; }
+}

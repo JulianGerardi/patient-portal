@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, Play, X } from 'lucide-react'
+import { ArrowLeft, Check, LoaderCircle, Play, X } from 'lucide-react'
 import { Deslizador, useHoverFluido } from '@/lib/movimiento'
 import { cn } from '@/lib/utils'
 import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TARJETA_CON_BARRA } from '@/lib/estilos'
@@ -11,7 +11,8 @@ import { Chip } from '@/components/ui/chip'
 import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
 import { EmptyState } from '@/components/ui/empty-state'
 import { aviso } from '@/components/ui/toaster'
-import { BarraAvance, Card, SectionHeader } from '@/components/portal/piezas'
+import { BarraAvance, Card, SectionHeader, Vence, porVencimiento } from '@/components/portal/piezas'
+import { useMejora } from '@/data/mejoras'
 import { usePortal, type Respuestas } from '@/data/store'
 import { type Cuestionario, type Pregunta } from '@/data/portal'
 
@@ -75,7 +76,9 @@ function PreguntaCampo({ p, valor, onChange, error }: { p: Pregunta; valor: stri
 }
 
 function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
-  const { avance, guardarPaso } = usePortal()
+  const { avance, guardarPaso, guardarBorrador } = usePortal()
+  const autoguardado = useMejora('B')
+  const [borrador, setBorrador] = useState<'guardando' | 'guardado' | null>(null)
   const av = avance(q.id)
   const [paso, setPaso] = useState(Math.min(av.pasosHechos, q.pasos.length - 1))
   const [resp, setResp] = useState<Respuestas>(av.respuestas)
@@ -84,6 +87,15 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   const preguntas = q.pasos[paso].preguntas
   const falta = (p: Pregunta) => p.requerida && (resp[p.id] === undefined || resp[p.id] === '' || (Array.isArray(resp[p.id]) && !resp[p.id].length))
   const ultimo = paso === q.pasos.length - 1
+  /* Mejora B: medio segundo después de la última respuesta, queda guardada. */
+  const tocado = useRef(false)
+  useEffect(() => {
+    if (!autoguardado || !tocado.current) return
+    setBorrador('guardando')
+    const t = window.setTimeout(() => { guardarBorrador(q.id, resp); setBorrador('guardado') }, 500)
+    return () => window.clearTimeout(t)
+  }, [resp, autoguardado]) // eslint-disable-line react-hooks/exhaustive-deps
+  const responder = (id: string, v: string | string[]) => { tocado.current = true; setResp((r) => ({ ...r, [id]: v })) }
   const raiz = useRef<HTMLDivElement>(null)
   const primero = useRef(true)
   /* Al pasar de paso, si el principio quedó arriba de la pantalla (celular), se vuelve a él. */
@@ -130,10 +142,18 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
           <p className="mt-1 text-[13px] text-ink-muted">{q.descripcion}</p>
         </div>
         {/* Sin stepper (Julián, 2026-12-02): sólo dónde está parado. */}
-        {q.pasos.length > 1 && <span className="rounded-full bg-surface-muted px-3 py-1 text-[12px] leading-5 text-ink-muted">Step {paso + 1} of {q.pasos.length} · <span className="font-semibold text-ink">{q.pasos[paso].nombre}</span></span>}
+        <div className="flex flex-wrap items-center gap-2">
+          {autoguardado && borrador && (
+            <span role="status" className="flex items-center gap-1 text-[11px] text-ink-muted">
+              {borrador === 'guardando' ? <LoaderCircle className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-dash-ok-fg" />}
+              {borrador === 'guardando' ? 'Saving…' : 'Draft saved'}
+            </span>
+          )}
+          {q.pasos.length > 1 && <span className="rounded-full bg-surface-muted px-3 py-1 text-[12px] leading-5 text-ink-muted">Step {paso + 1} of {q.pasos.length} · <span className="font-semibold text-ink">{q.pasos[paso].nombre}</span></span>}
+        </div>
       </div>
       <div key={paso} className="mt-6 flex max-w-2xl flex-1 flex-col gap-2 motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]">
-        {preguntas.map((p) => <PreguntaCampo key={p.id} p={p} valor={resp[p.id]} onChange={(v) => setResp((r) => ({ ...r, [p.id]: v }))} error={intento && !!falta(p)} />)}
+        {preguntas.map((p) => <PreguntaCampo key={p.id} p={p} valor={resp[p.id]} onChange={(v) => responder(p.id, v)} error={intento && !!falta(p)} />)}
       </div>
       <div className="mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-5 [&>button]:flex-1 sm:[&>button]:flex-none">
         {paso === 0 ? <Button variant="secondary" onClick={onSalir}><X /> Close</Button> : <Button variant="secondary" onClick={() => setPaso((p) => p - 1)}><ArrowLeft /> Return</Button>}
@@ -152,6 +172,7 @@ function FilaCuestionario({ q, activo, onElegir }: { q: Cuestionario; activo: bo
   const av = avance(q.id)
   const hechos = av.enviado ? q.pasos.length : av.pasosHechos
   const estado: Estado = av.enviado ? 'Completed' : hechos > 0 ? 'In Progress' : 'Pending'
+  const conVence = useMejora('A')
   return (
     <li data-fluido="" className="relative">
       <button
@@ -167,6 +188,7 @@ function FilaCuestionario({ q, activo, onElegir }: { q: Cuestionario; activo: bo
             <Pill tone={TONO[estado]} size="sm" className="shrink-0">{estado}</Pill>
           </span>
           <span className="mt-1 block text-[11px] text-ink-muted">{hechos} of {q.pasos.length} steps completed</span>
+          {conVence && q.vence && estado !== 'Completed' && <Vence fecha={q.vence} className="mt-1" />}
           <span className="mt-2 block"><BarraAvance valor={Math.round((hechos / q.pasos.length) * 100)} label={`${q.nombre} progress`} /></span>
         </span>
       </button>
@@ -178,6 +200,7 @@ export default function Questionnaires() {
   const { cuestionarios } = usePortal()
   const [params, setParams] = useSearchParams()
   const elegido = cuestionarios.find((q) => q.id === params.get('q'))
+  const conVence = useMejora('A')
   const elegir = (id: string | null) => setParams(id ? { q: id } : {})
   const formulario = useRef<HTMLDivElement>(null)
   /* En celular y tablet la lista y el panel del paciente quedan arriba: se baja directo al formulario. */
@@ -190,7 +213,7 @@ export default function Questionnaires() {
   const lista = useRef<HTMLDivElement>(null)
   const hover = useHoverFluido(lista, '[data-fluido]')
   const grupo = (nombre: Cuestionario['grupo'], vacio: string) => {
-    const items = cuestionarios.filter((q) => q.grupo === nombre)
+    const items = cuestionarios.filter((q) => q.grupo === nombre).sort((a, b) => (conVence ? porVencimiento(a.vence, b.vence) : 0))
     return (
       <section className="flex flex-col gap-1.5">
         <h2 className="px-3 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{nombre}</h2>

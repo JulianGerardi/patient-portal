@@ -20,6 +20,8 @@ import {
 import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
 import { aviso } from '@/components/ui/toaster'
+import { MejorasTabs } from './MejorasTabs'
+import { useMejora, useVista } from '@/data/mejoras'
 import { NotificationBanner } from './NotificationBanner'
 
 const BOTON_BARRA = 'relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink'
@@ -81,6 +83,8 @@ function Campana() {
 function Topbar() {
   const navigate = useNavigate()
   const { paciente, salir } = usePortal()
+  const idiomas = useMejora('H')
+  const { espanol, setEspanol } = useVista()
   return (
     <header className="h-16 shrink-0 border-b border-line-soft bg-surface">
       <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-3 px-4 sm:px-6')}>
@@ -93,6 +97,14 @@ function Topbar() {
         </Link>
         <TooltipProvider delayDuration={150}>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            {idiomas && (
+              <span data-no-traducir className="flex h-8 items-center rounded-md border border-line p-0.5 text-[11px] font-semibold" role="group" aria-label="Language">
+                {(['EN', 'ES'] as const).map((l) => (
+                  <button key={l} type="button" aria-pressed={(l === 'ES') === espanol} onClick={() => setEspanol(l === 'ES')}
+                    className={cn('h-full rounded px-2 transition-colors', (l === 'ES') === espanol ? 'bg-dash-blue text-white' : 'text-ink-muted hover:text-ink')}>{l}</button>
+                ))}
+              </span>
+            )}
             <Campana />
             <Tooltip>
               <TooltipTrigger asChild>
@@ -231,7 +243,7 @@ function PatientPanel() {
                   aria-current={isActive ? 'page' : undefined}
                   aria-label={colapsado ? label : undefined}
                   className={cn(
-                    'relative flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 max-sm:h-10 text-left text-[13px] font-medium whitespace-nowrap transition-colors duration-(--duracion-media)',
+                    'relative flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 max-sm:h-10 max-sm:min-w-0 text-left text-[13px] font-medium whitespace-nowrap transition-colors duration-(--duracion-media)',
                     FOCO,
                     'lg:h-auto lg:shrink lg:gap-2.5 lg:rounded-md lg:border-0 lg:px-2.5 lg:py-2 lg:text-xs',
                     colapsado && 'lg:size-9 lg:justify-center lg:gap-0 lg:p-0',
@@ -241,7 +253,7 @@ function PatientPanel() {
                   )}
                 >
                   <Icon className={cn('size-4 shrink-0 lg:size-3.5', colapsado && 'lg:size-4')} />
-                  <span className={cn('aparecer', colapsado && 'lg:hidden')}>{label}</span>
+                  <span className={cn('aparecer max-sm:truncate', colapsado && 'lg:hidden')}>{label}</span>
                 </Link>
               ))}
             </div>
@@ -304,7 +316,8 @@ export function PortalShell() {
   /* El detalle de un documento ocupa la pantalla entera, sin el panel (como el visor del original). */
   const completa = /^\/(documents|treatments)\/.+/.test(pathname)
   return (
-    <div className="flex min-h-svh flex-col bg-page-background">
+    <div className="flex min-h-svh flex-col bg-page-background pt-(--alto-mejoras,0px)">
+      <MejorasTabs />
       <Topbar />
       <BannerTareas />
       <main className="revelar flex-1">
