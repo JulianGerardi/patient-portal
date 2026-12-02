@@ -62,7 +62,7 @@ export const TURNOS: Turno[] = [
   { id: 't5', paciente: 'mateo', motivo: 'Pediatric check-up', fecha: '2026-12-18', hora: '4:00 - 4:30 PM', profesional: 'Dr. Emily Chen', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Proposed' },
 ]
 
-export type EstadoDocumento = 'Pending' | 'Signed' | 'Rejected'
+export type EstadoDocumento = 'Pending' | 'Signed' | 'Rejected' | 'Expired'
 
 export type Documento = {
   id: string
@@ -81,6 +81,7 @@ export const DOCUMENTOS: Documento[] = [
   { id: 'd7', paciente: 'liseth', nombre: 'Informed Consent · Scaling and root planing', tipo: 'Consent', creado: '2026-08-10', estado: 'Signed', profesional: 'Dr. Emily Chen', firmado: '2026-08-11' },
   { id: 'd3', paciente: 'liseth', nombre: 'HIPAA Acknowledgement', tipo: 'Form', creado: '2026-08-03', estado: 'Signed', profesional: 'Front desk', firmado: '2026-08-03' },
   { id: 'd4', paciente: 'liseth', nombre: 'Financial Policy', tipo: 'Form', creado: '2026-08-03', estado: 'Signed', profesional: 'Front desk', firmado: '2026-08-04' },
+  { id: 'd8', paciente: 'liseth', nombre: 'Informed Consent · Teeth whitening', tipo: 'Consent', creado: '2026-09-01', estado: 'Expired', profesional: 'Dr. Emily Chen' },
   { id: 'd5', paciente: 'liseth', nombre: 'Clinical Note · Follow-up', tipo: 'Clinical note', creado: '2026-10-02', estado: 'Rejected', profesional: 'Dr. Salgado' },
   { id: 'd6', paciente: 'mateo', nombre: 'Consent for treatment of a minor', tipo: 'Consent', creado: '2026-11-28', estado: 'Pending', profesional: 'Front desk' },
 ]
@@ -104,13 +105,15 @@ export type Cuestionario = {
   grupo: 'Encounter' | 'Patient History'
   nombre: string
   descripcion: string
+  /** Minutos estimados para completarlo (Figma: "Estimated time: 3 min"). */
+  minutos: number
   vence?: string
   pasos: { nombre: string; preguntas: Pregunta[] }[]
 }
 
 export const CUESTIONARIOS: Cuestionario[] = [
   {
-    id: 'q1', paciente: 'liseth', grupo: 'Encounter', nombre: 'Chief Complaint', vence: '2026-12-09',
+    id: 'q1', paciente: 'liseth', grupo: 'Encounter', nombre: 'Chief Complaint', minutos: 3, vence: '2026-12-09',
     descripcion: 'Share the key clinical details before the appointment begins.',
     pasos: [
       {
@@ -135,7 +138,7 @@ export const CUESTIONARIOS: Cuestionario[] = [
     ],
   },
   {
-    id: 'q4', paciente: 'liseth', grupo: 'Encounter', nombre: 'Triage', vence: '2026-12-09',
+    id: 'q4', paciente: 'liseth', grupo: 'Encounter', nombre: 'Triage', minutos: 3, vence: '2026-12-09',
     descripcion: 'Quick questions so the team can prioritize your visit.',
     pasos: [
       {
@@ -152,7 +155,7 @@ export const CUESTIONARIOS: Cuestionario[] = [
     ],
   },
   {
-    id: 'q2', paciente: 'liseth', grupo: 'Patient History', nombre: 'Family History',
+    id: 'q2', paciente: 'liseth', grupo: 'Patient History', nombre: 'Family History', minutos: 2,
     descripcion: 'Conditions in your close family that can affect your care.',
     pasos: [
       {
@@ -171,7 +174,7 @@ export const CUESTIONARIOS: Cuestionario[] = [
     ],
   },
   {
-    id: 'q5', paciente: 'liseth', grupo: 'Patient History', nombre: 'Oral History',
+    id: 'q5', paciente: 'liseth', grupo: 'Patient History', nombre: 'Oral History', minutos: 2,
     descripcion: 'Your past dental care and habits at home.',
     pasos: [
       {
@@ -188,7 +191,7 @@ export const CUESTIONARIOS: Cuestionario[] = [
     ],
   },
   {
-    id: 'q3', paciente: 'liseth', grupo: 'Patient History', nombre: 'Social History',
+    id: 'q3', paciente: 'liseth', grupo: 'Patient History', nombre: 'Social History', minutos: 2,
     descripcion: 'Overview of lifestyle factors and habits relevant to oral health.',
     pasos: [
       {
@@ -210,6 +213,7 @@ export type Caso = {
   id: string
   nombre: string
   tipo: 'Recommended' | 'Alternative'
+  categoria: string
   estado: EstadoCaso
   resumen: string
   procedimientos: Procedimiento[]
@@ -223,15 +227,18 @@ export type Plan = {
   profesional: string
   presentado: string
   tipo: string
+  /** Procedimientos ya hechos del caso aceptado y vencimiento del plan (Figma: "3 of 5 completed", "Exp: May 2025"). */
+  hechos: number
+  vence: string
   casos: Caso[]
 }
 
 export const PLANES: Plan[] = [
   {
-    id: 'p1', paciente: 'liseth', nombre: 'Implant restoration', profesional: 'Dr. Elena Martinez', presentado: '2026-11-19', tipo: 'Comprehensive',
+    id: 'p1', paciente: 'liseth', nombre: 'Implant restoration', profesional: 'Dr. Elena Martinez', presentado: '2026-11-19', tipo: 'Comprehensive', hechos: 0, vence: '2027-05-19',
     casos: [
       {
-        id: 'c1', nombre: 'Implant and crown on #19', tipo: 'Recommended', estado: 'Pending', visitas: 3,
+        id: 'c1', nombre: 'Implant and crown on #19', tipo: 'Recommended', categoria: 'Restorative', estado: 'Pending', visitas: 3,
         resumen: 'Replaces the missing lower left molar with an implant and a porcelain crown. Most durable option.',
         procedimientos: [
           { cdt: 'D6010', nombre: 'Surgical placement of implant body', diente: '19', fase: 1, monto: 2200, seguro: 1100 },
@@ -240,7 +247,7 @@ export const PLANES: Plan[] = [
         ],
       },
       {
-        id: 'c2', nombre: 'Three-unit bridge #18–#20', tipo: 'Alternative', estado: 'Pending', visitas: 2,
+        id: 'c2', nombre: 'Three-unit bridge #18–#20', tipo: 'Alternative', categoria: 'Prosthodontic', estado: 'Pending', visitas: 2,
         resumen: 'Fills the gap with a fixed bridge anchored on the neighboring teeth. Fewer visits, needs to shape #18 and #20.',
         procedimientos: [
           { cdt: 'D6240', nombre: 'Pontic, porcelain fused to metal', diente: '19', fase: 1, monto: 1100, seguro: 550 },
@@ -250,10 +257,10 @@ export const PLANES: Plan[] = [
     ],
   },
   {
-    id: 'p2', paciente: 'liseth', nombre: 'Periodontal maintenance', profesional: 'Dr. Emily Chen', presentado: '2026-08-10', tipo: 'Focused',
+    id: 'p2', paciente: 'liseth', nombre: 'Periodontal maintenance', profesional: 'Dr. Emily Chen', presentado: '2026-08-10', tipo: 'Focused', hechos: 1, vence: '2027-02-10',
     casos: [
       {
-        id: 'c3', nombre: 'Scaling and root planing', tipo: 'Recommended', estado: 'Accepted', visitas: 2,
+        id: 'c3', nombre: 'Scaling and root planing', tipo: 'Recommended', categoria: 'Periodontal', estado: 'Accepted', visitas: 2,
         resumen: 'Deep cleaning of the upper right and lower right quadrants.',
         procedimientos: [
           { cdt: 'D4341', nombre: 'Periodontal scaling and root planing, 4+ teeth', diente: 'UR', fase: 1, monto: 260, seguro: 208 },
@@ -264,10 +271,11 @@ export const PLANES: Plan[] = [
   },
 ]
 
-export type Derivacion = { id: string; paciente: string; especialista: string; especialidad: string; fecha: string; estado: 'Sent' | 'Scheduled' }
+/* Figma: "John Doe - Oral Surgery", quién deriva abajo, pill Requested y "Expiration Date". */
+export type Derivacion = { id: string; paciente: string; especialista: string; especialidad: string; deriva: string; fecha: string; vence: string; estado: 'Requested' | 'Scheduled' }
 
 export const DERIVACIONES: Derivacion[] = [
-  { id: 'r1', paciente: 'liseth', especialista: 'Dr. Paul Navarro', especialidad: 'Oral surgeon', fecha: '2026-11-20', estado: 'Sent' },
+  { id: 'r1', paciente: 'liseth', especialista: 'Dr. Paul Navarro', especialidad: 'Oral Surgery', deriva: 'Dr. Elena Martinez', fecha: '2026-11-20', vence: '2027-03-12', estado: 'Requested' },
 ]
 
 export const moneda = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })

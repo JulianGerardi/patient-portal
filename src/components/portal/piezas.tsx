@@ -12,8 +12,9 @@ export function Card({ className, children }: { className?: string; children: Re
   return <div className={cn(TARJETA_PANEL, className)}>{children}</div>
 }
 
-export const TONO_DOCUMENTO: Record<EstadoDocumento, PillTone> = { Pending: 'warning', Signed: 'success', Rejected: 'danger' }
-export const NOMBRE_ESTADO_DOC: Record<EstadoDocumento, string> = { Pending: 'Pending', Signed: 'Signed', Rejected: 'Rejected' }
+/* Nombres de Figma (Home 3908:62011): Pending Signature / Signed / Expired. */
+export const TONO_DOCUMENTO: Record<EstadoDocumento, PillTone> = { Pending: 'warning', Signed: 'success', Rejected: 'danger', Expired: 'danger' }
+export const NOMBRE_ESTADO_DOC: Record<EstadoDocumento, string> = { Pending: 'Pending Signature', Signed: 'Signed', Rejected: 'Rejected', Expired: 'Expired' }
 
 /** Título de página (ui/page-title) con acciones a la derecha. */
 export function SectionHeader({ title, children }: { title: string; children?: ReactNode }) {

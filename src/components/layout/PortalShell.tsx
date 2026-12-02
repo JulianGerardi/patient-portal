@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Archive, ArrowRight, BellDot, Calendar, CheckCheck, ChevronDown, ClipboardList, FileText, Languages, LogOut, Mail, MapPin,
-  PanelTop, Phone, PersonStanding, type LucideIcon,
+  IdCard, PanelLeftClose, PanelLeftOpen, PanelTop, Phone, PersonStanding, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ANCHO_PAGINA, CAJA_ICONO, CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL } from '@/lib/estilos'
@@ -13,6 +13,7 @@ import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { Pill } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
@@ -140,20 +141,72 @@ const NAV: { label: string; icon: LucideIcon; to: string }[] = [
   { label: 'Treatment plans', icon: Archive, to: '/treatments' },
 ]
 
-/** El panel izquierdo del paciente de red-clone (PatientSidePanel): activo y hover se deslizan como en la app. */
+/* Colapsado o no vive fuera de React, como en PatientSidePanel de red-clone: el panel se vuelve a montar al pasar por
+   Questionnaire o un documento y con useState volvía a abrirse. */
+let colapsadoGlobal = false
+const oyentesColapso = new Set<() => void>()
+function useColapso() {
+  const [, redibujar] = useState(0)
+  useEffect(() => {
+    const f = () => redibujar((n) => n + 1)
+    oyentesColapso.add(f)
+    return () => { oyentesColapso.delete(f) }
+  }, [])
+  const alternar = () => { colapsadoGlobal = !colapsadoGlobal; oyentesColapso.forEach((f) => f()) }
+  return [colapsadoGlobal, alternar] as const
+}
+
+/** El panel izquierdo del paciente de red-clone (PatientSidePanel): activo y hover se deslizan y colapsa a un riel de íconos. */
 function PatientPanel() {
   const { paciente } = usePortal()
   const { pathname } = useLocation()
+  const [colapsado, alternar] = useColapso()
+  // El fade de `aparecer` sólo al colapsar o expandir, no al cambiar de sección (como red-clone).
+  const [alterno, setAlterno] = useState(false)
   const [datos, setDatos] = useState(false)
   const lista = useRef<HTMLElement>(null)
-  const indicador = useIndicador(lista, '[aria-current="page"]', pathname)
+  const indicador = useIndicador(lista, '[aria-current="page"]', `${pathname}${colapsado}`)
   const hover = useHoverFluido(lista, '[data-fluido]')
   const sobreActivo = !!hover.resaltado.current?.matches('[aria-current="page"]')
+  const general = [
+    { icon: PersonStanding, label: 'Gender', value: paciente.genero },
+    { icon: Calendar, label: 'DOB', value: paciente.nacimiento },
+    { icon: Languages, label: 'Language', value: paciente.idioma },
+  ]
+  const contacto = [
+    { icon: Phone, label: 'Phone', value: paciente.telefono },
+    { icon: Mail, label: 'Email address', value: paciente.email },
+    { icon: MapPin, label: 'Address', value: paciente.direccion },
+  ]
+  /* Tooltip sólo colapsado: expandido el ítem ya dice qué es. */
+  const conTooltip = (texto: string, hijo: React.ReactNode) => colapsado ? (
+    <Tooltip>
+      <TooltipTrigger asChild>{hijo}</TooltipTrigger>
+      <TooltipContent side="right" className="bg-tooltip text-white">{texto}</TooltipContent>
+    </Tooltip>
+  ) : hijo
+
   return (
-    <aside className={cn('panel-paciente', TARJETA_PANEL, 'w-full p-4 lg:w-[218px] lg:shrink-0 lg:self-stretch')}>
-      <div className="flex items-center gap-3 lg:flex-col lg:gap-1.5">
-        <Avatar initials={inicialesDe(paciente.nombre)} size={62} />
-        <div className="flex min-w-0 flex-col items-start gap-1.5 lg:items-center">
+    <TooltipProvider delayDuration={150}>
+    <aside data-alterno={alterno || undefined} className={cn('panel-paciente', TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
+      <button
+        type="button"
+        onClick={() => { setAlterno(true); alternar() }}
+        aria-label={colapsado ? 'Expand patient menu' : 'Collapse patient menu'}
+        className={cn('hidden rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink lg:mb-2 lg:flex lg:size-9 lg:items-center lg:justify-center', FOCO, colapsado ? 'lg:mx-auto' : 'lg:ml-auto')}
+      >
+        {colapsado ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+      </button>
+
+      <div className={cn('flex items-center gap-3 lg:flex-col lg:gap-1.5', colapsado && 'lg:gap-0')}>
+        {/* Colapsado, el "Active" pasa a un punto verde sobre el avatar, con el nombre y la edad en el tooltip. */}
+        <div className="relative">
+          <Avatar initials={inicialesDe(paciente.nombre)} size={62} className={cn(colapsado && 'lg:size-9 lg:text-[13px]')} />
+          {colapsado && conTooltip(`${paciente.nombre} · Active · ${paciente.edad} years`, (
+            <span tabIndex={0} aria-label={`${paciente.nombre}, Active, ${paciente.edad} years`} className="absolute right-0 bottom-0 hidden size-3 rounded-full border-2 border-surface bg-green lg:block" />
+          ))}
+        </div>
+        <div className={cn('aparecer flex min-w-0 flex-col items-start gap-1.5 lg:items-center', colapsado && 'lg:hidden')}>
           <p className="truncate text-lg font-bold text-ink">{paciente.nombre}</p>
           <Pill tone="success">Active</Pill>
           <p className="text-[11px] text-ink-muted">{paciente.edad} years</p>
@@ -161,31 +214,55 @@ function PatientPanel() {
       </div>
 
       <div className="relative mt-3 lg:mt-0">
-        <nav ref={lista} {...hover.handlers} aria-label="Patient portal" className="relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
+        <nav ref={lista} {...hover.handlers} aria-label="Patient portal" className={cn('relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0', colapsado && 'lg:mt-2 lg:items-center lg:gap-1')}>
           <Deslizador estado={{ ...hover.estado, visible: hover.estado.visible && !sobreActivo }} className="rounded-md bg-surface-muted max-lg:hidden" />
           <Deslizador estado={indicador} velocidad="lenta" className="rounded-md bg-dash-blue max-lg:hidden" />
-          {NAV.map(({ label, icon: Icon, to }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              data-fluido
-              className={({ isActive }) => cn(
-                'relative flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap transition-colors duration-(--duracion-media)',
-                FOCO,
-                'lg:h-auto lg:shrink lg:gap-2.5 lg:rounded-md lg:border-0 lg:px-2.5 lg:py-2 lg:text-xs',
-                isActive
-                  ? 'border-dash-blue bg-dash-blue text-white lg:border-transparent lg:bg-transparent'
-                  : 'border-line bg-surface text-ink hover:bg-surface-muted lg:border-transparent lg:bg-transparent lg:hover:bg-transparent',
-              )}
-            >
-              <Icon className="size-4 shrink-0 lg:size-3.5" />
-              <span>{label}</span>
-            </NavLink>
-          ))}
+          {NAV.map(({ label, icon: Icon, to }) => {
+            // Activo calculado acá y no con la función de NavLink: el Slot del tooltip no la sabe mezclar.
+            const isActive = to === '/' ? pathname === '/' : pathname.startsWith(to)
+            return (
+            <div key={to} className="contents">
+              {conTooltip(label, (
+                <Link
+                  to={to}
+                  data-fluido
+                  aria-current={isActive ? 'page' : undefined}
+                  aria-label={colapsado ? label : undefined}
+                  className={cn(
+                    'relative flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium whitespace-nowrap transition-colors duration-(--duracion-media)',
+                    FOCO,
+                    'lg:h-auto lg:shrink lg:gap-2.5 lg:rounded-md lg:border-0 lg:px-2.5 lg:py-2 lg:text-xs',
+                    colapsado && 'lg:size-9 lg:justify-center lg:gap-0 lg:p-0',
+                    isActive
+                      ? 'border-dash-blue bg-dash-blue text-white lg:border-transparent lg:bg-transparent'
+                      : 'border-line bg-surface text-ink hover:bg-surface-muted lg:border-transparent lg:bg-transparent lg:hover:bg-transparent',
+                  )}
+                >
+                  <Icon className={cn('size-4 shrink-0 lg:size-3.5', colapsado && 'lg:size-4')} />
+                  <span className={cn('aparecer', colapsado && 'lg:hidden')}>{label}</span>
+                </Link>
+              ))}
+            </div>
+            )
+          })}
         </nav>
         <span aria-hidden className="pointer-events-none absolute top-0 right-0 h-full w-8 bg-gradient-to-l from-surface to-transparent lg:hidden" />
       </div>
+
+      {/* Colapsado, General y Contact se leen desde un popover (el IdCard de red-clone). */}
+      {colapsado && (
+        <div className="aparecer mt-2 hidden flex-col items-center lg:flex">
+          <Popover>
+            <PopoverTrigger aria-label="Patient information" className={cn('flex size-9 items-center justify-center rounded-md text-ink hover:bg-surface-muted', FOCO)}>
+              <IdCard className="size-4" />
+            </PopoverTrigger>
+            <PopoverContent side="right" align="start" onOpenAutoFocus={(e) => e.preventDefault()} className="w-64 p-4">
+              <InfoBlock title="General" items={general} />
+              <InfoBlock title="Contact" items={contacto} />
+            </PopoverContent>
+          </Popover>
+        </div>
+      )}
 
       <button
         type="button"
@@ -196,19 +273,12 @@ function PatientPanel() {
         Patient information
         <ChevronDown aria-hidden className={cn('size-4 text-ink-muted transition-transform', datos && 'rotate-180')} />
       </button>
-      <div className={cn('gap-x-6 sm:grid-cols-2 lg:grid lg:grid-cols-1', datos ? 'grid' : 'hidden')}>
-        <InfoBlock title="General" items={[
-          { icon: PersonStanding, label: 'Gender', value: paciente.genero },
-          { icon: Calendar, label: 'DOB', value: paciente.nacimiento },
-          { icon: Languages, label: 'Language', value: paciente.idioma },
-        ]} />
-        <InfoBlock title="Contact" items={[
-          { icon: Phone, label: 'Phone', value: paciente.telefono },
-          { icon: Mail, label: 'Email address', value: paciente.email },
-          { icon: MapPin, label: 'Address', value: paciente.direccion },
-        ]} />
+      <div className={cn('aparecer gap-x-6 sm:grid-cols-2 lg:grid lg:grid-cols-1', datos ? 'grid' : 'hidden', colapsado && 'lg:hidden')}>
+        <InfoBlock title="General" items={general} />
+        <InfoBlock title="Contact" items={contacto} />
       </div>
     </aside>
+    </TooltipProvider>
   )
 }
 

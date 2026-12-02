@@ -9,6 +9,7 @@ import Documents from '@/pages/Documents'
 import DocumentDetail from '@/pages/DocumentDetail'
 import Questionnaires from '@/pages/Questionnaires'
 import Notifications from '@/pages/Notifications'
+import LinkExpired from '@/pages/LinkExpired'
 import { TreatmentDetail, TreatmentsList } from '@/pages/Treatments'
 
 /* Con VITE_HASH_ROUTER=1 las rutas van con # (para publicarlo como página estática). */
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/sign-up" element={<SignUp />} />
           <Route path="/select-patient" element={<SelectPatient />} />
+          <Route path="/appointment-link-expired" element={<LinkExpired />} />
           <Route element={<PortalShell />}>
             <Route index element={<Overview />} />
             <Route path="documents" element={<Documents />} />

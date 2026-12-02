@@ -36,11 +36,12 @@ resetean al recargar.
 
 | Ruta | Archivo |
 | --- | --- |
-| `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` (ilustración: `components/auth/Atencion.tsx`) |
+| `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` (ilustración: `components/auth/Atencion.tsx`, variantes `?v=1|2|3`; mapa en `Globo.tsx` + `mapa.ts`) |
+| `/appointment-link-expired` | `pages/LinkExpired.tsx` |
 | `/` Overview | `pages/Overview.tsx` |
-| `/documents`, `/documents/:id` | `pages/Documents.tsx`, `pages/DocumentDetail.tsx` |
+| `/documents`, `/documents/:id` | `pages/Documents.tsx`, `pages/DocumentDetail.tsx` (firma: `components/portal/FirmarDialog.tsx`) |
 | `/notifications` | `pages/Notifications.tsx` (copia de red-clone), datos en `data/notificaciones.ts` |
 | `/questionnaires?q=` | `pages/Questionnaires.tsx` |
 | `/treatments`, `/treatments/:id` | `pages/Treatments.tsx` |
-| Shell (topbar, campana, panel del paciente) | `components/layout/PortalShell.tsx` |
+| Shell (topbar, campana, panel del paciente colapsable) | `components/layout/PortalShell.tsx` |
 | Estado (sesión, turnos, documentos, planes, cuestionarios) | `data/store.tsx`, mock en `data/portal.ts` |

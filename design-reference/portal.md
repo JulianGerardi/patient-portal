@@ -116,6 +116,26 @@ de Treatment Plan (3962:460050) y un "Overview (Desktop)" están en **🧪 Prueb
 
 `ui/data-table` arrastraba ~115 archivos por `ledger/LedgerRowDetail`; acá ese archivo es un stub con sólo `BotonExpandirTodo`.
 
+## 4d. Quinta vuelta: flujo completo de Figma (2026-12-02)
+
+Pedido de la sesión "Componente mal en Figma" (aprobado por Julián): alinear con la sección Patient Portal de Platform
+Design (3751:76505, Home 3908:62011 · 3817:862863 · 3675:61181 · 3862:234839, Questionnaire 3684:59647, Treatment plan
+3788:853727 / 3804:860445, Expired link 3864:277208). Julián pisó a Figma donde chocan (ver la columna).
+
+| Tema | Rediseño |
+| --- | --- |
+| Home | Questionnaire en grilla de 2 + 3 (InnerCard con estado, tiempo estimado o "x of y steps completed" y Start / Continue / View; los completos al final). Documents con todos los estados, Alert "{n} documents waiting for your review", Sign / Review. Referral con especialista, quién deriva y "Expiration Date". Vacíos con los textos de Figma. El turno Proposed dice "Confirm". |
+| Documentos | Nuevo estado **Expired** (rojo, sin acción; el detalle avisa que ya no se puede firmar). |
+| Firmar | **Julián: como en la app.** `components/portal/FirmarDialog.tsx` es el "Login to sign document" de red-clone (email + contraseña); sin lienzo para dibujar la firma. |
+| Treatment plans | **Julián: como Treatment plans de la app.** La lista usa la `PlanCard` de red-clone (avatar, estado, banda gris con barra de avance, Presented on / Total amount), no la lista de Figma. El detalle va con Tabs por opción y el documento "Dental Treatment Plan & Informed Consent" en `DocumentSheet`, Discard / Accept abajo. |
+| Menú del paciente | Colapsable como `PatientSidePanel` de red-clone: 218 px ↔ riel de 60 px con íconos y tooltips; General / Contact quedan en un popover (IdCard). |
+| Questionnaire | **Julián: sin stepper.** El formulario dice "Step n of N · nombre". La columna es una sola Card con hover fluido: grupos Encounter / Patient History en mayúsculas y filas con ícono, estado, pasos y barra de avance. |
+| Link vencido | Ruta pública `/appointment-link-expired` ("Appointment link invalid"). |
+| Login | Mapa más grande y con opacidad; las personas salen de los puntos del mapa. Pin estilo Google Maps con el ícono de Confidentally: al tocarlo salen los globos. Variantes en `/login?v=1` (pin central), `?v=2` (globo con ciudades), `?v=3` (mapa plano con tres pines). |
+
+Fuera, como se acordó: el header "Hi! Dentist Sarah", el usuario "Sarah Stone, Dentist", Insurance / Ledger /
+Relationships & Billing, el botón Clinical Mode y los lápices de General / Contact.
+
 ## 5. Para validar
 
 - Botones de planes: el original dice "Accept Case / Discard Case" y Jira "Accept / Discard Treatment Plan".
@@ -125,3 +145,7 @@ de Treatment Plan (3962:460050) y un "Overview (Desktop)" están en **🧪 Prueb
 - Forgot password: el primer paso (pedir el email) no está en Figma; se mantuvo el del original.
 - "Please choose a stronger password." sin mostrar las reglas (8+, mayúscula, minúscula, número, especial).
 - Triage y Oral History son cuestionarios de ejemplo para el layout de Figma; confirmar los reales.
+- Home de Figma: los tabs "Next / Next Appointments" de turnos no se trajeron.
+- Qué significa el punto verde junto al especialista en Referral (Figma no lo dice; quedó como "disponible").
+- Treatment plans: Figma muestra montos por plan en la lista; quedó la `PlanCard` de la app (Total amount).
+- Login: elegir una de las tres variantes (`?v=1|2|3`).

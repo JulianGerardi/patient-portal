@@ -25,7 +25,6 @@ function usePortalState() {
     q4: { respuestas: { tr1: ['19'], tr2: 'No' }, pasosHechos: 1, enviado: false },
     q2: { respuestas: { mc1: 'No', mc2: 'Yes' }, pasosHechos: 1, enviado: false },
   })
-  const [firma, setFirma] = useState<string | null>(null)
   const [notis, setNotis] = useState(NOTIFICACIONES)
 
   const paciente = PACIENTES.find((p) => p.id === pacienteId) ?? PACIENTES[0]
@@ -71,7 +70,6 @@ function usePortalState() {
       return { ...a, [id]: { respuestas: { ...previo.respuestas, ...respuestas }, pasosHechos, enviado: pasosHechos >= total } }
     }),
 
-    firma, adoptarFirma: setFirma,
   }
 }
 
