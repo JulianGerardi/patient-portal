@@ -19,6 +19,9 @@ npm run build      # dist/
 VITE_HASH_ROUTER=1 npx vite build --config vite.config.single.ts   # dist-single/ (app.js + style.css) para el Artifact
 ```
 
+Publicado en https://juliangerardi.github.io/patient-portal/ (repo `JulianGerardi/patient-portal`): cada push a `main`
+lo despliega `.github/workflows/deploy-pages.yml` en la rama `gh-pages`, como red-clone.
+
 En el mock entra el email de `CUENTA` con cualquier contraseña (otro email muestra "Incorrect email or password."). La sesión vive en `sessionStorage` (sobrevive al reload); los datos se
 resetean al recargar.
 
@@ -37,7 +40,7 @@ resetean al recargar.
 
 | Ruta | Archivo |
 | --- | --- |
-| `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` (ilustración: `components/auth/Atencion.tsx`, variantes `?v=1` y `?v=2`; globo en `Globo.tsx` + `mapa.ts`) |
+| `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` (ilustración: `components/auth/Atencion.tsx`, avisos que salen del medio) |
 | `/appointment-link-expired` | `pages/LinkExpired.tsx` |
 | `/` Overview | `pages/Overview.tsx` |
 | `/documents`, `/documents/:id` | `pages/Documents.tsx`, `pages/DocumentDetail.tsx` (firma: `components/portal/FirmarDialog.tsx`; hojas: `components/portal/hojas.ts` con las plantillas de `src/pdfs`, copia de red-clone) |
