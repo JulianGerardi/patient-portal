@@ -18,7 +18,7 @@ npx tsc -b         # tipos
 npm run build      # dist/ (VITE_HASH_ROUTER=1 para publicarlo estático)
 ```
 
-En el mock cualquier contraseña entra. La sesión vive en `sessionStorage` (sobrevive al reload); los datos se
+En el mock entra el email de `CUENTA` con cualquier contraseña (otro email muestra "Incorrect email or password."). La sesión vive en `sessionStorage` (sobrevive al reload); los datos se
 resetean al recargar.
 
 ## De dónde sale el diseño
