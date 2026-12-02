@@ -40,7 +40,7 @@ resetean al recargar.
 
 | Ruta | Archivo |
 | --- | --- |
-| `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` (ilustración: `components/auth/Atencion.tsx`, avisos que salen del medio) |
+| `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` (ilustración: `components/auth/Atencion.tsx`, avisos que entran al perfil del paciente) |
 | `/appointment-link-expired` | `pages/LinkExpired.tsx` |
 | `/` Overview | `pages/Overview.tsx` |
 | `/documents`, `/documents/:id` | `pages/Documents.tsx`, `pages/DocumentDetail.tsx` (firma: `components/portal/FirmarDialog.tsx`; hojas: `components/portal/hojas.ts` con las plantillas de `src/pdfs`, copia de red-clone) |

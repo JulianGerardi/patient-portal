@@ -1,11 +1,12 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { GalleryVerticalEnd } from 'lucide-react'
+import { Check, UserRound } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO } from '@/lib/estilos'
+import { Globo } from '@/components/ui/globo'
 import { NOTIFICACIONES, haceCuanto } from '@/data/notificaciones'
 
-/* La ilustración del login: el mensaje que rota y, justo debajo, los avisos del portal saliendo del medio.
-   Ver design-reference/portal.md, "Login". */
+/* La ilustración del login (Julián, 2026-12-02): el perfil del paciente en el medio; los avisos entran de arriba y de
+   abajo y se guardan en él; cuando llegan todos, el perfil queda en verde con el tick. Ver design-reference/portal.md, "Login". */
 
 function useMovimiento() {
   const [ok, setOk] = useState(false)
@@ -19,25 +20,17 @@ function useMovimiento() {
   return ok
 }
 
-const MENSAJES = [
-  { lead: 'Your visits,', acento: 'one tap away.', nota: 'Confirm or cancel your appointments without calling the office.' },
-  { lead: 'Sign your documents', acento: 'from home.', nota: 'Consents and forms, ready to read and sign online.' },
-  { lead: 'Your treatment plan,', acento: 'clearly explained.', nota: 'Compare every option and its cost, and decide when you are ready.' },
-]
-const RITMO = 4400
+const MENSAJES = {
+  llegando: { lead: 'Your care,', acento: 'all in one place.', nota: 'Appointments, documents and plans land in your profile.' },
+  listo: { lead: 'Your visits,', acento: 'one tap away.', nota: 'Confirm or cancel your appointments without calling the office.' },
+}
 
 /** El mensaje, como el PITCH del login de red-clone: alto fijo para que no salte al cambiar. */
-function Mensaje({ anima }: { anima: boolean }) {
-  const [i, setI] = useState(0)
-  useEffect(() => {
-    if (!anima) return
-    const id = window.setTimeout(() => setI((s) => (s + 1) % MENSAJES.length), RITMO)
-    return () => window.clearTimeout(id)
-  }, [anima, i])
+function Mensaje({ listo }: { listo: boolean }) {
   return (
     <div className="relative h-[128px] w-full max-w-[420px] shrink-0 text-center">
-      {MENSAJES.map((p, j) => (
-        <div key={p.lead} className={cn('absolute inset-0 transition-[opacity,transform] duration-300 ease-out', j === i ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0')}>
+      {Object.entries(MENSAJES).map(([k, p]) => (
+        <div key={k} className={cn('absolute inset-0 transition-[opacity,transform] duration-300 ease-out', (k === 'listo') === listo ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0')}>
           <p className="text-[32px] leading-[1.15] font-bold text-ink">{p.lead}<br /><span className="text-dash-blue">{p.acento}</span></p>
           <p className="mx-auto mt-3 max-w-[340px] text-[13px] leading-relaxed text-ink-muted">{p.nota}</p>
         </div>
@@ -46,30 +39,34 @@ function Mensaje({ anima }: { anima: boolean }) {
   )
 }
 
-/* Los avisos de la campana (data/notificaciones) en corto, y dónde cae cada uno alrededor del centro. */
+/* Los avisos de la campana (data/notificaciones) en corto. Entran por cuatro lugares, arriba y abajo, alternando. */
 const CORTO: Record<string, [string, string]> = {
   n1: ['Document to sign', 'Medical History Update'], n2: ['Appointment proposed', 'Implant consultation · Dec 9'],
   n3: ['New questionnaire', 'Chief Complaint'], n4: ['Treatment plan ready', 'Implant restoration · 2 options'],
   n6: ['Referral sent', 'Dr. Paul Navarro, oral surgeon'], n7: ['Appointment confirmed', 'Routine cleaning · Jan 14'],
 }
-const LUGARES: [string, number, number][] = [['n1', -172, -122], ['n2', 172, -122], ['n3', -194, 0], ['n4', 194, 0], ['n6', -172, 122], ['n7', 172, 122]]
-const AVISOS = LUGARES.map(([id, x, y]) => {
+const LUGARES: [number, number][] = [[-150, -140], [150, 140], [150, -140], [-150, 140]]
+const AVISOS = Object.keys(CORTO).map((id, i) => {
   const n = NOTIFICACIONES.find((m) => m.id === id)!
+  const [x, y] = LUGARES[i % LUGARES.length]
   return { id, icon: n.icon, hace: n.hace, titulo: CORTO[id][0], detalle: CORTO[id][1], x, y }
 })
-const CICLO = 9600
+const VIAJE = 2200, PASO = 600, PAUSA = 3400
 
 const ESTILOS = `
 @media (prefers-reduced-motion: no-preference) {
-  .at-sale { animation: at-sale ${CICLO}ms var(--d) infinite both }
+  .at-entra { animation: at-entra ${VIAJE}ms both }
   .at-pulso { animation: at-pulso 2.4s ease-out infinite }
+  .at-traga { animation: at-traga 360ms cubic-bezier(.2,1.4,.4,1) }
 }
-@keyframes at-sale {
-  0% { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; animation-timing-function: cubic-bezier(.2,1.25,.4,1) }
-  9%, 82% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.5,0,.75,0) }
-  92%, 100% { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0 }
+@keyframes at-entra {
+  0% { transform: translateY(var(--desde)); opacity: 0; animation-timing-function: cubic-bezier(.2,1,.4,1) }
+  18%, 58% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.55,0,.8,.3) }
+  92% { opacity: .6 }
+  100% { transform: translate(var(--dx), var(--dy)) scale(.12); opacity: 0 }
 }
-@keyframes at-pulso { from { transform: scale(1); opacity: .45 } to { transform: scale(2.6); opacity: 0 } }
+@keyframes at-pulso { from { transform: scale(1); opacity: .45 } to { transform: scale(2.2); opacity: 0 } }
+@keyframes at-traga { 40% { transform: scale(1.1) } }
 `
 
 /** Un aviso con el ícono, el título y la bajada de la fila de la campana. */
@@ -88,23 +85,50 @@ function Tarjeta({ n }: { n: (typeof AVISOS)[number] }) {
   )
 }
 
+/** La vuelta: los avisos salen de a uno cada PASO; cada uno que llega suma al perfil y, con todos, queda listo. */
+function useVuelta(anima: boolean) {
+  const [vuelta, setVuelta] = useState(0)
+  const [llegaron, setLlegaron] = useState(0)
+  useEffect(() => {
+    if (!anima) return
+    setLlegaron(0)
+    const ts = AVISOS.map((_, i) => window.setTimeout(() => setLlegaron(i + 1), i * PASO + VIAJE))
+    ts.push(window.setTimeout(() => setVuelta((v) => v + 1), (AVISOS.length - 1) * PASO + VIAJE + PAUSA))
+    return () => ts.forEach(clearTimeout)
+  }, [anima, vuelta])
+  return { vuelta, llegaron: anima ? llegaron : AVISOS.length }
+}
+
+/** El perfil del paciente: suma lo que le llega con el globo de la campana y, completo, pasa a verde con el tick. */
+function Perfil({ llegaron }: { llegaron: number }) {
+  const listo = llegaron === AVISOS.length
+  return (
+    <span className="absolute top-1/2 left-1/2 z-10 size-20 -translate-1/2">
+      <span key={String(listo)} className={cn('at-pulso absolute inset-0 rounded-full', listo ? 'bg-dash-ok-fg/30' : 'bg-dash-blue/25')} />
+      <span key={llegaron} className={cn('relative flex size-full items-center justify-center rounded-full text-white ring-4 ring-surface transition-colors duration-500',
+        listo ? 'bg-dash-ok-fg shadow-[0_12px_28px_rgb(26_128_77/0.32)]' : 'bg-dash-blue shadow-[0_12px_28px_rgb(29_86_188/0.32)]', llegaron > 0 && 'at-traga')}>
+        {listo ? <Check className="size-9" strokeWidth={2.5} /> : <UserRound className="size-9" />}
+      </span>
+      {!listo && <span className="absolute -top-0.5 -right-0.5"><Globo n={llegaron} texto={['notification', 'notifications']} aviso sinTooltip /></span>}
+    </span>
+  )
+}
+
 export function Atencion() {
   const anima = useMovimiento()
+  const { vuelta, llegaron } = useVuelta(anima)
   return (
     <div className="relative flex h-full flex-col items-center justify-center px-10 py-12">
       <style>{ESTILOS}</style>
-      <Mensaje anima={anima} />
-      <div aria-hidden className="relative mt-2 h-[240px] w-full shrink-0 xl:h-[296px] min-[1400px]:h-[310px] min-[1600px]:h-[360px]">
+      <Mensaje listo={llegaron === AVISOS.length} />
+      <div aria-hidden className="relative mt-5 h-[240px] w-full shrink-0 xl:h-[296px] min-[1400px]:h-[310px] min-[1600px]:h-[360px]">
         <div className="absolute top-0 left-1/2 h-[360px] w-[680px] origin-top -translate-x-1/2 scale-[0.66] xl:scale-[0.82] min-[1400px]:scale-[0.86] min-[1600px]:scale-100">
-          <span className="absolute top-1/2 left-1/2 z-10 size-14 -translate-1/2">
-            <span className="at-pulso absolute inset-0 rounded-2xl bg-dash-blue/30" />
-            <span className="relative flex size-full items-center justify-center rounded-2xl bg-dash-blue text-white shadow-[0_12px_28px_rgb(29_86_188/0.32)]">
-              <GalleryVerticalEnd className="size-6" />
-            </span>
-          </span>
-          {AVISOS.map((n, i) => (
-            <div key={n.id} className="absolute -translate-1/2" style={{ left: `calc(50% + ${n.x}px)`, top: `calc(50% + ${n.y}px)` }}>
-              <div className="at-sale" style={{ '--dx': `${-n.x}px`, '--dy': `${-n.y}px`, '--d': `${i * 450}ms` } as CSSProperties}><Tarjeta n={n} /></div>
+          <Perfil llegaron={llegaron} />
+          {anima && AVISOS.map((n, i) => (
+            <div key={`${vuelta}-${n.id}`} className="absolute -translate-1/2" style={{ left: `calc(50% + ${n.x}px)`, top: `calc(50% + ${n.y}px)` }}>
+              <div className="at-entra" style={{ '--dx': `${-n.x}px`, '--dy': `${-n.y}px`, '--desde': `${n.y < 0 ? -60 : 60}px`, animationDelay: `${i * PASO}ms` } as CSSProperties}>
+                <Tarjeta n={n} />
+              </div>
             </div>
           ))}
         </div>
