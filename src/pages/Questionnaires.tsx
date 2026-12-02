@@ -6,60 +6,31 @@ import { cn } from '@/lib/utils'
 import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
+import { Chip } from '@/components/ui/chip'
+import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
 import { RadioMark } from '@/components/ui/radio-mark'
 import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { aviso } from '@/components/ui/toaster'
-import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { Card, SectionHeader } from '@/components/portal/piezas'
 import { usePortal, type Respuestas } from '@/data/store'
 import { type Cuestionario, type Pregunta } from '@/data/portal'
 
-const DIENTES = [
-  'Upper Right Third Molar', 'Upper Right Second Molar', 'Upper Right First Molar', 'Upper Right Second Premolar', 'Upper Right First Premolar',
-  'Upper Right Canine', 'Upper Right Lateral Incisor', 'Upper Right Central Incisor', 'Upper Left Central Incisor', 'Upper Left Lateral Incisor',
-  'Upper Left Canine', 'Upper Left First Premolar', 'Upper Left Second Premolar', 'Upper Left First Molar', 'Upper Left Second Molar',
-  'Upper Left Third Molar', 'Lower Left Third Molar', 'Lower Left Second Molar', 'Lower Left First Molar', 'Lower Left Second Premolar',
-  'Lower Left First Premolar', 'Lower Left Canine', 'Lower Left Lateral Incisor', 'Lower Left Central Incisor', 'Lower Right Central Incisor',
-  'Lower Right Lateral Incisor', 'Lower Right Canine', 'Lower Right First Premolar', 'Lower Right Second Premolar', 'Lower Right First Molar',
-  'Lower Right Second Molar', 'Lower Right Third Molar',
-]
-const SUPERIOR = Array.from({ length: 16 }, (_, i) => i + 1)
-const INFERIOR = Array.from({ length: 16 }, (_, i) => 32 - i)
-
 const OPCION = 'flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue'
 const opcionClase = (on: boolean) => cn(OPCION, on ? cn('border-dash-blue', TARJETA_SELECCIONADA, 'shadow-none') : 'border-line bg-surface hover:bg-surface-muted')
 
-/** Un diente por botón, en dos arcadas como el "Teeth Diagram" del original (numeración universal 1–32). */
+/** Los dientes con el dibujo de arcadas de la app (Teeth & surface de red-clone): se tocan en el dibujo y quedan como Chips. */
 function Dientes({ valor, onChange }: { valor: string[]; onChange: (v: string[]) => void }) {
-  const alternar = (n: number) => onChange(valor.includes(String(n)) ? valor.filter((x) => x !== String(n)) : [...valor, String(n)])
-  const fila = (nums: number[], rotulo: string) => (
-    <div>
-      <p className="mb-1.5 text-[11px] font-semibold text-ink-muted">{rotulo}</p>
-      <div className="grid grid-cols-8 gap-1 sm:grid-cols-16">
-        {nums.map((n) => {
-          const on = valor.includes(String(n))
-          return (
-            <button key={n} type="button" aria-pressed={on} aria-label={`${n} - ${DIENTES[n - 1]}`} title={DIENTES[n - 1]} onClick={() => alternar(n)}
-              className={cn('h-9 rounded-md border text-[12px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue', on ? SELECCIONADO : 'border-line bg-surface text-ink hover:bg-surface-muted')}>
-              {n}
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
+  const alternar = (d: string) => onChange(valor.includes(d) ? valor.filter((x) => x !== d) : [...valor, d])
   return (
     <div className="flex flex-col gap-3">
-      {fila(SUPERIOR, 'Upper teeth · Maxillary')}
-      {fila(INFERIOR, 'Lower teeth · Mandibular')}
-      <div className="flex min-h-7 flex-wrap items-center gap-1.5">
-        {valor.length === 0 ? <span className="text-[11px] text-ink-faint">No teeth selected</span> : (
-          <>
-            {[...valor].sort((a, b) => +a - +b).map((n) => <Pill key={n} tone="info" size="sm">#{n} {DIENTES[+n - 1]}</Pill>)}
-            <Button variant="link" size="sm" onClick={() => onChange([])}>Clear</Button>
-          </>
-        )}
+      <div className="flex justify-center rounded-lg border border-line-soft bg-surface-subtle py-4">
+        <ArcadaAnatomica denticion="Permanent" marcados={valor} actual={null} onToggle={alternar} className="h-[300px]" />
+      </div>
+      <div className="flex min-h-8 flex-wrap gap-2" aria-live="polite">
+        {valor.length
+          ? [...valor].sort((a, b) => +a - +b).map((d) => <Chip key={d} removeLabel={`Remove tooth ${d}`} onRemove={() => alternar(d)}>Tooth {d}</Chip>)
+          : <span className="text-xs font-medium text-ink-faint">Tap one or more teeth on the arches.</span>}
       </div>
     </div>
   )
@@ -227,11 +198,7 @@ export default function Questionnaires() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <Breadcrumb items={[{ label: 'Overview', to: '/' }, { label: 'Questionnaire' }]} />
-        <SectionHeader title="Questionnaire" />
-        <p className="-mt-1 text-[13px] text-ink-muted">Complete encounter questionnaires for the active session, and keep profile questionnaires updated over time.</p>
-      </div>
+      <SectionHeader title="Questionnaire" />
       <div className="grid gap-5 xl:grid-cols-[288px_minmax(0,1fr)]">
         {/* Una sola card con los dos grupos y el resalte que se desliza entre filas (lib/movimiento), como los menús de la app. */}
         <Card className={cn('self-start p-3', elegido && 'max-xl:hidden')}>
