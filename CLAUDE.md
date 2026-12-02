@@ -1,0 +1,44 @@
+# patient-portal · Portal del paciente
+
+Rediseño del portal del paciente de Confidentally (https://clinicapruebasqa12.test.confidentally.com/portal/).
+Misma base que `red-clone`: React 19 + Vite + TypeScript + Tailwind v4 + shadcn/ui (Radix), datos mock en `src/data/`
+(sin backend). Lo pide y aprueba Julián.
+
+- **Respondé siempre en castellano.** Los textos de la app van en inglés.
+- **Carpeta: `~/Desktop/Claude/patient-portal`.** Proyecto hermano de `~/Desktop/Claude/red-clone`.
+- **El portal original es SÓLO LECTURA.** Se entra a mirar cómo funcionan los flujos; prohibido crear, borrar,
+  firmar, rechazar, aceptar, confirmar, cancelar o enviar nada ahí.
+- Flujos, reglas y anomalías del original + decisiones del rediseño: `design-reference/portal.md`.
+
+## Comandos
+
+```bash
+npm run dev        # :5191 (Browser pane: preview_start "patient-portal")
+npx tsc -b         # tipos
+npm run build      # dist/ (VITE_HASH_ROUTER=1 para publicarlo estático)
+```
+
+En el mock cualquier contraseña entra. La sesión vive en `sessionStorage` (sobrevive al reload); los datos se
+resetean al recargar.
+
+## De dónde sale el diseño
+
+- `src/components/ui/`, `src/lib/estilos.ts`, `src/lib/movimiento.tsx`, `src/index.css` son **copia de red-clone
+  (origin/main)**. Si cambian allá, se traen de allá; no divergir acá sin motivo.
+- Las piezas propias del portal están en `src/components/portal/` (`piezas.tsx`: Card, AppointmentCard, DocumentRow…).
+- Mismas reglas que red-clone: todo pop up es `ui/drawer` (con pasos si tiene varias partes); sólo las
+  confirmaciones sí/no son `ConfirmDialog`; borrar deja Undo en el toast; contadores con `Globo`; código corto,
+  comentarios de una línea apuntando a `design-reference/portal.md`.
+
+## Mapa
+
+| Ruta | Archivo |
+| --- | --- |
+| `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` |
+| `/` Overview | `pages/Overview.tsx` (+ `components/portal/HistoriaClinica.tsx`) |
+| `/appointments` | `pages/Appointments.tsx` |
+| `/documents`, `/documents/:id` | `pages/Documents.tsx`, `pages/DocumentDetail.tsx` |
+| `/questionnaires?q=` | `pages/Questionnaires.tsx` |
+| `/treatments`, `/treatments/:id` | `pages/Treatments.tsx` |
+| Shell (topbar, campana "To do", panel del paciente) | `components/layout/PortalShell.tsx` |
+| Estado (sesión, turnos, documentos, planes, cuestionarios) | `data/store.tsx`, mock en `data/portal.ts` |
