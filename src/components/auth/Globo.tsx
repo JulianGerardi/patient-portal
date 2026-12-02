@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { TIERRA } from './mapa'
 
-/* Mapa de puntos del login (idea de globestudio.app, MIT; dibujado acá en canvas): globo que gira o se mece, o mapa plano.
+/* Mapa de puntos del login (idea de globestudio.app, MIT; dibujado acá en canvas): globo que gira o se mece.
    Comparte el viewBox de Atencion.tsx (0 100 800 800) y le pasa cada cuadro las posiciones en ese viewBox (onFrame). */
 export const VISTA = { x: 0, y: 100, lado: 800 }
 export const CENTRO = { x: 400, y: 500 }
@@ -13,8 +13,7 @@ export type Proyector = (p: V3) => V3
 const rad = Math.PI / 180
 export const unidad = (lat: number, lng: number): V3 => [Math.cos(lat * rad) * Math.cos(lng * rad), Math.cos(lat * rad) * Math.sin(lng * rad), Math.sin(lat * rad)]
 const PUNTOS: V3[] = []
-const LATLNG: [number, number][] = []
-for (let i = 0; i < TIERRA.length; i += 2) { PUNTOS.push(unidad(TIERRA[i], TIERRA[i + 1])); LATLNG.push([TIERRA[i], TIERRA[i + 1]]) }
+for (let i = 0; i < TIERRA.length; i += 2) PUNTOS.push(unidad(TIERRA[i], TIERRA[i + 1]))
 
 /** Arco entre dos puntos de la esfera, levantado del suelo según la distancia. */
 export function curva(a: V3, b: V3, n = 40): V3[] {
@@ -29,14 +28,8 @@ export function curva(a: V3, b: V3, n = 40): V3[] {
   })
 }
 
-/** Mapa plano (equirectangular, sin la Antártida y un poco recortado a los costados) en el viewBox: lat/lng → x, y. */
-export const PLANO = { x: -100, y: 250, ancho: 1000, alto: 456 }
-export const plano = (lat: number, lng: number): [number, number] => [PLANO.x + ((lng + 180) / 360) * PLANO.ancho, PLANO.y + ((84 - lat) / 144) * PLANO.alto]
-
 type Props = {
   anima: boolean
-  /** Globo (con su radio) o mapa plano. */
-  forma?: 'globo' | 'plano'
   radio?: number
   /** Vaivén de ±25° en vez de vuelta entera: lo que está anclado al mapa no se va atrás. */
   vaiven?: boolean
@@ -44,7 +37,7 @@ type Props = {
   onFrame?: (proy: Proyector, seg: number) => void
 }
 
-export function Globo({ anima, forma = 'globo', radio = 340, vaiven, inicio = -45, onFrame }: Props) {
+export function Globo({ anima, radio = 340, vaiven, inicio = -45, onFrame }: Props) {
   const lienzo = useRef<HTMLCanvasElement>(null)
   const cuadro = useRef(onFrame)
   useEffect(() => { cuadro.current = onFrame })
@@ -67,18 +60,6 @@ export function Globo({ anima, forma = 'globo', radio = 340, vaiven, inicio = -4
       oy = (h - VISTA.lado * s) / 2 - VISTA.y * s
     }
     const px = (x: number, y: number) => [ox + x * s, oy + y * s] as const
-
-    const dibujarPlano = (seg: number) => {
-      ctx.clearRect(0, 0, w, h)
-      ctx.fillStyle = azul
-      LATLNG.forEach(([lat, lng], i) => {
-        const [x, y] = px(...plano(lat, lng))
-        ctx.globalAlpha = 0.35 + 0.15 * Math.sin(seg * 0.8 + i * 0.37)
-        ctx.beginPath(); ctx.arc(x, y, 2.4 * s, 0, Math.PI * 2); ctx.fill()
-      })
-      ctx.globalAlpha = 1
-      cuadro.current?.((p) => p, seg)
-    }
 
     const dibujarGlobo = (seg: number) => {
       const giro = vaiven ? 25 * Math.sin(seg * 0.25) : seg * 4
@@ -128,7 +109,7 @@ export function Globo({ anima, forma = 'globo', radio = 340, vaiven, inicio = -4
 
     const dibujar = (ms: number) => {
       const seg = ms / 1000
-      if (forma === 'plano') dibujarPlano(anima ? seg : 0); else dibujarGlobo(seg)
+      dibujarGlobo(seg)
       if (anima) raf = requestAnimationFrame(dibujar)
     }
 
@@ -137,7 +118,7 @@ export function Globo({ anima, forma = 'globo', radio = 340, vaiven, inicio = -4
     medir()
     raf = requestAnimationFrame(dibujar)
     return () => { cancelAnimationFrame(raf); ro.disconnect() }
-  }, [anima, forma, radio, vaiven, inicio])
+  }, [anima, radio, vaiven, inicio])
 
   return (
     <div aria-hidden className="absolute inset-8 opacity-60">

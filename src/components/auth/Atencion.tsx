@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import dentista from '@/assets/login-dentista.webp'
 import paciente from '@/assets/login-paciente.webp'
 import asistente from '@/assets/login-asistente.webp'
-import { Globo, curva, plano, unidad, type Proyector } from './Globo'
+import { Globo, curva, unidad, type Proyector } from './Globo'
 
-/* La ilustración del login: las personas salen de puntos del mapa (Julián, 2026-12-02). Tres variantes con ?v=1|2|3
+/* La ilustración del login: globo con las personas saliendo de sus ciudades y globos chicos por todo el mundo
    (design-reference/portal.md, "Login"). Todo en el viewBox 0 100 800 800 que comparte con Globo. */
 const R = 56
 const CICLO = 4.2
@@ -22,17 +21,15 @@ function useMovimiento() {
   return ok
 }
 
-/* Animaciones de entrada: el pin cae y rebota; la persona sale del punto (translate al punto + escala). */
+/* La persona sale del punto (translate al punto + escala); los puntos del mundo laten de a uno. */
 const ESTILOS = `
 @media (prefers-reduced-motion: no-preference) {
-  .at-cae { animation: at-cae 700ms cubic-bezier(.3,1.5,.5,1) var(--d, 0ms) both }
   .at-sale { animation: at-sale 800ms cubic-bezier(.2,1.35,.4,1) var(--d, 0ms) both }
-  .at-traza { animation: at-traza 600ms ease-out var(--d, 0ms) both }
+  .at-late { animation: at-late 4.8s ease-out var(--d, 0ms) infinite }
   .at-onda { animation: at-onda 1100ms ease-out var(--d, 0ms) both }
 }
-@keyframes at-cae { from { transform: translateY(-240px); opacity: 0 } 40% { opacity: 1 } }
 @keyframes at-sale { from { transform: translate(var(--dx), var(--dy)) scale(.15); opacity: 0 } 30% { opacity: 1 } }
-@keyframes at-traza { from { stroke-dashoffset: 1 } }
+@keyframes at-late { from { r: 3; opacity: .5 } 40%, to { r: 22; opacity: 0 } }
 @keyframes at-onda { from { r: 6; opacity: .6 } to { r: 80; opacity: 0 } }
 `
 
@@ -46,64 +43,39 @@ function Persona({ src, x, y, r = R }: { src: string; x: number; y: number; r?: 
   )
 }
 
-/** El pin de ubicación con el ícono de Confidentally (GalleryVerticalEnd del logo de la app), la punta en (x, y). */
-function Pin({ x, y, escala = 1 }: { x: number; y: number; escala?: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${escala})`}>
-      <ellipse cx={0} cy={2} rx={13} ry={4} className="fill-ink/15" />
-      <path d="M0 0C-6-14-28-28-28-46A28 28 0 1 1 28-46C28-28 6-14 0 0Z" className="fill-dash-blue stroke-surface" strokeWidth={2} />
-      <g transform="translate(0 -46) scale(1.25) translate(-12 -12)" fill="none" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="stroke-surface">
-        <path d="M7 2h10M5 6h14" />
-        <rect width={18} height={12} x={3} y={10} rx={2} />
-      </g>
-    </g>
-  )
-}
-
 /** Sale del punto (px, py) hacia (x, y). */
 const sale = (x: number, y: number, px: number, py: number, d: number): CSSProperties =>
   ({ '--dx': `${px - x}px`, '--dy': `${py - y}px`, '--d': `${d}ms`, transformOrigin: `${x}px ${y}px` }) as CSSProperties
 
-/* 1 · Pin: el pin de Confidentally cae en el globo y, al tocarlo, salen las tres personas; tocarlo lo repite. */
-function VariantePin({ anima }: { anima: boolean }) {
-  const [vez, setVez] = useState(0)
-  const PIN = { x: 400, y: 500 }
-  const GENTE = [
-    { src: dentista, x: 215, y: 300 },
-    { src: paciente, x: 615, y: 430 },
-    { src: asistente, x: 285, y: 735 },
-  ]
+/* Globos chicos de pacientes y dentistas por todo el mundo (Julián: "marcamos este de global"); el diente es el ToothIcon de red-clone. */
+const DIENTE = 'M7.6 2C4.9 2 3 4.1 3 7.1c0 1.8.4 3 .9 4.6.4 1.4.6 2.7.8 4.4.2 2 .5 4.6 2 4.6 1.4 0 1.8-1.8 2.2-4.1.3-1.8.6-3.2 1.4-3.2h1.4c.8 0 1.1 1.4 1.4 3.2.4 2.3.8 4.1 2.2 4.1 1.5 0 1.8-2.6 2-4.6.2-1.7.4-3 .8-4.4.5-1.6.9-2.8.9-4.6C21 4.1 19.1 2 16.4 2c-1.6 0-2.7.6-4.4.6S9.2 2 7.6 2Z'
+type Quien = 'paciente' | 'dentista'
+const MUNDO: [number, number, Quien][] = [
+  [34, -118.2, 'paciente'], [19.4, -99.1, 'dentista'], [49.3, -123.1, 'dentista'], [25.8, -80.2, 'paciente'],
+  [4.7, -74.1, 'dentista'], [-12, -77, 'paciente'], [-34.6, -58.4, 'paciente'], [-33.4, -70.6, 'dentista'],
+  [-3.1, -60, 'dentista'], [-8, -34.9, 'paciente'], [64.1, -21.9, 'dentista'], [14.7, -17.4, 'paciente'],
+  [6.5, 3.4, 'dentista'], [-33.9, 18.4, 'paciente'], [41.9, 12.5, 'paciente'], [30, 31.2, 'dentista'],
+  [55.8, 37.6, 'dentista'], [25.2, 55.3, 'paciente'], [19.1, 72.9, 'dentista'], [35.7, 139.7, 'paciente'],
+  [-33.9, 151.2, 'dentista'], [1.35, 103.8, 'paciente'], [61.2, -149.9, 'paciente'], [21.3, -157.9, 'dentista'],
+]
+const PUNTOS_MUNDO = MUNDO.map(([lat, lng]) => unidad(lat, lng))
+const r = 13, TALLO = 26
+
+function Mini({ quien }: { quien: Quien }) {
   return (
-    <g key={vez}>
-      <circle cx={PIN.x} cy={PIN.y} r={0} fill="none" strokeWidth={2} className="at-onda stroke-dash-blue" style={{ '--d': '600ms' } as CSSProperties} />
-      {GENTE.map((g, i) => (
-        <line key={i} x1={PIN.x} y1={PIN.y - 46} x2={g.x} y2={g.y} pathLength={1} strokeDasharray={1} strokeWidth={1.5} className="at-traza stroke-dash-blue/35" style={{ '--d': `${750 + i * 140}ms` } as CSSProperties} />
-      ))}
-      {anima && GENTE.map((g, i) => (
-        <g key={`p${i}`}>
-          <circle r={6} className="fill-dash-blue">
-            <animateMotion path={`M${PIN.x} ${PIN.y - 46}L${g.x} ${g.y}`} dur={`${CICLO}s`} begin={`${2 + i * 1.4}s`} repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.3;1" calcMode="linear" />
-            <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.02;0.28;0.3;1" dur={`${CICLO}s`} begin={`${2 + i * 1.4}s`} repeatCount="indefinite" />
-          </circle>
-          <circle cx={g.x} cy={g.y} fill="none" strokeWidth={2} className="stroke-dash-blue">
-            <animate attributeName="r" values={`${R};${R};${R + 40};${R + 40}`} keyTimes="0;0.3;0.65;1" dur={`${CICLO}s`} begin={`${2 + i * 1.4}s`} repeatCount="indefinite" />
-            <animate attributeName="opacity" values="0;0;0.7;0;0" keyTimes="0;0.299;0.3;0.65;1" dur={`${CICLO}s`} begin={`${2 + i * 1.4}s`} repeatCount="indefinite" />
-          </circle>
-        </g>
-      ))}
-      {GENTE.map((g, i) => (
-        <g key={`g${i}`} className="at-sale" style={sale(g.x, g.y, PIN.x, PIN.y - 46, 700 + i * 140)}>
-          <Persona src={g.src} x={g.x} y={g.y} />
-        </g>
-      ))}
-      <g className="at-cae cursor-pointer" onClick={() => setVez((v) => v + 1)}>
-        <Pin x={PIN.x} y={PIN.y} escala={1.4} />
+    <>
+      <line y1={-3} y2={-TALLO + r} strokeWidth={1.5} className="stroke-dash-blue/40" />
+      <circle cy={-TALLO} r={r} strokeWidth={1.5} className="fill-surface stroke-dash-blue/40" />
+      <g transform={`translate(-7 ${-TALLO - 7}) scale(${14 / 24})`}>
+        {quien === 'dentista'
+          ? <path d={DIENTE} className="fill-dash-blue" />
+          : <g fill="none" strokeWidth={2.4} strokeLinecap="round" className="stroke-dash-blue"><circle cx={12} cy={8} r={4} /><path d="M20 21a8 8 0 0 0-16 0" /></g>}
       </g>
-    </g>
+    </>
   )
 }
 
-/* 2 · Ciudades: el globo se mece y cada persona sale de su ciudad y viaja con ella; el pulso va por los arcos. */
+/* El globo se mece y cada persona sale de su ciudad y viaja con ella; el pulso va por los arcos. */
 const CIUDADES = [
   { src: asistente, punto: unidad(-23.5, -46.6) },
   { src: paciente, punto: unidad(40.7, -74) },
@@ -112,13 +84,19 @@ const CIUDADES = [
 const ARCOS = [curva(CIUDADES[0].punto, CIUDADES[1].punto), curva(CIUDADES[1].punto, CIUDADES[2].punto)]
 const ALTO = 100
 
-function VarianteCiudades({ anima }: { anima: boolean }) {
+function Ciudades({ anima }: { anima: boolean }) {
   const grupos = useRef<(SVGGElement | null)[]>([])
   const arcos = useRef<(SVGPathElement | null)[]>([])
   const cometas = useRef<(SVGCircleElement | null)[]>([])
   const ondas = useRef<(SVGCircleElement | null)[]>([])
+  const minis = useRef<(SVGGElement | null)[]>([])
 
   const cuadro = (proy: Proyector, seg: number) => {
+    PUNTOS_MUNDO.forEach((p, i) => {
+      const [x, y, z] = proy(p)
+      const g = minis.current[i]
+      if (g) { g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); g.style.opacity = String(0.75 * Math.max(0, Math.min(1, z * 4))) }
+    })
     CIUDADES.forEach((c, i) => {
       const [x, y, z] = proy(c.punto)
       const g = grupos.current[i]
@@ -148,6 +126,15 @@ function VarianteCiudades({ anima }: { anima: boolean }) {
       <Globo anima={anima} vaiven inicio={-40} onFrame={cuadro} />
       <svg aria-hidden viewBox="0 100 800 800" className="absolute inset-0 size-full p-8">
         <style>{ESTILOS}</style>
+        {MUNDO.map(([, , quien], i) => (
+          <g key={i} ref={(el) => { minis.current[i] = el }} style={{ opacity: 0 }}>
+            <circle r={3} fill="none" strokeWidth={1.5} className="at-late stroke-dash-blue" style={{ '--d': `${1500 + ((i * 7) % MUNDO.length) * 200}ms`, opacity: 0 } as CSSProperties} />
+            <circle r={3} className="fill-dash-blue/70" />
+            <g className="at-sale" style={sale(0, -TALLO, 0, 0, 900 + ((i * 5) % MUNDO.length) * 60)}>
+              <Mini quien={quien} />
+            </g>
+          </g>
+        ))}
         {ARCOS.map((_, i) => <path key={i} ref={(el) => { arcos.current[i] = el }} fill="none" strokeWidth={2} strokeDasharray="5 5" className="stroke-dash-blue/70" />)}
         {CIUDADES.map((c, i) => (
           <g key={i} ref={(el) => { grupos.current[i] = el }}>
@@ -166,63 +153,6 @@ function VarianteCiudades({ anima }: { anima: boolean }) {
   )
 }
 
-/* 3 · Plano: un pin de Confidentally cae en cada ciudad y de cada uno sale su persona; tocar un pin la vuelve a sacar. */
-const LUGARES = [
-  { src: paciente, lugar: plano(34, -118) },
-  { src: dentista, lugar: plano(40.4, -3.7) },
-  { src: asistente, lugar: plano(-33.9, 18.4) },
-]
-const SOBRE = 140
-
-function VariantePlano({ anima }: { anima: boolean }) {
-  const [veces, setVeces] = useState([0, 0, 0])
-  const arco = (a: number, b: number) => {
-    const [x1, y1] = LUGARES[a].lugar, [x2, y2] = LUGARES[b].lugar
-    return `M${x1} ${y1}Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 120} ${x2} ${y2}`
-  }
-  const TRAMOS = [arco(0, 1), arco(1, 2)]
-  return (
-    <>
-      {TRAMOS.map((d, i) => (
-        <g key={i}>
-          <path d={d} fill="none" pathLength={1} strokeDasharray={1} strokeWidth={1.5} className="at-traza stroke-dash-blue/45" style={{ '--d': `${1700 + i * 200}ms` } as CSSProperties} />
-          {anima && (
-            <circle r={6} className="fill-dash-blue">
-              <animateMotion path={d} dur={`${CICLO}s`} begin="2.2s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes={i === 0 ? '0;0.05;0.35;1' : '0;0.45;0.75;1'} calcMode="linear" />
-              <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes={i === 0 ? '0;0.049;0.05;0.35;0.351;1' : '0;0.449;0.45;0.75;0.751;1'} dur={`${CICLO}s`} begin="2.2s" repeatCount="indefinite" />
-            </circle>
-          )}
-        </g>
-      ))}
-      {LUGARES.map(({ src, lugar: [x, y] }, i) => (
-        <g key={`${i}-${veces[i]}`}>
-          <circle cx={x} cy={y} r={0} fill="none" strokeWidth={2} className="at-onda stroke-dash-blue" style={{ '--d': `${veces[i] ? 450 : 650 + i * 400}ms` } as CSSProperties} />
-          <g className="at-sale" style={sale(x, y - SOBRE, x, y - 60, veces[i] ? 450 : 750 + i * 400)}>
-            <line x1={x} y1={y - 72} x2={x} y2={y - SOBRE + R + 4} strokeWidth={2} className="stroke-dash-blue/50" />
-            <Persona src={src} x={x} y={y - SOBRE} />
-          </g>
-          <g className="at-cae cursor-pointer" style={{ '--d': `${veces[i] ? 0 : 200 + i * 400}ms` } as CSSProperties} onClick={() => setVeces((v) => v.map((n, k) => (k === i ? n + 1 : n)))}>
-            <Pin x={x} y={y} />
-          </g>
-        </g>
-      ))}
-    </>
-  )
-}
-
 export function Atencion() {
-  const anima = useMovimiento()
-  const [params] = useSearchParams()
-  const v = params.get('v') ?? '1'
-  if (v === '2') return <VarianteCiudades anima={anima} />
-  return (
-    <>
-      <Globo anima={anima} forma={v === '3' ? 'plano' : 'globo'} />
-      <svg viewBox="0 100 800 800" className="absolute inset-0 size-full p-8" aria-hidden>
-        <style>{ESTILOS}</style>
-        {v === '3' ? <VariantePlano anima={anima} /> : <VariantePin anima={anima} />}
-      </svg>
-    </>
-  )
+  return <Ciudades anima={useMovimiento()} />
 }
-

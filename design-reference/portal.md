@@ -131,7 +131,7 @@ Design (3751:76505, Home 3908:62011 · 3817:862863 · 3675:61181 · 3862:234839,
 | Menú del paciente | Colapsable como `PatientSidePanel` de red-clone: 218 px ↔ riel de 60 px con íconos y tooltips; General / Contact quedan en un popover (IdCard). |
 | Questionnaire | **Julián: sin stepper.** El formulario dice "Step n of N · nombre". La columna es una sola Card con hover fluido: grupos Encounter / Patient History en mayúsculas y filas con ícono, estado, pasos y barra de avance. |
 | Link vencido | Ruta pública `/appointment-link-expired` ("Appointment link invalid"). |
-| Login | Mapa más grande y con opacidad; las personas salen de los puntos del mapa. Pin estilo Google Maps con el ícono de Confidentally: al tocarlo salen los globos. Variantes en `/login?v=1` (pin central), `?v=2` (globo con ciudades), `?v=3` (mapa plano con tres pines). |
+| Login | Mapa más grande y con opacidad; las personas salen de los puntos del mapa. Pin estilo Google Maps con el ícono de Confidentally: al tocarlo salen los globos. Julián eligió la variante del globo con ciudades (asistente en São Paulo, paciente en Nueva York, dentista en Madrid) y le sumamos 24 globos chicos de pacientes (ícono de persona) y dentistas (`ToothIcon` de red-clone) por todo el mundo, sutiles (opacidad 0.75 en la cara visible) y con puntos que laten de a uno: el portal es global. Se borraron las variantes del pin central y del mapa plano. |
 
 Fuera, como se acordó: el header "Hi! Dentist Sarah", el usuario "Sarah Stone, Dentist", Insurance / Ledger /
 Relationships & Billing, el botón Clinical Mode y los lápices de General / Contact.
@@ -148,4 +148,3 @@ Relationships & Billing, el botón Clinical Mode y los lápices de General / Con
 - Home de Figma: los tabs "Next / Next Appointments" de turnos no se trajeron.
 - Qué significa el punto verde junto al especialista en Referral (Figma no lo dice; quedó como "disponible").
 - Treatment plans: Figma muestra montos por plan en la lista; quedó la `PlanCard` de la app (Total amount).
-- Login: elegir una de las tres variantes (`?v=1|2|3`).
