@@ -13,7 +13,8 @@ import { DocumentHtml } from '@/components/ui/document-html'
 import { DocumentViewer } from '@/components/ui/document-viewer'
 import { hojaCaso } from '@/components/portal/hojas'
 import { aviso } from '@/components/ui/toaster'
-import { Card, InnerCard, SectionHeader } from '@/components/portal/piezas'
+import { Card, InnerCard, SOBRE_HOJA, SectionHeader } from '@/components/portal/piezas'
+import { Alert } from '@/components/ui/alert'
 import { usePortal } from '@/data/store'
 import { fecha, moneda, type Caso, type Plan } from '@/data/portal'
 
@@ -140,10 +141,6 @@ export function TreatmentDetail() {
         backLabel="Back to treatment plans"
         onBack={() => navigate('/treatments')}
         onPdf={() => window.print()}
-        notice={caso.estado === 'Pending'
-          ? pendientes.length > 1 ? `Review the ${plan.casos.length} options and choose one. Accepting one discards the others.` : 'Read the whole plan before deciding.'
-          : { title: caso.estado === 'Accepted' ? 'You accepted this option.' : 'This option was discarded.', detail: caso.estado === 'Accepted' ? 'The consent form was sent to your documents.' : undefined }}
-        noticeTone={caso.estado === 'Pending' ? 'info' : 'neutral'}
         footer={caso.estado === 'Pending' ? (
           <div className="ml-auto flex gap-3">
             <Button variant="secondary" size="md" onClick={() => setDecision({ caso, d: 'Discarded' })}><Ban /> Discard</Button>
@@ -151,7 +148,10 @@ export function TreatmentDetail() {
           </div>
         ) : undefined}
       >
-        <div className="mx-auto mb-5 flex max-w-[calc(210mm+4px)] flex-col gap-3 px-0.5">
+        <div className={SOBRE_HOJA}>
+          {caso.estado === 'Pending'
+            ? <Alert title={pendientes.length > 1 ? `Review the ${plan.casos.length} options and choose one. Accepting one discards the others.` : 'Read the whole plan before deciding.'} />
+            : <Alert tone="neutral" title={caso.estado === 'Accepted' ? 'You accepted this option.' : 'This option was discarded.'}>{caso.estado === 'Accepted' ? 'The consent form was sent to your documents.' : undefined}</Alert>}
           {plan.casos.length > 1 && (
             <Tabs aria-label="Treatment options" fullWidth value={caso.id} onChange={setTab}
               tabs={plan.casos.map((c) => ({ value: c.id, label: c.nombre, icon: c.tipo === 'Recommended' ? Star : undefined }))} />

@@ -25,3 +25,6 @@ export function SectionHeader({ title, children }: { title: string; children?: R
     </div>
   )
 }
+
+/** Lo que va arriba de la hoja en el visor (aviso, Tabs, franja), alineado a sus bordes de 210 mm. */
+export const SOBRE_HOJA = 'mx-auto mb-5 flex max-w-[calc(210mm+4px)] flex-col gap-3 px-0.5'

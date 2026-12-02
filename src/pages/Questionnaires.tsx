@@ -40,13 +40,14 @@ function PreguntaCampo({ p, valor, onChange, error }: { p: Pregunta; valor: stri
   const lista = Array.isArray(valor) ? valor : []
   const uno = typeof valor === 'string' ? valor : ''
   return (
-    <fieldset className="flex flex-col gap-3">
-      <legend className="text-[13px] font-semibold text-ink">
-        {p.texto}{p.requerida && <span className="text-required">*</span>}
-      </legend>
-      {p.ayuda && <p className="-mt-1.5 text-[11px] text-ink-muted">{p.ayuda}</p>}
+    <div role="group" aria-labelledby={`${p.id}-t`} className="flex flex-col gap-3">
+      {/* Sin <legend>: no toma el gap del flex y la pregunta quedaba pegada a las opciones (Julián, video 2026-12-02). */}
+      <div>
+        <p id={`${p.id}-t`} className="text-[13px] leading-5 font-semibold text-ink">{p.texto}{p.requerida && <span className="text-required">*</span>}</p>
+        {p.ayuda && <p className="mt-0.5 text-xs leading-4 text-ink-muted">{p.ayuda}</p>}
+      </div>
       {p.tipo === 'yesno' && (
-        <div role="radiogroup" className="grid max-w-xs grid-cols-2 gap-2">
+        <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
           {['Yes', 'No'].map((o) => (
             <button key={o} type="button" role="radio" aria-checked={uno === o} onClick={() => onChange(o)} className={opcionClase(uno === o)}>
               <RadioMark on={uno === o} /> {o}
@@ -77,9 +78,9 @@ function PreguntaCampo({ p, valor, onChange, error }: { p: Pregunta; valor: stri
         </div>
       )}
       {p.tipo === 'number' && (
-        <div role="radiogroup" className="flex flex-wrap gap-1.5">
+        <div role="radiogroup" className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${(p.max ?? 10) - (p.min ?? 0) + 1}, minmax(0, 1fr))` }}>
           {Array.from({ length: (p.max ?? 10) - (p.min ?? 0) + 1 }, (_, i) => String((p.min ?? 0) + i)).map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={uno === n} onClick={() => onChange(n)} className={cn(CHIP_OPCION, 'h-9 w-10 text-[13px]', uno === n ? SELECCIONADO : CHIP_OPCION_LIBRE)}>
+            <button key={n} type="button" role="radio" aria-checked={uno === n} onClick={() => onChange(n)} className={cn(CHIP_OPCION, 'h-10 w-full px-0 text-[13px]', uno === n ? SELECCIONADO : CHIP_OPCION_LIBRE)}>
               {n}
             </button>
           ))}
@@ -90,7 +91,7 @@ function PreguntaCampo({ p, valor, onChange, error }: { p: Pregunta; valor: stri
       )}
       {p.tipo === 'teeth' && <Dientes valor={lista} onChange={onChange} />}
       {error && <p role="alert" className="text-[11px] text-dash-bad-fg">This question is required.</p>}
-    </fieldset>
+    </div>
   )
 }
 

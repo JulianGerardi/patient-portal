@@ -10,7 +10,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { FirmarDialog } from '@/components/portal/FirmarDialog'
 import { aviso } from '@/components/ui/toaster'
-import { NOMBRE_ESTADO_DOC, TONO_DOCUMENTO } from '@/components/portal/piezas'
+import { NOMBRE_ESTADO_DOC, SOBRE_HOJA, TONO_DOCUMENTO } from '@/components/portal/piezas'
+import { Alert } from '@/components/ui/alert'
 import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
 
@@ -26,6 +27,12 @@ export default function DocumentDetail() {
     <EmptyState icon={FileX} title="Document not found" detail="It may have been removed by the clinic." accion={{ label: 'Back to documents', onClick: () => navigate('/documents') }} className="py-16" />
   )
 
+  const nota = doc.estado === 'Rejected'
+    ? { title: 'You rejected this document', detail: `The clinic was notified. If it was a mistake, call ${CLINICA.telefono} and they will send it again.` }
+    : doc.estado === 'Expired'
+      ? { title: 'This document has expired', detail: `It can no longer be signed. Call ${CLINICA.telefono} and the clinic will send you a new one.` }
+      : doc.estado === 'Pending' ? { title: 'Read the whole document before signing.', detail: undefined } : null
+
   return (
     <>
       <DocumentViewer
@@ -35,12 +42,6 @@ export default function DocumentDetail() {
         backLabel="Back to documents"
         onBack={() => navigate('/documents')}
         onPdf={() => window.print()}
-        notice={doc.estado === 'Rejected'
-          ? { title: 'You rejected this document', detail: `The clinic was notified. If it was a mistake, call ${CLINICA.telefono} and they will send it again.` }
-          : doc.estado === 'Expired'
-            ? { title: 'This document has expired', detail: `It can no longer be signed. Call ${CLINICA.telefono} and the clinic will send you a new one.` }
-            : doc.estado === 'Pending' ? 'Read the whole document before signing.' : undefined}
-        noticeTone={doc.estado === 'Rejected' || doc.estado === 'Expired' ? 'neutral' : 'info'}
         footer={doc.estado === 'Pending' ? (
           <div className="ml-auto flex gap-3">
             <Button variant="secondary" size="md" onClick={() => setRechazar(true)}><Ban /> Reject</Button>
@@ -48,6 +49,8 @@ export default function DocumentDetail() {
           </div>
         ) : undefined}
       >
+        {/* El aviso va sobre la hoja, con su ancho, no en la cabecera a todo lo ancho (Julián, 2026-12-02). */}
+        {nota && <div className={SOBRE_HOJA}><Alert tone={doc.estado === 'Pending' ? 'info' : 'neutral'} title={nota.title}>{nota.detail}</Alert></div>}
         <DocumentHtml html={hojaDocumento(doc, paciente)} title={doc.nombre} />
       </DocumentViewer>
 
