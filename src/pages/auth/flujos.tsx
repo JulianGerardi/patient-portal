@@ -1,120 +1,78 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check, ChevronRight, CircleCheck, Hash, KeyRound, Lock, Mail, MailCheck } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { Check, ChevronRight, Hash, KeyRound, Lock, Mail, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
-import { StepIndicator } from '@/components/ui/step-indicator'
+import { aviso } from '@/components/ui/toaster'
 import { AuthField, AuthHeader, AuthLayout, BackToLogin } from '@/components/auth/AuthLayout'
 import { OjoClave } from './Login'
 import { usePortal } from '@/data/store'
-import { CUENTA } from '@/data/portal'
+import { CUENTA, PACIENTES } from '@/data/portal'
 
-/* Reglas de la clave del portal real: 8+, mayúscula, minúscula, número y un carácter especial (portal.md). */
-const REGLAS = [
-  { texto: 'At least 8 characters', ok: (c: string) => c.length >= 8 },
-  { texto: 'One uppercase letter', ok: (c: string) => /[A-Z]/.test(c) },
-  { texto: 'One lowercase letter', ok: (c: string) => /[a-z]/.test(c) },
-  { texto: 'One number', ok: (c: string) => /\d/.test(c) },
-  { texto: 'One special character', ok: (c: string) => /[^A-Za-z0-9]/.test(c) },
-]
-const claveValida = (c: string) => REGLAS.every((r) => r.ok(c))
+/* Alta y recuperación según Figma Flows "Patient Portal — Login" y "Error Messages" (portal.md, "Acceso"). */
+const claveFuerte = (c: string) => c.length >= 8 && /[A-Z]/.test(c) && /[a-z]/.test(c) && /\d/.test(c) && /[^A-Za-z0-9]/.test(c)
+const VISTO = <Check className="size-7" strokeWidth={2.5} />
 
-function ReglasClave({ clave }: { clave: string }) {
-  return (
-    <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5" aria-label="Password requirements">
-      {REGLAS.map((r) => {
-        const ok = r.ok(clave)
-        return (
-          <li key={r.texto} className={cn('flex items-center gap-1.5 text-[11px] transition-colors', ok ? 'text-dash-ok-fg' : 'text-ink-muted')}>
-            <span className={cn('flex size-3.5 items-center justify-center rounded-full border', ok ? 'border-dash-ok-fg bg-dash-ok-fg text-white' : 'border-line-strong')}>
-              {ok && <Check className="size-2.5" strokeWidth={3} />}
-            </span>
-            {r.texto}
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
-/** Clave nueva con las reglas a la vista y la confirmación. */
-function NuevaClave({ clave, setClave, repetir, setRepetir, intento }: { clave: string; setClave: (v: string) => void; repetir: string; setRepetir: (v: string) => void; intento: boolean }) {
+function Clave({ label, valor, setValor, error, className }: { label: string; valor: string; setValor: (v: string) => void; error?: string; className?: string }) {
   const [ver, setVer] = useState(false)
   return (
-    <>
-      <AuthField label="New password" icon={Lock} type={ver ? 'text' : 'password'} value={clave} onChange={(e) => setClave(e.target.value)} autoComplete="new-password" placeholder="Create a password"
-        error={intento && !claveValida(clave) ? 'The password does not meet every requirement.' : undefined}
-        adorno={<OjoClave ver={ver} onClick={() => setVer((v) => !v)} />} />
-      <ReglasClave clave={clave} />
-      <AuthField label="Confirm password" icon={Lock} type={ver ? 'text' : 'password'} value={repetir} onChange={(e) => setRepetir(e.target.value)} autoComplete="new-password" placeholder="Repeat the password"
-        error={intento && repetir !== clave ? 'The passwords do not match.' : undefined} />
-    </>
+    <AuthField label={label} icon={Lock} type={ver ? 'text' : 'password'} value={valor} onChange={(e) => setValor(e.target.value)} autoComplete="new-password" placeholder="Enter password" className={className}
+      error={error} adorno={<OjoClave ver={ver} onClick={() => setVer((v) => !v)} />} />
   )
 }
 
-/** Código de 6 caracteres enviado por mail, con reenvío. */
-function CampoCodigo({ codigo, setCodigo, intento, email }: { codigo: string; setCodigo: (v: string) => void; intento: boolean; email: string }) {
-  const [reenviado, setReenviado] = useState(false)
+/** "Check your email": el código, "Verify code" y "Resend code". */
+function Verificar({ onOk }: { onOk: () => void }) {
+  const [codigo, setCodigo] = useState('')
+  const verificar = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (codigo.length < 6) return aviso.error('The verification code is incorrect.')
+    onOk()
+  }
   return (
-    <>
-      <AuthField label="Verification code" icon={KeyRound} inputMode="numeric" maxLength={6} value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\s/g, ''))} placeholder="6-digit code" autoComplete="one-time-code" className="mt-7"
-        error={intento && codigo.length < 6 ? 'Enter the 6-digit code we sent you.' : undefined} />
-      <p className="mt-2 text-[11px] text-ink-muted">
-        Sent to <span className="font-medium text-ink">{email}</span>.{' '}
-        {reenviado ? <span className="text-dash-ok-fg">New code sent.</span> : (
-          <button type="button" onClick={() => setReenviado(true)} className="font-semibold text-dash-blue hover:underline">Resend code</button>
-        )}
-      </p>
-    </>
-  )
-}
-
-function Listo({ title, detail }: { title: string; detail: string }) {
-  const navigate = useNavigate()
-  return (
-    <div className="flex flex-col">
-      <AuthHeader icon={<CircleCheck className="size-7" />} title={title} detail={detail} />
-      <Button className="mt-7 h-10" onClick={() => navigate('/login')}>Continue to sign in</Button>
-    </div>
+    <form onSubmit={verificar} noValidate className="flex flex-col">
+      <AuthHeader ok icon={VISTO} title="Check your email" detail="We sent a verification code to your registered email address." />
+      <AuthField label="Verification code" icon={KeyRound} inputMode="numeric" maxLength={6} value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\s/g, ''))} placeholder="Enter code" autoComplete="one-time-code" className="mt-7" />
+      <Button type="submit" disabled={!codigo} className="mt-6 h-10">Verify code</Button>
+      <Button variant="secondary" onClick={() => { setCodigo(''); aviso.ok('We sent you a new code.') }} className="mt-3 h-10"><RefreshCw className="size-4" /> Resend code</Button>
+    </form>
   )
 }
 
 export function ForgotPassword() {
+  const navigate = useNavigate()
   const [paso, setPaso] = useState(0)
   const [email, setEmail] = useState('')
-  const [codigo, setCodigo] = useState('')
   const [clave, setClave] = useState('')
   const [repetir, setRepetir] = useState('')
   const [intento, setIntento] = useState(false)
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
-  const seguir = (e: React.FormEvent) => {
+  const confirmar = (e: React.FormEvent) => {
     e.preventDefault()
     setIntento(true)
     if (paso === 0 && emailOk) { setIntento(false); setPaso(1) }
-    if (paso === 1 && codigo.length === 6 && claveValida(clave) && clave === repetir) setPaso(2)
+    if (paso === 2 && claveFuerte(clave) && clave === repetir) navigate('/login', { state: { email } })
   }
 
   return (
     <AuthLayout>
-      {paso === 2 ? <Listo title="Password updated" detail="You can now sign in with your new password." /> : (
-        <form onSubmit={seguir} noValidate className="flex flex-col">
+      {paso === 1 ? <Verificar onOk={() => setPaso(2)} /> : (
+        <form onSubmit={confirmar} noValidate className="flex flex-col">
           {paso === 0 ? (
             <>
-              <AuthHeader title="Forgot your password?" detail="Enter your email and we'll send you a code to reset it." />
+              <AuthHeader title="Forgot your password?" detail="Enter your email to receive a verification code." />
               <AuthField label="Email" icon={Mail} type="email" value={email} onChange={(e) => setEmail(e.target.value.toLowerCase())} autoComplete="email" placeholder="example@example.com" className="mt-7"
                 error={intento && !emailOk ? 'Enter a valid email address.' : undefined} />
-              <Button type="submit" className="mt-6 h-10">Send code</Button>
             </>
           ) : (
             <>
-              <AuthHeader icon={<MailCheck className="size-7" />} title="Reset your password" detail="Enter the code from your email and create a new password." />
-              <CampoCodigo codigo={codigo} setCodigo={setCodigo} intento={intento} email={email} />
-              <NuevaClave clave={clave} setClave={setClave} repetir={repetir} setRepetir={setRepetir} intento={intento} />
-              <Button type="submit" className="mt-6 h-10">Reset password</Button>
+              <AuthHeader title={`Hi! ${CUENTA.nombre}`} detail="Create new password" />
+              <Clave label="New password" className="mt-7" valor={clave} setValor={setClave} error={intento && !claveFuerte(clave) ? 'Please choose a stronger password.' : undefined} />
+              <Clave label="Repeat password" valor={repetir} setValor={setRepetir} error={intento && repetir !== clave ? 'The passwords do not match.' : undefined} />
             </>
           )}
+          <Button type="submit" disabled={paso === 0 ? !email : !clave || !repetir} className="mt-6 h-10">Confirm</Button>
           <BackToLogin />
         </form>
       )}
@@ -122,47 +80,52 @@ export function ForgotPassword() {
   )
 }
 
-const PASOS_ALTA = ['Patient number', 'Verify email', 'Password']
-
 export function SignUp() {
+  const navigate = useNavigate()
+  const { entrar } = usePortal()
   const [paso, setPaso] = useState(0)
   const [numero, setNumero] = useState('')
-  const [codigo, setCodigo] = useState('')
   const [clave, setClave] = useState('')
-  const [repetir, setRepetir] = useState('')
-  const [intento, setIntento] = useState(false)
-  const numeroOk = /^P?\d{6,}$/i.test(numero.trim())
+  const [debil, setDebil] = useState(false)
 
-  const seguir = (e: React.FormEvent) => {
+  const confirmarNumero = (e: React.FormEvent) => {
     e.preventDefault()
-    setIntento(true)
-    const ok = [numeroOk, codigo.length === 6, claveValida(clave) && clave === repetir][paso]
-    if (ok) { setIntento(false); setPaso((p) => p + 1) }
+    const n = numero.trim().toUpperCase()
+    if (!/^P?\d{6,}$/.test(n)) return aviso.error('We could not find a patient record with that number. Please check the number and try again.')
+    if (PACIENTES.some((p) => p.numero === n)) return aviso.error('An account already exists for this patient number. Please sign in instead.')
+    setPaso(1)
   }
-
-  if (paso === 3) return <AuthLayout><Listo title="Your account is ready" detail="Sign in with your email and the password you just created." /></AuthLayout>
+  const registrar = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!claveFuerte(clave)) return setDebil(true)
+    setPaso(3)
+  }
 
   return (
     <AuthLayout>
-      <form onSubmit={seguir} noValidate className="flex flex-col">
-        <AuthHeader title="Create your account" detail={[
-          'Use the patient number the clinic gave you. It is on your appointment confirmation.',
-          'We sent a verification code to the email the clinic has on file.',
-          'Choose a password to sign in to the portal.',
-        ][paso]} />
-        <StepIndicator total={3} current={paso + 1} labels={PASOS_ALTA} className="mt-6" />
-        {paso === 0 && (
-          <AuthField label="Patient number" icon={Hash} value={numero} onChange={(e) => setNumero(e.target.value.toUpperCase())} placeholder="P87350035" className="mt-6"
-            error={intento && !numeroOk ? 'Enter the patient number as it appears on your confirmation.' : undefined} />
-        )}
-        {paso === 1 && <CampoCodigo codigo={codigo} setCodigo={setCodigo} intento={intento} email={CUENTA.email.replace(/^(.).+(@.+)$/, '$1••••$2')} />}
-        {paso === 2 && <NuevaClave clave={clave} setClave={setClave} repetir={repetir} setRepetir={setRepetir} intento={intento} />}
-        <div className="mt-6 flex gap-3 [&>button]:h-10 [&>button]:flex-1">
-          {paso > 0 && <Button variant="secondary" onClick={() => { setIntento(false); setPaso((p) => p - 1) }}>Return</Button>}
-          <Button type="submit">{paso === 2 ? 'Create account' : 'Continue'}</Button>
+      {paso === 0 && (
+        <form onSubmit={confirmarNumero} noValidate className="flex flex-col">
+          <AuthHeader title="Enter your Patient Number" detail="Enter your number to create your account" />
+          <AuthField label="Patient Number" icon={Hash} value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="Enter your patient number" className="mt-7" />
+          <Button type="submit" disabled={!numero.trim()} className="mt-6 h-10">Confirm</Button>
+          <BackToLogin />
+        </form>
+      )}
+      {paso === 1 && <Verificar onOk={() => setPaso(2)} />}
+      {paso === 2 && (
+        <form onSubmit={registrar} noValidate className="flex flex-col">
+          <AuthHeader title={`Hi! ${CUENTA.nombre}`} detail="Create your account" />
+          <AuthField label="Email" icon={Mail} type="email" value={CUENTA.email} disabled readOnly className="mt-7" />
+          <Clave label="Password" valor={clave} setValor={(v) => { setClave(v); setDebil(false) }} error={debil ? 'Please choose a stronger password.' : undefined} />
+          <Button type="submit" disabled={!clave} className="mt-6 h-10">Register</Button>
+        </form>
+      )}
+      {paso === 3 && (
+        <div className="flex flex-col">
+          <AuthHeader ok icon={VISTO} title="Welcome!" detail="Your account has been set successfully" />
+          <Button className="mt-7 h-10" onClick={() => { entrar(); navigate('/') }}>Go to dashboard</Button>
         </div>
-        <BackToLogin />
-      </form>
+      )}
     </AuthLayout>
   )
 }
@@ -172,7 +135,7 @@ export function SelectPatient() {
   const { pacientes, elegirPaciente } = usePortal()
   return (
     <AuthLayout>
-      <AuthHeader title="Who are you checking on?" detail="Your account manages more than one patient. You can switch anytime from the top bar." />
+      <AuthHeader title="Select a patient" detail="Your account manages more than one patient." />
       <ul className="mt-7 flex flex-col gap-2">
         {pacientes.map((p) => (
           <li key={p.id}>

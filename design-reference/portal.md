@@ -70,7 +70,7 @@ Criterio de Julián: **sólo lo que tiene el original**; lo demás lo decide él
 
 | Tema | Rediseño |
 | --- | --- |
-| Login | La imagen del original (dentista · paciente · asistente) animada: el pulso azul sube por las líneas hasta el dentista, que se ilumina (`components/auth/Atencion.tsx`). Textos del original. |
+| Login | Ilustración del original (dentista · paciente · asistente) rearmada en SVG sobre el gradiente del login de red-clone; sólo se anima el pulso de la línea central, del asistente al dentista (`components/auth/Atencion.tsx`). |
 | Header | Campana ("Review and sign", documentos pendientes), Log out y el usuario, como el original. |
 | Menú | Overview, Documents, Questionnaires, Treatment plans; sin contadores; activo y hover se deslizan como `PatientSidePanel`. |
 | General / Contact | `InfoBlock` de `PatientSidePanel` sin lápiz; el panel baja hasta el final del contenido (`lg:self-stretch`). |
@@ -81,8 +81,32 @@ Criterio de Julián: **sólo lo que tiene el original**; lo demás lo decide él
 Se sacaron: página Appointments, menú del avatar, "To do" de la campana, Upcoming, "Treatment plans to review",
 Insurance, pestañas de Documents, "Before you decide", bajadas de las páginas y el checkbox de la firma.
 
+## 4b. Acceso según Figma Flows (2026-12-02, tercera vuelta)
+
+Fuente: Figma "Confidentally · Flows" (`TPh6NE9d4skn0BdId26UTR`), "Patient Portal — Login" (105:16774),
+"Auth — Forgot Password" (105:17070) y "Component — Error Messages" (105:16602).
+
+| Pantalla | Rediseño |
+| --- | --- |
+| Login | Email (`example@example.com`), Password con ojo, "Forgot your password?", Login deshabilitado hasta completar. Error en línea: "Incorrect email or password." con ambos campos en rojo. |
+| Login después de cambiar la clave | "Hi! Welcome" / "Login to your account", email fijo. |
+| Sign up 1 | "Enter your Patient Number" → Confirm. Toasts: "We could not find a patient record…" y "An account already exists for this patient number…". |
+| Sign up 2 / Forgot 2 | "Check your email" (ícono verde) → Verification code, "Verify code", "Resend code". Toast "The verification code is incorrect." |
+| Sign up 3 | "Hi! {nombre}" / "Create your account", email fijo, Password → Register. Error en línea "Please choose a stronger password." |
+| Sign up 4 | "Welcome!" / "Your account has been set successfully" → "Go to dashboard". |
+| Forgot 3 | "Hi! {nombre}" / "Create new password", New password + Repeat password → Confirm → login con el email fijo. |
+
+Se sacó el indicador de pasos, la lista de reglas de la clave y los botones Return: Figma no los tiene.
+
+**Platform Design** (`9fYLxX9hlTj5unFthG4bBg`): el flujo del portal está en la página **🌐 Patient Portal** (sección
+"Patient Portal", 3751:76505: 4 Home, Questionnaire y 2 Treatment plan; y "Patient Portal — Expired link"). Las tarjetas
+de Treatment Plan (3962:460050) y un "Overview (Desktop)" están en **🧪 Pruebas**, lejos del resto (x −30006).
+
 ## 5. Para validar
 
 - Botones de planes: el original dice "Accept Case / Discard Case" y Jira "Accept / Discard Treatment Plan".
 - Si Treatments compara opciones con tabs (CON-3171) o sigue en tarjetas apiladas como el original.
 - Si el diagrama de dientes necesita Pediatric (A–T) y superficies.
+- Login: el original dice "Welcome! {clínica}!" y Figma "Welcome! to Patient Portal"; quedó el del original.
+- Forgot password: el primer paso (pedir el email) no está en Figma; se mantuvo el del original.
+- "Please choose a stronger password." sin mostrar las reglas (8+, mayúscula, minúscula, número, especial).

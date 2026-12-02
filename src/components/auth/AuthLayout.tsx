@@ -9,7 +9,8 @@ import { Atencion } from './Atencion'
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh bg-surface">
-      <div className="relative hidden w-2/5 shrink-0 overflow-hidden bg-page-background lg:block">
+      <div className="relative hidden w-[46%] shrink-0 overflow-hidden bg-[linear-gradient(160deg,var(--color-info-subtle)_0%,var(--color-info-strong-bg)_100%)] lg:block">
+        <span aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-dash-blue-glow/15 blur-3xl motion-safe:animate-[login-deriva-lenta_16s_ease-in-out_infinite_alternate]" />
         <Atencion />
       </div>
       <div className="flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">
@@ -23,10 +24,10 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 }
 
 /** Marca de la clínica, título y bajada: arriba de cada formulario de acceso. */
-export function AuthHeader({ title, detail, icon }: { title: string; detail: string; icon?: ReactNode }) {
+export function AuthHeader({ title, detail, icon, ok }: { title: string; detail: string; icon?: ReactNode; ok?: boolean }) {
   return (
     <>
-      <span className="flex size-14 items-center justify-center rounded-full bg-dash-blue text-lg font-semibold text-white shadow-[0_12px_28px_rgb(29_86_188/0.28)]">
+      <span className={cn('flex size-14 items-center justify-center rounded-full text-lg font-semibold text-white', ok ? 'bg-dash-ok-fg shadow-[0_12px_28px_rgb(26_128_77/0.28)]' : 'bg-dash-blue shadow-[0_12px_28px_rgb(29_86_188/0.28)]')}>
         {icon ?? CLINICA.iniciales}
       </span>
       <h1 className="mt-5 text-[26px] leading-tight font-bold text-ink">{title}</h1>
@@ -55,9 +56,9 @@ export function AuthField({ label, icon: Icon, error, adorno, required = true, c
       <span className="flex items-center justify-between gap-3 text-xs font-medium text-ink">
         {typeof label === 'string' ? <span>{label}{required && <span className="text-required">*</span>}</span> : label}
       </span>
-      <span className={cn('flex h-10 items-center gap-2.5 rounded-md border bg-surface px-3 shadow-xs transition-colors focus-within:border-dash-blue', error ? 'border-dash-bad-fg' : 'border-line')}>
+      <span className={cn('flex h-10 items-center gap-2.5 rounded-md border bg-surface px-3 shadow-xs transition-colors focus-within:border-dash-blue has-disabled:bg-surface-muted has-disabled:text-ink-muted', error !== undefined ? 'border-dash-bad-fg' : 'border-line')}>
         <Icon className="size-4 shrink-0 text-ink-faint" />
-        <input aria-invalid={!!error} className="min-w-0 flex-1 bg-transparent text-[13px] placeholder:text-ink-faint focus:outline-none" {...props} />
+        <input aria-invalid={error !== undefined} className="min-w-0 flex-1 bg-transparent text-[13px] placeholder:text-ink-faint focus:outline-none" {...props} />
         {adorno}
       </span>
       {error && <span role="alert" className="text-[11px] text-dash-bad-fg">{error}</span>}

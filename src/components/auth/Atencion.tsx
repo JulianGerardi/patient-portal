@@ -1,16 +1,23 @@
 import { useEffect, useState } from 'react'
-import fondo from '@/assets/login-atencion.png'
+import dentista from '@/assets/login-dentista.png'
+import paciente from '@/assets/login-paciente.png'
+import asistente from '@/assets/login-asistente.png'
 
-/* La imagen del login original con la atención animada: el pulso sube del asistente al paciente y del paciente al
-   dentista (design-reference/portal.md, "Login"). Coordenadas en píxeles de la imagen (836 × 1286). */
+/* La ilustración del login original sobre el gradiente de la app madre; sólo se anima el pulso de la línea central
+   (design-reference/portal.md, "Login"). Coordenadas de la imagen original (836 × 1286). */
 const CICLO = '4.2s'
 const X = 441
-const DENTISTA = { x: 433, y: 327 }
-const PACIENTE = { x: 445, y: 645 }
+const R = 91
+const AVATARES = [
+  { src: dentista, x: 433, y: 327 },
+  { src: paciente, x: 445, y: 645 },
+  { src: asistente, x: 445, y: 980 },
+]
 const TRAMOS = [
   { desde: 890, hasta: 738, t: [0.04, 0.3] },
   { desde: 552, hasta: 420, t: [0.36, 0.62] },
 ] as const
+const PASOS = [{ y: 813, t: 0.17 }, { y: 484, t: 0.49 }]
 
 const ciclo = { dur: CICLO, repeatCount: 'indefinite' } as const
 
@@ -29,21 +36,23 @@ function useMovimiento() {
 export function Atencion() {
   const anima = useMovimiento()
   return (
-    <div aria-hidden className="absolute inset-0">
-      <img src={fondo} alt="" className="absolute inset-0 size-full object-cover" />
-      {anima && (
-        <svg viewBox="0 0 836 1286" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
-          {/* Órbitas lentas sobre los dos anillos. */}
-          {[{ r: 165, dur: 16, n: 2 }, { r: 327, dur: 28, n: 3 }].map(({ r, dur, n }) =>
-            Array.from({ length: n }, (_, i) => (
-              <circle key={`${r}-${i}`} r={r === 165 ? 4 : 3.5} className="fill-dash-blue/60">
-                <animateMotion dur={`${dur}s`} repeatCount="indefinite" begin={`-${(i * dur) / n}s`} keyPoints={r === 165 ? '0;1' : '1;0'} keyTimes="0;1" calcMode="linear"
-                  path={`M ${PACIENTE.x - 3} ${PACIENTE.y - r} a ${r} ${r} 0 1 1 -0.1 0 z`} />
-              </circle>
-            )),
-          )}
+    <svg aria-hidden viewBox="80 190 724 920" className="absolute inset-0 size-full p-10">
+      {/* Los dos anillos de la imagen original. */}
+      {[327, 165].map((r) => (
+        <circle key={r} cx={442} cy={650} r={r} strokeWidth={1.5} className="fill-surface/35 stroke-surface" />
+      ))}
 
-          {/* Cada tramo: la línea se pinta de azul detrás del pulso. */}
+      {/* La línea que une asistente, paciente y dentista, con sus puntos de paso. */}
+      {TRAMOS.map(({ desde, hasta }) => (
+        <line key={desde} x1={X} y1={desde} x2={X} y2={hasta} strokeWidth={2} strokeDasharray="5 6" className="stroke-line" />
+      ))}
+      {PASOS.map(({ y }) => <circle key={y} cx={X} cy={y} r={7} className="fill-line" />)}
+
+      {AVATARES.map(({ src, x, y }) => <image key={src} href={src} x={x - R} y={y - R} width={2 * R} height={2 * R} />)}
+
+      {anima && (
+        <>
+          {/* Cada tramo se pinta de azul detrás del pulso, que sube del asistente al dentista. */}
           {TRAMOS.map(({ desde, hasta, t: [a, b] }) => (
             <g key={desde}>
               <line x1={X} y1={desde} x2={X} y2={hasta} strokeWidth={3} strokeLinecap="round" strokeDasharray={desde - hasta} className="stroke-dash-blue">
@@ -56,30 +65,13 @@ export function Atencion() {
               </circle>
             </g>
           ))}
-
-          {/* Los puntos de paso se encienden cuando el pulso los cruza. */}
-          {[{ y: 813, t: 0.17 }, { y: 484, t: 0.49 }].map(({ y, t }) => (
+          {PASOS.map(({ y, t }) => (
             <circle key={y} cx={X} cy={y} r={8} className="fill-dash-blue">
               <animate attributeName="opacity" values="0;0;1;1;0" keyTimes={`0;${t - 0.01};${t + 0.01};0.86;1`} {...ciclo} />
             </circle>
           ))}
-
-          {/* El paciente emite una onda al recibir el pulso. */}
-          <circle cx={PACIENTE.x} cy={PACIENTE.y} fill="none" strokeWidth={2} className="stroke-dash-blue">
-            <animate attributeName="r" values="92;92;92;168;168" keyTimes="0;0.29;0.3;0.6;1" {...ciclo} />
-            <animate attributeName="opacity" values="0;0;0.6;0;0" keyTimes="0;0.29;0.3;0.6;1" {...ciclo} />
-          </circle>
-
-          {/* La atención llega al dentista: anillo azul y un halo que se expande. */}
-          <circle cx={DENTISTA.x} cy={DENTISTA.y} r={93} fill="none" strokeWidth={4} className="stroke-dash-blue">
-            <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.61;0.64;0.88;1" {...ciclo} />
-          </circle>
-          <circle cx={DENTISTA.x} cy={DENTISTA.y} className="fill-dash-blue/10 stroke-dash-blue/40" strokeWidth={1.5}>
-            <animate attributeName="r" values="93;93;93;150;150" keyTimes="0;0.61;0.62;0.95;1" {...ciclo} />
-            <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.61;0.62;0.95;1" {...ciclo} />
-          </circle>
-        </svg>
+        </>
       )}
-    </div>
+    </svg>
   )
 }

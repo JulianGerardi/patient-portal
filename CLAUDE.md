@@ -25,7 +25,7 @@ resetean al recargar.
 
 - `src/components/ui/`, `src/lib/estilos.ts`, `src/lib/movimiento.tsx`, `src/index.css` son **copia de red-clone
   (origin/main)**. Si cambian allá, se traen de allá; no divergir acá sin motivo.
-- Las piezas propias del portal están en `src/components/portal/` (`piezas.tsx`: Card, AppointmentCard, DocumentRow…).
+- Las piezas propias del portal están en `src/components/portal/` (`piezas.tsx`: Card, SectionHeader, tonos de documentos).
 - Mismas reglas que red-clone: todo pop up es `ui/drawer` (con pasos si tiene varias partes); sólo las
   confirmaciones sí/no son `ConfirmDialog`; borrar deja Undo en el toast; contadores con `Globo`; código corto,
   comentarios de una línea apuntando a `design-reference/portal.md`.
@@ -34,11 +34,10 @@ resetean al recargar.
 
 | Ruta | Archivo |
 | --- | --- |
-| `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` |
-| `/` Overview | `pages/Overview.tsx` (+ `components/portal/HistoriaClinica.tsx`) |
-| `/appointments` | `pages/Appointments.tsx` |
+| `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` (ilustración: `components/auth/Atencion.tsx`) |
+| `/` Overview | `pages/Overview.tsx` |
 | `/documents`, `/documents/:id` | `pages/Documents.tsx`, `pages/DocumentDetail.tsx` |
 | `/questionnaires?q=` | `pages/Questionnaires.tsx` |
 | `/treatments`, `/treatments/:id` | `pages/Treatments.tsx` |
-| Shell (topbar, campana "To do", panel del paciente) | `components/layout/PortalShell.tsx` |
+| Shell (topbar, campana, panel del paciente) | `components/layout/PortalShell.tsx` |
 | Estado (sesión, turnos, documentos, planes, cuestionarios) | `data/store.tsx`, mock en `data/portal.ts` |
