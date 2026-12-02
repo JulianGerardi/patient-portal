@@ -10,8 +10,10 @@ import { cn } from '@/lib/utils'
    una tarea puntual con la X, que si persiste en el store-, a validar si conviene que si lo haga. Ver
    design-reference/figma/modulos/header-sidebar.md. */
 export function NotificationBanner({
-  items, cursor, onCursor, onOcultar,
+  items, cursor, onCursor, onOcultar, interior,
 }: {
+  /** Portal: el ancho y padding del topbar, para que ícono, flecha y X caigan en línea con el logo y el avatar. */
+  interior?: string
   items: Notificacion[]
   cursor: number
   onCursor: (i: number) => void
@@ -44,16 +46,20 @@ export function NotificationBanner({
 
   const contenido = (
     <>
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface text-attn-fg">
-        <Icono className="size-3.5" />
+      <span className={cn('flex shrink-0 items-center justify-center', interior && 'w-9')}>
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface text-attn-fg">
+          <Icono className="size-3.5" />
+        </span>
       </span>
       <span key={actual.id} className={cn('min-w-0', entra)}>
         <span className="block truncate text-[13px] font-semibold text-attn-fg">{actual.titulo}</span>
         <span className="hidden truncate text-[12px] text-ink-medium sm:block">{actual.detalle}</span>
+        {/* Portal, en celular: la acción va debajo del título; al lado no le dejaba lugar y el título quedaba en 0 px. */}
+        {interior && <Link to={actual.to} className="text-[12px] font-semibold text-attn-fg underline sm:hidden">{actual.accion}</Link>}
       </span>
       <Link
         to={actual.to}
-        className="shrink-0 rounded-full border border-attn-fg/30 bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-attn-fg transition-colors hover:border-attn-fg"
+        className={cn(interior && 'max-sm:hidden', 'shrink-0 rounded-full border border-attn-fg/30 bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-attn-fg transition-colors hover:border-attn-fg')}
       >
         {actual.accion}
       </Link>
@@ -68,7 +74,7 @@ export function NotificationBanner({
           </button>
         </span>
       )}
-      <span className="ml-auto flex shrink-0 items-center gap-0.5">
+      <span className={cn('ml-auto flex shrink-0 items-center gap-0.5', interior && 'mr-1')}>
         <button
           type="button" onClick={() => setColapsado(true)} aria-label="Collapse banner" title="Collapse — shows again with the arrow"
           className="flex size-6 items-center justify-center rounded-md text-attn-fg/70 hover:bg-surface hover:text-attn-fg"
@@ -92,6 +98,11 @@ export function NotificationBanner({
      (sidebar aparte), no el `max-w` que acota el resto de la página. El borde queda sólo abajo (Julián, 2026-10-20),
      igual que el colapsado: arriba, a la izquierda y a la derecha ya lo delimitan el header, el rail y el borde de
      la ventana. Ver header-sidebar.md. */
+  if (interior) return (
+    <div role="status" className="w-full border-b border-warn-fg/25 bg-warn-bg py-2 shadow-xs">
+      <div className={cn(interior, 'flex items-center gap-3')}>{contenido}</div>
+    </div>
+  )
   return (
     <div role="status" className="flex w-full items-center gap-3 border-b border-warn-fg/25 bg-warn-bg py-2 pr-2 pl-3 shadow-xs">
       {contenido}

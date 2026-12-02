@@ -290,7 +290,7 @@ function BannerTareas() {
   const [cursor, setCursor] = useState(0)
   return (
     <NotificationBanner
-      items={tareas} cursor={Math.min(cursor, Math.max(0, tareas.length - 1))} onCursor={setCursor}
+      interior={cn(ANCHO_PAGINA, 'px-4 sm:px-6')} items={tareas} cursor={Math.min(cursor, Math.max(0, tareas.length - 1))} onCursor={setCursor}
       onOcultar={(id) => { ocultarDelBanner(id); setCursor((c) => Math.min(c, Math.max(0, tareas.length - 2))); aviso.info('Moved to notifications.') }}
     />
   )
