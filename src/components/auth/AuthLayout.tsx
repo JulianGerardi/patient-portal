@@ -4,7 +4,6 @@ import { ArrowLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CLINICA } from '@/data/portal'
 import { Atencion } from './Atencion'
-import { SelectorIdioma } from '@/components/layout/Preferencias'
 
 /** La imagen del original, animada, a la izquierda (sólo desde lg) y el formulario a la derecha. */
 export function AuthLayout({ children }: { children: ReactNode }) {
@@ -14,8 +13,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <span aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-dash-blue-glow/15 blur-3xl motion-safe:animate-[login-deriva-lenta_16s_ease-in-out_infinite_alternate]" />
         <Atencion />
       </div>
-      <div className="relative flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">
-        <SelectorIdioma className="absolute top-4 right-4" />
+      <div className="flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">
         <div className="flex w-full max-w-[392px] flex-col">
           {children}
           <p className="mt-12 text-center text-[11px] tracking-wide text-ink-faint uppercase">© 2026 All rights reserved | Confidentally</p>

@@ -20,7 +20,6 @@ import {
 import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
 import { aviso } from '@/components/ui/toaster'
-import { SelectorIdioma } from './Preferencias'
 import { AjustesPantalla } from '@/components/portal/AjustesPantalla'
 import { NotificationBanner } from './NotificationBanner'
 
@@ -96,12 +95,6 @@ function Topbar() {
         </Link>
         <TooltipProvider delayDuration={150}>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            {/* WCAG 3.2.6: la ayuda siempre en el mismo lugar. */}
-            <a href={`tel:${CLINICA.telefono.replace(/\D/g, '')}`}
-              className="flex h-8 items-center gap-1.5 rounded-md border border-line px-2 text-[12px] font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue">
-              <Phone className="size-3.5 text-dash-blue" /><span className="max-sm:sr-only">{`Need help? ${CLINICA.telefono}`}</span>
-            </a>
-            <SelectorIdioma className="max-sm:hidden" />
             <Campana />
             <Tooltip>
               <TooltipTrigger asChild>

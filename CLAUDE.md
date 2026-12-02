@@ -48,5 +48,5 @@ resetean al recargar.
 | `/questionnaires?q=` | `pages/Questionnaires.tsx` |
 | `/treatments`, `/treatments/:id` | `pages/Treatments.tsx` |
 | Shell (topbar, campana, banner de tareas, panel del paciente colapsable) | `components/layout/PortalShell.tsx`, `NotificationBanner.tsx` (copia de red-clone), tareas en `data/tareas.ts` |
-| Accesibilidad y preferencias (WCAG 2.2) | `data/preferencias.tsx`, `layout/Preferencias.tsx` (aplica contraste / texto / idioma, `SelectorIdioma`), `portal/AjustesPantalla.tsx` (Display settings del menú del avatar), `layout/Traductor.tsx` + `lib/espanol.ts`, CSS `[data-alto-contraste]` / `[data-texto-grande]` en `index.css`, títulos en `lib/titulo.tsx`. Ver portal.md §4f |
+| Accesibilidad y preferencias (WCAG 2.2) | `data/preferencias.tsx`, `layout/Preferencias.tsx` (aplica contraste / texto / idioma), `portal/AjustesPantalla.tsx` (Display settings del menú del avatar), `layout/Traductor.tsx` + `lib/espanol.ts`, CSS `[data-alto-contraste]` / `[data-texto-grande]` en `index.css`, títulos en `lib/titulo.tsx`. Ver portal.md §4f |
 | Estado (sesión, turnos, documentos, planes, cuestionarios) | `data/store.tsx`, mock en `data/portal.ts` |

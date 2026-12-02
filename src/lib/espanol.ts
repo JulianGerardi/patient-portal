@@ -100,7 +100,6 @@ const fechaEs = (s: string) => s
 
 const REGLAS: [RegExp, (...m: string[]) => string][] = [
   [/^View all (questionnaires|documents)$/, (_, q) => `Ver todo: ${q === 'documents' ? 'documentos' : 'cuestionarios'}`],
-  [/^Need help\? (.+)$/, (_, t) => `¿Necesitás ayuda? ${t}`],
   [/^Notifications (\d+) unread$/, (_, n) => `Notificaciones, ${n} sin leer`],
   [/^(\d+) of (\d+) steps completed(.*)$/, (_, a, b, r) => `${a} de ${b} pasos completados${r}`],
   [/^(\d+) of (\d+) done$/, (_, a, b) => `${a} de ${b} listos`],
