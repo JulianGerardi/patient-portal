@@ -35,7 +35,6 @@ const D: Record<string, string> = {
   'No questionnaires pending.': 'No hay cuestionarios pendientes.', 'No scheduled appointments.': 'No hay turnos.', 'No documents pending.': 'No hay documentos pendientes.',
   'No referrals pending.': 'No hay derivaciones.', 'Expiration Date': 'Vence', 'The appointment has been successfully confirmed.': 'El turno quedó confirmado.',
   'Your appointment has been cancelled.': 'El turno quedó cancelado.', 'Add to calendar': 'Agregar al calendario', 'Get directions': 'Cómo llegar',
-  'Before your visit': 'Antes de tu turno', 'Confirm your appointment': 'Confirmá tu turno', 'So the clinic keeps your spot': 'Así la clínica te guarda el lugar',
   'Document to sign': 'Documento para firmar', 'Document signed': 'Documento firmado', 'Questionnaire submitted': 'Cuestionario enviado', 'All set': 'Todo listo',
   with: 'con', of: 'de', Step: 'Paso', 'steps completed': 'pasos completados', years: 'años', done: 'listos', 'Research preview': 'Research preview', Dentist: 'Dentista', 'Oral Surgery': 'Cirugía oral',
   // Documentos y visor

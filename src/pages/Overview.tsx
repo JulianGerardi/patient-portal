@@ -15,7 +15,6 @@ import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
 import { BarraAvance, Card, InnerCard, Item, TarjetaDocumento, Vence, porVencimiento, AccionesTurno } from '@/components/portal/piezas'
-import { AntesDeLaVisita } from '@/components/portal/AntesDeLaVisita'
 import { usePortal } from '@/data/store'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { DERIVACIONES, HOY, fecha, type EstadoTurno, type Turno } from '@/data/portal'
@@ -69,7 +68,6 @@ export default function Overview() {
   return (
     <div className="flex flex-col gap-5">
       <h1 className="sr-only">Overview</h1>
-      <AntesDeLaVisita />
 
       <div className="grid gap-4 lg:grid-cols-2">
         {CLINICAL.map((label) => {

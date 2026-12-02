@@ -20,7 +20,6 @@ import {
 import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
 import { aviso } from '@/components/ui/toaster'
-import { BarraRevision } from './BarraRevision'
 import { SelectorIdioma } from './Preferencias'
 import { AjustesPantalla } from '@/components/portal/AjustesPantalla'
 import { NotificationBanner } from './NotificationBanner'
@@ -329,9 +328,8 @@ export function PortalShell() {
   /* El detalle de un documento ocupa la pantalla entera, sin el panel (como el visor del original). */
   const completa = /^\/(documents|treatments)\/.+/.test(pathname)
   return (
-    <div className="flex min-h-svh flex-col bg-page-background pt-(--alto-mejoras,0px)">
-      <a href="#contenido" className="sr-only z-[70] rounded-md bg-dash-blue px-4 py-2.5 text-[13px] font-semibold text-white focus:not-sr-only focus:fixed focus:top-[calc(var(--alto-mejoras,0px)+8px)] focus:left-3">Skip to main content</a>
-      <BarraRevision />
+    <div className="flex min-h-svh flex-col bg-page-background">
+      <a href="#contenido" className="sr-only z-[70] rounded-md bg-dash-blue px-4 py-2.5 text-[13px] font-semibold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-3">Skip to main content</a>
       <Topbar />
       <BannerTareas />
       <main id="contenido" tabIndex={-1} className="revelar flex-1 outline-none">

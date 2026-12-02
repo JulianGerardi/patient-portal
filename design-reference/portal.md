@@ -183,19 +183,15 @@ Relationships & Billing, el botón Clinical Mode y los lápices de General / Con
 | Qué | Cómo |
 | --- | --- |
 | AA | Siempre, para todos (arriba). |
-| Lo que antes era *Easy read* | Ahora es el diseño y no se apaga. "Before your visit" va arriba del Overview, con los vencimientos en palabras ("Due in 3 days") en el Overview, Questionnaires y Documents (columna Due), y lo que vence antes va primero. El cuestionario se guarda solo (3.3.7). Se firma con Face ID o con la firma dibujada o escrita, sin contraseña (`portal/FirmaFacil.tsx`, 3.3.8; para no tener que arrastrar está la opción de escribirla, 2.5.7). Se borró `FirmarDialog`, el "Login to Sign" del original. Los turnos tienen calendario (.ics) y mapa. Las opciones del plan se ven lado a lado (reemplazan las Tabs). "Need help? (555) 210-4400" está siempre en el mismo lugar del topbar (3.2.6). |
+| Lo que antes era *Easy read* | Ahora es el diseño y no se apaga. Los vencimientos van en palabras ("Due in 3 days") en el Overview, Questionnaires y Documents (columna Due), y lo que vence antes va primero. Julián sacó "Before your visit", la lista de lo que hay que hacer antes del turno. El cuestionario se guarda solo (3.3.7). Se firma con Face ID o con la firma dibujada o escrita, sin contraseña (`portal/FirmaFacil.tsx`, 3.3.8; para no tener que arrastrar está la opción de escribirla, 2.5.7). Se borró `FirmarDialog`, el "Login to Sign" del original. Los turnos tienen calendario (.ics) y mapa. Las opciones del plan se ven lado a lado (reemplazan las Tabs). "Need help? (555) 210-4400" está siempre en el mismo lugar del topbar (3.2.6). |
 | Alto contraste | Se prende solo si el dispositivo tiene "Aumentar contraste" (`prefers-contrast: more`, con `matchMedia` en `layout/Preferencias.tsx`). También se puede forzar desde Display settings. Usa las reglas de `[data-alto-contraste]` en `index.css`: 7:1 (AAA, axe `color-contrast-enhanced` pasa en los 116 textos del Overview), bordes sólidos, links subrayados y foco negro con halo amarillo. |
 | Texto grande | El zoom del navegador ya funciona (reflow a 320 px). Además está Display settings › Text size › Large (`[data-texto-grande]`): texto 3 px más grande, interlineado 1,5 y objetivos de 44 px (1.4.4, 1.4.12, 2.5.5). |
 | Idioma | EN / ES en el topbar (desde `sm`), en el login (`AuthLayout`) y en Display settings. `layout/Traductor.tsx` + `lib/espanol.ts`; las opciones de idioma no se traducen. |
 | Display settings | Menú del avatar → drawer (`portal/AjustesPantalla.tsx`) con Text size, Contrast (Match my device / High contrast) y Language. Cada uno es un `radiogroup` con flechas y `RadioMark`. Se aplica al instante y queda guardado en `localStorage` (`pp-ajustes`). |
 
-**Barra de revisión (sólo para el equipo, se saca antes de producción).** Es `layout/BarraRevision.tsx`, con los datos en `data/preferencias.tsx` (`pp-revision`), y no cambia con las preferencias. Tiene cuatro pestañas:
-- *Patient view*: lo que ve todo paciente.
-- *Device: high contrast*: simula "Aumentar contraste" del dispositivo.
-- *Setting: large text*.
-- *Screen reader view*: `layout/VistaLector.tsx` dibuja los landmarks en violeta punteado, los títulos y el orden de Tab numerado, y abajo muestra lo que anunciaría el lector en cada control (por ejemplo "button, Log out").
+**Barra de revisión: se sacó (Julián: "era una guía para mí").** Con ella se fueron sus pestañas (Patient view, Device: high contrast, Setting: large text) y la vista del lector de pantalla (`VistaLector`). `ui/drawer` y `ui/document-viewer` vuelven a quedar como en red-clone.
 
-Verificado con axe sobre las 8 pantallas y el login, a 1440 y 375 px, con los ajustes por defecto y con alto contraste + texto grande + español. Resultado: 0 violaciones de WCAG 2.2 A/AA. Lo que no se pudo emular desde el Browser pane fue `prefers-contrast: more` del sistema; sí se probó el mismo atributo desde la barra y desde Display settings.
+Verificado con axe sobre las 8 pantallas y el login, a 1440 y 375 px, con los ajustes por defecto y con alto contraste + texto grande + español. Resultado: 0 violaciones de WCAG 2.2 A/AA. Lo que no se pudo emular desde el Browser pane fue `prefers-contrast: more` del sistema; sí se probó el mismo modo desde Display settings.
 
 ## 5. Para validar
 

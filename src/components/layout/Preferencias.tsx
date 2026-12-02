@@ -1,7 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { cn } from '@/lib/utils'
 import { Traductor } from './Traductor'
-import { VistaLector } from './VistaLector'
 import { usePreferencias } from '@/data/preferencias'
 
 const CONTRASTE = '(prefers-contrast: more)'
@@ -9,20 +8,17 @@ const suscribir = (cb: () => void) => { const m = matchMedia(CONTRASTE); m.addEv
 
 /** Aplica lo que pidió el paciente (o el dispositivo) a todo el portal, también al login (portal.md, "WCAG"). */
 export function Preferencias() {
-  const { ajustes, revision } = usePreferencias()
+  const { ajustes } = usePreferencias()
   const dispositivoAlto = useSyncExternalStore(suscribir, () => matchMedia(CONTRASTE).matches)
-  const alto = ajustes.contraste === 'alto' || dispositivoAlto || revision === 'contraste'
-  const grande = ajustes.texto === 'grande' || revision === 'grande'
+  const alto = ajustes.contraste === 'alto' || dispositivoAlto
+  const grande = ajustes.texto === 'grande'
   useEffect(() => {
     const raiz = document.documentElement
     raiz.toggleAttribute('data-alto-contraste', alto)
     raiz.toggleAttribute('data-texto-grande', grande)
   }, [alto, grande])
   return (
-    <>
-      <Traductor activo={ajustes.idioma === 'es'} />
-      {revision === 'lector' && <VistaLector />}
-    </>
+<Traductor activo={ajustes.idioma === 'es'} />
   )
 }
 

@@ -1023,9 +1023,6 @@ body { font-family: var(--font-sans); }
   input, textarea, select { font-size: 16px; }
 }
 
-/* WCAG 2.4.11: lo enfocado no queda tapado por la tira fija de propuestas. */
-html { scroll-padding-top: calc(var(--alto-mejoras, 0px) + 12px); }
-
 /* Alto contraste (portal.md, "WCAG"), con "Aumentar contraste" del dispositivo o Display settings: texto a 7:1, bordes sólidos, links subrayados y foco amarillo y negro. */
 [data-alto-contraste] {
   --color-ink-soft: #18181b; --color-ink-medium: #1f1f23; --color-ink-muted: #2e2e33; --color-ink-faint: #3f3f46; --color-ink-slate: #1e293b;
@@ -1048,10 +1045,6 @@ html { scroll-padding-top: calc(var(--alto-mejoras, 0px) + 12px); }
 [data-texto-grande] :is(main, header, [role=dialog], [role=status]) :is(p, li, label, dd, dt) { line-height: 1.5; }
 [data-texto-grande] :is(main, header, [role=dialog], [role=status]) :is(button, a[href], [role=tab], input, select, [role=combobox]):not([role=checkbox]):not([role=radio]):not([data-tabla-scroll] *) { min-height: 44px; }
 [data-texto-grande] :is(main, header, [role=dialog], [role=status]) button:has(> svg:only-child) { min-width: 44px; }
-/* La barra de revisión es del equipo: no cambia con las preferencias. */
-[data-texto-grande] [data-propuestas] .text-\[11px\] { font-size: 11px; }
-[data-texto-grande] [data-propuestas] .text-\[12px\] { font-size: 12px; }
-[data-texto-grande] [data-propuestas] .text-\[13px\] { font-size: 13px; }
 /* En el celular los botones del banner ya tienen 44 px de toque (TOQUE en NotificationBanner): no se agrandan, si no el título no entra. */
 @media (max-width: 639px) { [data-texto-grande] [role=status] :is(button, a[href]) { min-width: 0 !important; min-height: 0 !important; } }
 
