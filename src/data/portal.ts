@@ -73,7 +73,7 @@ export type Documento = {
   estado: EstadoDocumento
   profesional: string
   firmado?: string
-  /** Hasta cuándo firmarlo (mejora A del research). */
+  /** Hasta cuándo firmarlo (portal.md, "WCAG"). */
   vence?: string
 }
 

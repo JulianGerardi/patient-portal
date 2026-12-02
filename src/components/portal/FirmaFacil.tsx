@@ -43,7 +43,7 @@ function Lienzo({ onFirma }: { onFirma: (hay: boolean) => void }) {
   )
 }
 
-/** Mejora F: firmar sin volver a poner la contraseña — Face ID del teléfono, o la firma dibujada o escrita. */
+/** WCAG 3.3.8 (portal.md, "WCAG"): firmar sin volver a poner la contraseña — Face ID del teléfono, o la firma dibujada o escrita. */
 export function FirmaFacil({ onCancel, onFirmar }: { onCancel: () => void; onFirmar: () => void }) {
   const { paciente } = usePortal()
   const [modo, setModo] = useState<'draw' | 'type'>('draw')

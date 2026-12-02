@@ -8,9 +8,7 @@ import { DocumentHtml } from '@/components/ui/document-html'
 import { hojaDocumento } from '@/components/portal/hojas'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { FirmarDialog } from '@/components/portal/FirmarDialog'
 import { FirmaFacil } from '@/components/portal/FirmaFacil'
-import { useMejora } from '@/data/mejoras'
 import { aviso } from '@/components/ui/toaster'
 import { NOMBRE_ESTADO_DOC, SOBRE_HOJA, TONO_DOCUMENTO } from '@/components/portal/piezas'
 import { Alert } from '@/components/ui/alert'
@@ -24,7 +22,6 @@ export default function DocumentDetail() {
   const doc = documentos.find((d) => d.id === id)
   const [firmar, setFirmar] = useState(false)
   const [rechazar, setRechazar] = useState(false)
-  const firmaFacil = useMejora('simple')
 
   if (!doc) return (
     <EmptyState icon={FileX} title="Document not found" detail="It may have been removed by the clinic." accion={{ label: 'Back to documents', onClick: () => navigate('/documents') }} className="py-16" />
@@ -58,9 +55,7 @@ export default function DocumentDetail() {
         <DocumentHtml html={hojaDocumento(doc, paciente)} title={doc.nombre} />
       </DocumentViewer>
 
-      {firmar && (firmaFacil
-        ? <FirmaFacil onCancel={() => setFirmar(false)} onFirmar={firmado} />
-        : <FirmarDialog onCancel={() => setFirmar(false)} onFirmar={firmado} />)}
+      {firmar && <FirmaFacil onCancel={() => setFirmar(false)} onFirmar={firmado} />}
       {rechazar && (
         <ConfirmDialog title="Reject document" tone="danger" confirmLabel="Reject" onCancel={() => setRechazar(false)}
           onConfirm={() => { resolverDocumento(doc.id, 'Rejected'); setRechazar(false); aviso.ok('Document rejected.') }}>

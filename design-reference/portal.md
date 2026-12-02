@@ -161,7 +161,7 @@ Relationships & Billing, el botón Clinical Mode y los lápices de General / Con
 
 ## 4f. WCAG 2.2: base AA + cuatro propuestas (2026-12-02)
 
-**Julián, sobre las mejoras A–H del research: "no veo mucho la diferencia, deberían ser propuestas diferentes; me gustaría aplicar la WCAG".** Por eso las ocho pestañas se reemplazaron por cuatro propuestas de accesibilidad que se distinguen a la vista. Lo útil de A–H quedó dentro de *Easy read*, salvo la firma escrita para descartar un plan de G: se sacó porque es una barrera.
+**Julián, sobre las mejoras A–H del research: "no veo mucho la diferencia, deberían ser propuestas diferentes; me gustaría aplicar la WCAG".** Primero fueron cuatro propuestas en pestañas. Después se pasó a cómo lo hacen las demás apps, abajo. La firma escrita para descartar un plan (G) se sacó porque es una barrera.
 
 **Base (todas las vistas, también Current), auditada con axe-core 4 sobre las 8 pantallas a 1440, 375 y 320 px. Resultado: 0 violaciones de WCAG 2.2 A/AA.**
 
@@ -178,16 +178,28 @@ Relationships & Billing, el botón Clinical Mode y los lápices de General / Con
 
 `ui/data-table`, `ui/tabs`, `ui/document-viewer` y los tokens de `index.css` son copia de red-clone: estos arreglos hay que llevarlos allá.
 
-**Las propuestas** viven en la tira fija de arriba, "WCAG 2.2 proposals" (`layout/MejorasTabs.tsx`, datos en `data/mejoras.tsx`, `localStorage` `pp-propuesta`). Pestañas: Current / 1–4 / All. Cada pestaña muestra los criterios que cubre.
+**Cómo le llega al paciente (Julián: "¿el usuario tiene que switchear así o cómo hacen las demás apps?").** Al paciente no le aparece ningún modo para elegir. Se hace como MyChart, GOV.UK o las apps de bancos, y los widgets de "modo accesible" no reemplazan cumplir la norma:
 
-| Propuesta | SC | Qué se ve |
-| --- | --- | --- |
-| 1 · High contrast | 1.4.6 (AAA), 1.4.11, 1.4.1, 2.4.13 | Texto y estados a 7:1: axe `color-contrast-enhanced` pasa en los 116 textos del Overview. Las sombras se reemplazan por bordes sólidos de 1,5 px, los links van subrayados y el foco es un anillo negro de 3 px con halo amarillo. Todo sale de `[data-alto-contraste]` en `index.css`. |
-| 2 · Large & touch | 1.4.4, 1.4.12, 2.5.5 (AAA) | El texto sube 3 px en todas las pantallas, el interlineado pasa a 1,5 y todo botón, link o campo tiene 44 px de alto (los de sólo ícono, también de ancho). En el celular el banner conserva sus botones de 24 px con el toque de 44 px, porque si no el título no entra. Sale de `[data-texto-grande]`. |
-| 3 · Easy read | 3.3.7, 3.3.8, 3.2.6, 3.3.2, 3.1 | "Before your visit" con lo que hay que hacer antes del turno y vencimientos en palabras ("Due in 3 days"). El cuestionario se guarda solo (3.3.7). Se firma con Face ID o con la firma dibujada o escrita, sin contraseña (3.3.8; arrastrar tiene la alternativa de escribir, 2.5.7). Hay ayuda "Need help? (555) 210-4400" siempre en el mismo lugar del topbar (3.2.6). También: calendario y mapa en los turnos, las opciones del plan lado a lado y EN / ES (`layout/Traductor.tsx` + `lib/espanol.ts`). |
-| 4 · Screen reader view | 1.3.1, 2.4.1, 2.4.3, 2.4.6, 4.1.2 | `layout/VistaLector.tsx` dibuja sobre la pantalla lo que oye un lector: landmarks en violeta punteado, títulos en naranja (H1, H2…) y el orden de Tab con números. Abajo, una barra dice lo que anunciaría el lector al llegar a cada control, por ejemplo "button, Log out" o "link, Review and sign". Es para revisar la estructura con el equipo; no es una función para el paciente. |
+| Qué | Cómo |
+| --- | --- |
+| AA | Siempre, para todos (arriba). |
+| Lo que antes era *Easy read* | Ahora es el diseño y no se apaga. "Before your visit" va arriba del Overview, con los vencimientos en palabras ("Due in 3 days") en el Overview, Questionnaires y Documents (columna Due), y lo que vence antes va primero. El cuestionario se guarda solo (3.3.7). Se firma con Face ID o con la firma dibujada o escrita, sin contraseña (`portal/FirmaFacil.tsx`, 3.3.8; para no tener que arrastrar está la opción de escribirla, 2.5.7). Se borró `FirmarDialog`, el "Login to Sign" del original. Los turnos tienen calendario (.ics) y mapa. Las opciones del plan se ven lado a lado (reemplazan las Tabs). "Need help? (555) 210-4400" está siempre en el mismo lugar del topbar (3.2.6). |
+| Alto contraste | Se prende solo si el dispositivo tiene "Aumentar contraste" (`prefers-contrast: more`, con `matchMedia` en `layout/Preferencias.tsx`). También se puede forzar desde Display settings. Usa las reglas de `[data-alto-contraste]` en `index.css`: 7:1 (AAA, axe `color-contrast-enhanced` pasa en los 116 textos del Overview), bordes sólidos, links subrayados y foco negro con halo amarillo. |
+| Texto grande | El zoom del navegador ya funciona (reflow a 320 px). Además está Display settings › Text size › Large (`[data-texto-grande]`): texto 3 px más grande, interlineado 1,5 y objetivos de 44 px (1.4.4, 1.4.12, 2.5.5). |
+| Idioma | EN / ES en el topbar (desde `sm`), en el login (`AuthLayout`) y en Display settings. `layout/Traductor.tsx` + `lib/espanol.ts`; las opciones de idioma no se traducen. |
+| Display settings | Menú del avatar → drawer (`portal/AjustesPantalla.tsx`) con Text size, Contrast (Match my device / High contrast) y Language. Cada uno es un `radiogroup` con flechas y `RadioMark`. Se aplica al instante y queda guardado en `localStorage` (`pp-ajustes`). |
+
+**Barra de revisión (sólo para el equipo, se saca antes de producción).** Es `layout/BarraRevision.tsx`, con los datos en `data/preferencias.tsx` (`pp-revision`), y no cambia con las preferencias. Tiene cuatro pestañas:
+- *Patient view*: lo que ve todo paciente.
+- *Device: high contrast*: simula "Aumentar contraste" del dispositivo.
+- *Setting: large text*.
+- *Screen reader view*: `layout/VistaLector.tsx` dibuja los landmarks en violeta punteado, los títulos y el orden de Tab numerado, y abajo muestra lo que anunciaría el lector en cada control (por ejemplo "button, Log out").
+
+Verificado con axe sobre las 8 pantallas y el login, a 1440 y 375 px, con los ajustes por defecto y con alto contraste + texto grande + español. Resultado: 0 violaciones de WCAG 2.2 A/AA. Lo que no se pudo emular desde el Browser pane fue `prefers-contrast: more` del sistema; sí se probó el mismo atributo desde la barra y desde Display settings.
 
 ## 5. Para validar
+
+- Firma: el original pide volver a loguearse para firmar ("Login to Sign Document"). El rediseño firma con Face ID o con la firma dibujada o escrita, sin contraseña (WCAG 3.3.8). Confirmar con legal que alcanza para la firma electrónica.
 
 - Botones de planes: el original dice "Accept Case / Discard Case" y Jira "Accept / Discard Treatment Plan".
 - Si Treatments compara opciones con tabs (CON-3171) o sigue en tarjetas apiladas como el original.

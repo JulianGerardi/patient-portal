@@ -3,7 +3,7 @@ import { enEspanol } from '@/lib/espanol'
 
 const ATRIBUTOS = ['placeholder', 'aria-label', 'title'] as const
 
-/** Mejora H: mientras está prendido, pasa al español lo que se ve (textos y atributos) y al apagarlo deja todo como estaba. */
+/** El portal en español (portal.md, "WCAG"): mientras está prendido, pasa al español lo que se ve (textos y atributos) y al apagarlo deja todo como estaba. */
 export function Traductor({ activo }: { activo: boolean }) {
   useEffect(() => {
     if (!activo) return

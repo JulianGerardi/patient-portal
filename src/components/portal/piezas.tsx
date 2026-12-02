@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { CalendarClock, CalendarPlus, FileText, Navigation } from 'lucide-react'
-import { useMejora } from '@/data/mejoras'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_PANEL } from '@/lib/estilos'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -62,13 +61,12 @@ export function Item({ lead, nombre, pill, detalle, accion }: { lead: ReactNode;
 
 /** Un documento como tarjeta: el Overview y la lista de Documents en el celular, donde la tabla no entra. */
 export function TarjetaDocumento({ d, onAbrir, verVencido }: { d: Documento; onAbrir: () => void; verVencido?: boolean }) {
-  const conVence = useMejora('simple')
   return (
     <Item
       lead={<span className={cn(CAJA_ICONO, 'size-8')}><FileText className="size-4" /></span>}
       nombre={<span className="line-clamp-2 text-[12px] leading-4 font-semibold text-ink">{d.nombre}</span>}
       pill={<Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>}
-      detalle={conVence && d.estado === 'Pending' && d.vence ? <Vence fecha={d.vence} /> : `Assigned: ${fecha(d.creado)}`}
+      detalle={d.estado === 'Pending' && d.vence ? <Vence fecha={d.vence} /> : `Assigned: ${fecha(d.creado)}`}
       accion={d.estado === 'Expired'
         ? verVencido && <Button size="sm" variant="secondary" onClick={onAbrir}>View</Button>
         : <Button size="sm" onClick={onAbrir}>{d.estado === 'Pending' ? 'Sign' : 'Review'}</Button>}
@@ -76,7 +74,7 @@ export function TarjetaDocumento({ d, onAbrir, verVencido }: { d: Documento; onA
   )
 }
 
-/** Mejora A: para cuándo es. A tres días o menos va en ámbar, como el banner de tareas. */
+/** para cuándo es. A tres días o menos va en ámbar, como el banner de tareas. */
 export function Vence({ fecha: f, className }: { fecha: string; className?: string }) {
   const dias = Math.round((Date.parse(f) - Date.parse(HOY)) / 864e5)
   const corta = fecha(f).replace(/, \d{4}$/, '')
@@ -88,10 +86,10 @@ export function Vence({ fecha: f, className }: { fecha: string; className?: stri
   )
 }
 
-/** Mejora A: lo que vence antes, primero; lo que no tiene fecha, al final. */
+/** lo que vence antes, primero; lo que no tiene fecha, al final. */
 export const porVencimiento = (a?: string, b?: string) => (a ?? '9999').localeCompare(b ?? '9999')
 
-/* Mejora D: "10:00 - 11:00 AM" → horas de 24 para el .ics (el inicio sin AM/PM toma el del final). */
+/* "10:00 - 11:00 AM" → horas de 24 para el .ics (el inicio sin AM/PM toma el del final). */
 function horas(hora: string): [string, string] {
   const [ini, fin] = hora.split(' - ')
   const a24 = (h: string, sufijo: string) => {
@@ -116,7 +114,7 @@ function bajarIcs(t: Turno) {
   URL.revokeObjectURL(a.href)
 }
 
-/** Mejora D: agendarlo en el calendario del teléfono y abrir el mapa hasta la clínica. */
+/** agendarlo en el calendario del teléfono y abrir el mapa hasta la clínica. */
 export function AccionesTurno({ t }: { t: Turno }) {
   return (
     <span className="mr-auto flex gap-1">

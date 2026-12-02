@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Archive, ArrowRight, BellDot, Calendar, CheckCheck, ChevronDown, ClipboardList, FileText, Languages, LogOut, Mail, MapPin,
-  IdCard, PanelLeftClose, PanelLeftOpen, PanelTop, Phone, PersonStanding, type LucideIcon,
+  IdCard, PanelLeftClose, PanelLeftOpen, PanelTop, Phone, PersonStanding, SlidersHorizontal, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ANCHO_PAGINA, CAJA_ICONO, CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL } from '@/lib/estilos'
@@ -20,8 +20,9 @@ import {
 import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
 import { aviso } from '@/components/ui/toaster'
-import { MejorasTabs } from './MejorasTabs'
-import { useMejora, useVista } from '@/data/mejoras'
+import { BarraRevision } from './BarraRevision'
+import { SelectorIdioma } from './Preferencias'
+import { AjustesPantalla } from '@/components/portal/AjustesPantalla'
 import { NotificationBanner } from './NotificationBanner'
 
 const BOTON_BARRA = 'relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink'
@@ -83,8 +84,7 @@ function Campana() {
 function Topbar() {
   const navigate = useNavigate()
   const { paciente, salir } = usePortal()
-  const idiomas = useMejora('simple')
-  const { espanol, setEspanol } = useVista()
+  const [ajustes, setAjustes] = useState(false)
   return (
     <header className="h-16 shrink-0 border-b border-line-soft bg-surface">
       <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-3 px-4 sm:px-6')}>
@@ -97,21 +97,12 @@ function Topbar() {
         </Link>
         <TooltipProvider delayDuration={150}>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            {/* Easy read, WCAG 3.2.6: la ayuda siempre en el mismo lugar. */}
-            {idiomas && (
-              <a href={`tel:${CLINICA.telefono.replace(/\D/g, '')}`}
-                className="flex h-8 items-center gap-1.5 rounded-md border border-line px-2 text-[12px] font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue">
-                <Phone className="size-3.5 text-dash-blue" /><span className="max-sm:sr-only">Need help? {CLINICA.telefono}</span>
-              </a>
-            )}
-            {idiomas && (
-              <span data-no-traducir className="flex h-8 items-center rounded-md border border-line p-0.5 text-[11px] font-semibold" role="group" aria-label="Language">
-                {(['EN', 'ES'] as const).map((l) => (
-                  <button key={l} type="button" aria-pressed={(l === 'ES') === espanol} onClick={() => setEspanol(l === 'ES')}
-                    className={cn('h-full rounded px-2 transition-colors', (l === 'ES') === espanol ? 'bg-dash-blue text-white' : 'text-ink-muted hover:text-ink')}>{l}</button>
-                ))}
-              </span>
-            )}
+            {/* WCAG 3.2.6: la ayuda siempre en el mismo lugar. */}
+            <a href={`tel:${CLINICA.telefono.replace(/\D/g, '')}`}
+              className="flex h-8 items-center gap-1.5 rounded-md border border-line px-2 text-[12px] font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue">
+              <Phone className="size-3.5 text-dash-blue" /><span className="max-sm:sr-only">{`Need help? ${CLINICA.telefono}`}</span>
+            </a>
+            <SelectorIdioma className="max-sm:hidden" />
             <Campana />
             <Tooltip>
               <TooltipTrigger asChild>
@@ -121,16 +112,31 @@ function Topbar() {
               </TooltipTrigger>
               <TooltipContent className="bg-tooltip text-white">Log out</TooltipContent>
             </Tooltip>
-            <div className="ml-1 flex h-[42px] items-center gap-2 border-l border-line pl-3 sm:pl-[18px]">
-              <span className="hidden flex-col items-end text-[11px] leading-[1.25] sm:flex">
-                <span className="font-medium text-ink">{paciente.nombre}</span>
-                <span className="font-semibold text-ink-muted">{paciente.numero}</span>
-              </span>
-              <Avatar initials={inicialesDe(paciente.nombre)} size={32} />
+            <div className="ml-1 flex h-[42px] items-center border-l border-line pl-2 sm:pl-3">
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex items-center gap-2 rounded-md p-1 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue">
+                  <span className="sr-only">Account menu</span>
+                  <span className="flex flex-col items-end text-[11px] leading-[1.25] max-sm:sr-only">
+                    <span className="font-medium text-ink">{paciente.nombre}</span>
+                    <span className="font-semibold text-ink-muted">{paciente.numero}</span>
+                  </span>
+                  <span aria-hidden><Avatar initials={inicialesDe(paciente.nombre)} size={32} /></span>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" collisionPadding={8} className="w-56">
+                  <DropdownMenuLabel className="flex flex-col">
+                    <span className="text-[13px] font-semibold text-ink">{paciente.nombre}</span>
+                    <span className="text-[11px] font-normal text-ink-muted">{paciente.numero}</span>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => setAjustes(true)}><SlidersHorizontal /> Display settings</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => { salir(); navigate('/login') }}><LogOut /> Log out</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </TooltipProvider>
       </div>
+      {ajustes && <AjustesPantalla onClose={() => setAjustes(false)} />}
     </header>
   )
 }
@@ -325,7 +331,7 @@ export function PortalShell() {
   return (
     <div className="flex min-h-svh flex-col bg-page-background pt-(--alto-mejoras,0px)">
       <a href="#contenido" className="sr-only z-[70] rounded-md bg-dash-blue px-4 py-2.5 text-[13px] font-semibold text-white focus:not-sr-only focus:fixed focus:top-[calc(var(--alto-mejoras,0px)+8px)] focus:left-3">Skip to main content</a>
-      <MejorasTabs />
+      <BarraRevision />
       <Topbar />
       <BannerTareas />
       <main id="contenido" tabIndex={-1} className="revelar flex-1 outline-none">

@@ -1,7 +1,14 @@
-/* Mejora H del research: el portal en español. Diccionario de los textos que ve el paciente y reglas para los que llevan
+/* El portal en español (portal.md, "WCAG"). Diccionario de los textos que ve el paciente y reglas para los que llevan
    números o fechas; lo aplica `Traductor` (components/layout/Traductor.tsx). Ver design-reference/portal.md, "Research". */
 
 const D: Record<string, string> = {
+  'Display settings': 'Pantalla', 'Account menu': 'Menú de la cuenta', 'Text size': 'Tamaño del texto', Default: 'Normal', Large: 'Grande', Contrast: 'Contraste', Done: 'Listo',
+  'The standard size.': 'El tamaño de siempre.', 'Bigger text and buttons, more space between lines.': 'Texto y botones más grandes, más aire entre líneas.',
+  'Match my device': 'Como mi dispositivo', 'Follows your system setting.': 'Sigue el ajuste del sistema.', 'High contrast': 'Alto contraste',
+  'Darker text, solid borders and underlined links.': 'Texto más oscuro, bordes marcados y links subrayados.',
+  'You can also zoom in with your browser or your phone\'s text size.': 'También podés agrandar con el zoom del navegador o el tamaño de letra del teléfono.',
+  'If your phone or computer has Increase contrast on, the portal uses high contrast on its own.': 'Si tu teléfono o computadora tiene "Aumentar contraste", el portal usa alto contraste solo.',
+  'Text size, contrast and language. Changes apply right away and are saved on this device.': 'Tamaño del texto, contraste e idioma. Se aplica al instante y queda guardado en este dispositivo.',
   // Shell, menú y panel del paciente
   'Patient Portal': 'Portal del paciente', 'Patient portal': 'Portal del paciente', Overview: 'Inicio', Documents: 'Documentos',
   Questionnaires: 'Cuestionarios', Questionnaire: 'Cuestionario', 'Treatment plans': 'Tratamientos', Notifications: 'Notificaciones', 'Skip to main content': 'Ir al contenido',
@@ -93,6 +100,7 @@ const fechaEs = (s: string) => s
   .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})\b/g, (_, m, d) => `${d} ${MESES[m]}`)
 
 const REGLAS: [RegExp, (...m: string[]) => string][] = [
+  [/^View all (questionnaires|documents)$/, (_, q) => `Ver todo: ${q === 'documents' ? 'documentos' : 'cuestionarios'}`],
   [/^Need help\? (.+)$/, (_, t) => `¿Necesitás ayuda? ${t}`],
   [/^Notifications (\d+) unread$/, (_, n) => `Notificaciones, ${n} sin leer`],
   [/^(\d+) of (\d+) steps completed(.*)$/, (_, a, b, r) => `${a} de ${b} pasos completados${r}`],
@@ -118,6 +126,9 @@ export function enEspanol(texto: string): string | null {
   const [, ini, cuerpo, fin] = texto.match(/^(\s*)([\s\S]*?)(\s*)$/)!
   if (!cuerpo) return null
   if (D[cuerpo]) return ini + D[cuerpo] + fin
+  /* Pestañas con contador ("Inbox 8"): la palabra traducida y el número igual. */
+  const conNumero = cuerpo.match(/^(.+) (\d+)$/)
+  if (conNumero && D[conNumero[1]]) return `${ini}${D[conNumero[1]]} ${conNumero[2]}${fin}`
   for (const [re, f] of REGLAS) {
     const m = cuerpo.match(re)
     if (m) return ini + f(...m) + fin

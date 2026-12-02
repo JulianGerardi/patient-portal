@@ -12,7 +12,7 @@ import { HOY, diaSemana, fecha } from '@/data/portal'
 
 type Paso = { id: string; texto: string; meta: string; hecho: boolean; accion?: ReactNode }
 
-/** Mejora E: lo que hay que hacer antes del próximo turno, en una lista con avance (como el eCheck-In de MyChart). */
+/** WCAG 3.3.2 (portal.md, "WCAG"): lo que hay que hacer antes del próximo turno, en una lista con avance (como el eCheck-In de MyChart). */
 export function AntesDeLaVisita() {
   const p = usePortal()
   const navigate = useNavigate()

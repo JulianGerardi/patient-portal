@@ -6,7 +6,6 @@ import { ICONO_DATO, TARJETA_PANEL } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
-import { Tabs } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DocumentHtml } from '@/components/ui/document-html'
@@ -16,7 +15,6 @@ import { aviso } from '@/components/ui/toaster'
 import { BarraAvance, Card, InnerCard, SOBRE_HOJA, SectionHeader } from '@/components/portal/piezas'
 import { Alert } from '@/components/ui/alert'
 import { usePortal } from '@/data/store'
-import { useMejora } from '@/data/mejoras'
 import { fecha, moneda, type Caso, type Plan } from '@/data/portal'
 
 /* Lista con la card de plan de la app (Julián, 2026-12-02) y detalle de Figma 3804:860445 (design-reference/portal.md, 4d). */
@@ -38,7 +36,7 @@ function Dato({ label, valor, icono: Icono }: { label: string; valor: string; ic
   )
 }
 
-/** Mejora G: las opciones lado a lado, con lo que cambia frente a la recomendada y para elegir desde acá. */
+/** Las opciones lado a lado, con lo que cambia frente a la recomendada y para elegir desde acá. */
 function Comparar({ casos, actual, onVer, onElegir }: { casos: Caso[]; actual: string; onVer: (id: string) => void; onElegir: (c: Caso) => void }) {
   const base = casos.find((c) => c.tipo === 'Recommended') ?? casos[0]
   return (
@@ -148,7 +146,6 @@ export function TreatmentDetail() {
   const plan = planes.find((p) => p.id === id)
   const [tab, setTab] = useState(() => plan?.casos.find((c) => c.estado === 'Pending')?.id ?? plan?.casos[0]?.id ?? '')
   const [decision, setDecision] = useState<{ caso: Caso; d: 'Accepted' | 'Discarded' } | null>(null)
-  const comparar = useMejora('simple')
 
   if (!plan) return <Card><EmptyState icon={Archive} title="Treatment plan not found" accion={{ label: 'Back to treatment plans', onClick: () => navigate('/treatments') }} className="py-16" /></Card>
 
@@ -180,11 +177,7 @@ export function TreatmentDetail() {
           {caso.estado === 'Pending'
             ? <Alert title={pendientes.length > 1 ? `Review the ${plan.casos.length} options and choose one. Accepting one discards the others.` : 'Read the whole plan before deciding.'} />
             : <Alert tone="neutral" title={caso.estado === 'Accepted' ? 'You accepted this option.' : 'This option was discarded.'}>{caso.estado === 'Accepted' ? 'The consent form was sent to your documents.' : undefined}</Alert>}
-          {comparar && plan.casos.length > 1 && <Comparar casos={plan.casos} actual={caso.id} onVer={setTab} onElegir={(c) => { setTab(c.id); setDecision({ caso: c, d: 'Accepted' }) }} />}
-          {plan.casos.length > 1 && !comparar && (
-            <Tabs aria-label="Treatment options" fullWidth value={caso.id} onChange={setTab}
-              tabs={plan.casos.map((c) => ({ value: c.id, label: c.nombre, icon: c.tipo === 'Recommended' ? Star : undefined }))} />
-          )}
+          {plan.casos.length > 1 && <Comparar casos={plan.casos} actual={caso.id} onVer={setTab} onElegir={(c) => { setTab(c.id); setDecision({ caso: c, d: 'Accepted' }) }} />}
           <InnerCard className="grid grid-cols-2 gap-x-6 gap-y-3 bg-surface p-4 sm:grid-cols-4">
             <Dato label="Option" valor={caso.tipo} icono={caso.tipo === 'Recommended' ? Star : Layers} />
             <Dato label="Visits" valor={`${caso.visitas} · ${caso.procedimientos.length} procedures`} icono={CalendarDays} />

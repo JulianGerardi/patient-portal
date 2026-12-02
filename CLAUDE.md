@@ -43,10 +43,10 @@ resetean al recargar.
 | `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` (ilustración: `components/auth/Atencion.tsx`, avisos que entran al perfil del paciente) |
 | `/appointment-link-expired` | `pages/LinkExpired.tsx` |
 | `/` Overview | `pages/Overview.tsx` |
-| `/documents`, `/documents/:id` | `pages/Documents.tsx`, `pages/DocumentDetail.tsx` (firma: `components/portal/FirmarDialog.tsx`; hojas: `components/portal/hojas.ts` con las plantillas de `src/pdfs`, copia de red-clone) |
+| `/documents`, `/documents/:id` | `pages/Documents.tsx`, `pages/DocumentDetail.tsx` (firma: `components/portal/FirmaFacil.tsx`; hojas: `components/portal/hojas.ts` con las plantillas de `src/pdfs`, copia de red-clone) |
 | `/notifications` | `pages/Notifications.tsx` (copia de red-clone), datos en `data/notificaciones.ts` |
 | `/questionnaires?q=` | `pages/Questionnaires.tsx` |
 | `/treatments`, `/treatments/:id` | `pages/Treatments.tsx` |
 | Shell (topbar, campana, banner de tareas, panel del paciente colapsable) | `components/layout/PortalShell.tsx`, `NotificationBanner.tsx` (copia de red-clone), tareas en `data/tareas.ts` |
-| Propuestas WCAG 2.2 (tira de pestañas arriba de todo) | `components/layout/MejorasTabs.tsx`, `data/mejoras.tsx` (`useMejora`), `layout/VistaLector.tsx` (4), `layout/Traductor.tsx` + `lib/espanol.ts`, `portal/AntesDeLaVisita.tsx`, `portal/FirmaFacil.tsx` (3), CSS `[data-alto-contraste]` / `[data-texto-grande]` en `index.css` (1, 2); títulos en `lib/titulo.tsx`; ver portal.md §4f |
+| Accesibilidad y preferencias (WCAG 2.2) | `data/preferencias.tsx`, `layout/Preferencias.tsx` (aplica contraste / texto / idioma, `SelectorIdioma`), `portal/AjustesPantalla.tsx` (Display settings del menú del avatar), `layout/Traductor.tsx` + `lib/espanol.ts`, CSS `[data-alto-contraste]` / `[data-texto-grande]` en `index.css`, títulos en `lib/titulo.tsx`. Barra de revisión del equipo: `layout/BarraRevision.tsx`, `layout/VistaLector.tsx`. Ver portal.md §4f |
 | Estado (sesión, turnos, documentos, planes, cuestionarios) | `data/store.tsx`, mock en `data/portal.ts` |

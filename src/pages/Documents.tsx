@@ -7,7 +7,6 @@ import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-
 import { SearchInput } from '@/components/ui/search-input'
 import { EmptyState } from '@/components/ui/empty-state'
 import { NOMBRE_ESTADO_DOC, SectionHeader, TONO_DOCUMENTO, TarjetaDocumento, Vence, porVencimiento } from '@/components/portal/piezas'
-import { useMejora } from '@/data/mejoras'
 import { usePortal } from '@/data/store'
 import { fecha, type Documento } from '@/data/portal'
 
@@ -26,9 +25,8 @@ export default function Documents() {
   const navigate = useNavigate()
   const { documentos } = usePortal()
   /* Lo que espera firma va primero; después, lo más nuevo. */
-  const conVence = useMejora('simple')
-  const filas = [...documentos].sort((a, b) => Number(b.estado === 'Pending') - Number(a.estado === 'Pending') || (conVence ? porVencimiento(a.vence, b.vence) : 0) || b.creado.localeCompare(a.creado))
-  const columnas = conVence ? [...COLUMNAS.slice(0, 4), VENCE, ...COLUMNAS.slice(4)] : COLUMNAS
+  const filas = [...documentos].sort((a, b) => Number(b.estado === 'Pending') - Number(a.estado === 'Pending') || porVencimiento(a.vence, b.vence) || b.creado.localeCompare(a.creado))
+  const columnas = [...COLUMNAS.slice(0, 4), VENCE, ...COLUMNAS.slice(4)]
   const abrir = (d: Documento) => navigate(`/documents/${d.id}`)
   const [q, setQ] = useState('')
   const coincide = (d: Documento, t: string) => d.nombre.toLowerCase().includes(t.toLowerCase())
