@@ -36,7 +36,7 @@ resetean al recargar.
 
 | Ruta | Archivo |
 | --- | --- |
-| `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` (ilustración: `components/auth/Atencion.tsx`, variantes `?v=1|2|3`; mapa en `Globo.tsx` + `mapa.ts`) |
+| `/login`, `/forgot-password`, `/sign-up`, `/select-patient` | `pages/auth/Login.tsx`, `pages/auth/flujos.tsx` (ilustración: `components/auth/Atencion.tsx`, variantes `?v=1`, `2`, `3`; mapa en `Globo.tsx` + `mapa.ts`) |
 | `/appointment-link-expired` | `pages/LinkExpired.tsx` |
 | `/` Overview | `pages/Overview.tsx` |
 | `/documents`, `/documents/:id` | `pages/Documents.tsx`, `pages/DocumentDetail.tsx` (firma: `components/portal/FirmarDialog.tsx`) |
