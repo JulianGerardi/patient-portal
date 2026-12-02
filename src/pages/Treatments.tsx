@@ -1,33 +1,23 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Archive, ArrowLeft, CalendarDays, DollarSign } from 'lucide-react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { Archive, Ban, CalendarDays, Check, DollarSign, Layers, Star, Wallet } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ICONO_DATO, TARJETA_PANEL } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
-import { Alert } from '@/components/ui/alert'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { Tabs } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { DocumentSheet } from '@/components/ui/document-sheet'
+import { DocumentHtml } from '@/components/ui/document-html'
+import { DocumentViewer } from '@/components/ui/document-viewer'
+import { hojaCaso } from '@/components/portal/hojas'
 import { aviso } from '@/components/ui/toaster'
-import { Card, SectionHeader } from '@/components/portal/piezas'
+import { Card, InnerCard, SectionHeader } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
-import { DataTable, AmountCell, TextCell, type DataTableColumn } from '@/components/ui/data-table'
-import { CLINICA, fecha, moneda, type Caso, type Plan, type Procedimiento } from '@/data/portal'
+import { fecha, moneda, type Caso, type Plan } from '@/data/portal'
 
 /* Lista con la card de plan de la app (Julián, 2026-12-02) y detalle de Figma 3804:860445 (design-reference/portal.md, 4d). */
-const PROCEDIMIENTOS: DataTableColumn<Procedimiento>[] = [
-  { key: 'cdt', header: 'CDT', width: 72, locked: true, cell: (p) => <TextCell strong>{p.cdt}</TextCell> },
-  { key: 'nombre', header: 'Procedure', locked: true, cell: (p) => <TextCell>{p.nombre}</TextCell> },
-  { key: 'diente', header: 'Tooth/Area', width: 100, cell: (p) => p.diente },
-  { key: 'fase', header: 'Phase', width: 70, cell: (p) => p.fase },
-  { key: 'monto', header: 'Amount', width: 100, align: 'right', cell: (p) => <AmountCell value={p.monto} /> },
-  { key: 'seguro', header: 'Pri Ins', width: 100, align: 'right', cell: (p) => <AmountCell value={p.seguro} /> },
-  { key: 'paciente', header: 'Patient', width: 100, align: 'right', cell: (p) => <AmountCell value={p.monto - p.seguro} /> },
-]
-
 const totales = (c: Caso) => {
   const total = c.procedimientos.reduce((s, p) => s + p.monto, 0)
   const seguro = c.procedimientos.reduce((s, p) => s + p.seguro, 0)
@@ -73,10 +63,12 @@ function resumen(pl: Plan): Resumen {
 }
 
 /* Los tonos de TONO_CASO de red-clone (clinical/TreatmentPlanSection). */
+const TONO_CASO: Record<Caso['estado'], PillTone> = { Pending: 'info', Accepted: 'success', Discarded: 'danger' }
+const NOMBRE_CASO: Record<Caso['estado'], string> = { Pending: 'Presented', Accepted: 'Accepted', Discarded: 'Discarded' }
 const TONO_ESTADO: Record<string, PillTone> = { Presented: 'info', Accepted: 'success', 'In progress': 'info', Completed: 'success', Discarded: 'danger' }
 
 /** La card de plan de la app (PlanCard de red-clone, clinical/TreatmentPlanList): toda la card abre el plan. */
-function PlanCard({ plan, onAbrir }: { plan: Plan; onAbrir: () => void }) {
+export function PlanCard({ plan, onAbrir }: { plan: Plan; onAbrir: () => void }) {
   const r = resumen(plan)
   return (
     <article className={cn(TARJETA_PANEL, 'group has-[[data-abrir]:focus-visible]:outline-dash-blue relative overflow-hidden transition-colors hover:bg-surface-muted has-[[data-abrir]:focus-visible]:outline-2')}>
@@ -121,75 +113,10 @@ export function TreatmentsList() {
   )
 }
 
-/** "Dental Treatment Plan & Informed Consent" de Figma, con la hoja de documentos de red-clone. */
-function Consentimiento({ plan, caso }: { plan: Plan; caso: Caso }) {
-  const { paciente } = usePortal()
-  const t = totales(caso)
-  return (
-    <DocumentSheet
-      clinic={{ initials: CLINICA.iniciales, name: CLINICA.nombre, detail: `${CLINICA.sede}\n${CLINICA.direccion}\n${CLINICA.telefono} · ${CLINICA.email}` }}
-      meta={['Presented', fecha(plan.presentado)]}
-      type="Treatment plan"
-      title="Dental Treatment Plan & Informed Consent"
-      summary={[
-        { label: 'Provider', value: plan.profesional },
-        { label: 'Treatment Plan Date', value: fecha(plan.presentado) },
-        { label: 'Patient Name', value: paciente.nombre },
-        { label: 'DOB', value: paciente.nacimiento },
-        { label: 'Treatment Plan Type', value: plan.tipo },
-        { label: 'Option', value: `${caso.nombre} (${caso.tipo})` },
-      ]}
-      sections={[
-        {
-          title: 'Proposed treatment',
-          content: (
-            <div className="flex flex-col gap-4">
-              <p>{caso.resumen}</p>
-              <DataTable columns={PROCEDIMIENTOS} rows={caso.procedimientos} rowKey={(p) => `${p.cdt}-${p.diente}`} rowLabel={(p) => p.nombre} density="compact" pageSize={50} pageSizeOptions={[50]} />
-              <dl className="ml-auto grid w-full max-w-xs gap-1.5">
-                <div className="flex justify-between"><dt className="text-ink-muted">Case total</dt><dd className="text-ink">{moneda(t.total)}</dd></div>
-                <div className="flex justify-between"><dt className="text-ink-muted">Insurance payment</dt><dd className="text-ink">− {moneda(t.seguro)}</dd></div>
-                <div className="flex justify-between border-t border-line-soft pt-1.5 font-bold"><dt className="text-ink">Guarantor portion</dt><dd className="text-ink">{moneda(t.paciente)}</dd></div>
-              </dl>
-            </div>
-          ),
-        },
-        {
-          title: 'Informed consent',
-          content: (
-            <>
-              <p>My provider explained my condition, this treatment and the reasonable alternatives, including no treatment. For each option we discussed:</p>
-              <ul className="mt-2 list-disc pl-5">
-                <li>the purpose and expected benefits of the treatment;</li>
-                <li>the risks, possible complications and likely limitations;</li>
-                <li>the expected consequences of delaying or declining it.</li>
-              </ul>
-              <p className="mt-2">I had the opportunity to ask questions and they were answered to my satisfaction. No guarantee has been made about the result.</p>
-            </>
-          ),
-        },
-        {
-          title: 'Declination of treatment / informed refusal',
-          content: <p>If I decline this option, I understand that my condition may get worse and that future treatment may be more extensive, complex or costly. I may ask to be re-evaluated at any time.</p>,
-        },
-        {
-          title: 'Provider attestation',
-          content: <p>I, {plan.profesional}, attest that the risks, benefits, alternatives and consequences of the proposed treatment plan were discussed in detail with the patient or guardian.</p>,
-        },
-      ]}
-      signatures={[
-        { role: 'Patient / legal guardian', name: paciente.nombre, signed: caso.estado === 'Accepted' ? { date: fecha(plan.presentado), text: paciente.nombre } : undefined },
-        { role: 'Provider', name: plan.profesional, signed: { date: fecha(plan.presentado), text: plan.profesional } },
-      ]}
-      footer={`${CLINICA.nombre} · Treatment plan · ${paciente.nombre}`}
-    />
-  )
-}
-
 export function TreatmentDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { planes, decidirCaso } = usePortal()
+  const { planes, decidirCaso, paciente } = usePortal()
   const plan = planes.find((p) => p.id === id)
   const [tab, setTab] = useState(() => plan?.casos.find((c) => c.estado === 'Pending')?.id ?? plan?.casos[0]?.id ?? '')
   const [decision, setDecision] = useState<{ caso: Caso; d: 'Accepted' | 'Discarded' } | null>(null)
@@ -201,30 +128,43 @@ export function TreatmentDetail() {
   const ultimoPendiente = decision?.d === 'Discarded' && pendientes.length === 1
   const otras = decision ? pendientes.filter((c) => c.id !== decision.caso.id) : []
 
+  const t = totales(caso)
+  /* Visor de documentos de la app a pantalla completa (como /documents/:id); con varias opciones, las Tabs de la app y
+     una franja que las compara (design-reference/portal.md, "Treatment plans"). */
   return (
-    <div className="flex flex-col gap-5">
-      <Link to="/treatments" className="flex w-fit items-center gap-1.5 text-[13px] text-ink-soft hover:text-ink"><ArrowLeft className="size-4" /> Treatment plans</Link>
-      <div>
-        <SectionHeader title={plan.nombre} />
-        <p className="text-[13px] text-ink-muted">{plan.profesional} · Presented {fecha(plan.presentado)}</p>
-      </div>
-      <Card className="flex flex-col gap-4 p-5">
-        <Tabs
-          aria-label="Treatment options" fullWidth value={caso.id} onChange={setTab}
-          tabs={plan.casos.map((c) => ({ value: c.id, label: c.nombre }))}
-        />
-        <div className="max-h-[70vh] overflow-auto rounded-lg border border-dash-blue/40 bg-surface-subtle p-4">
-          <Consentimiento plan={plan} caso={caso} />
-        </div>
-        {caso.estado === 'Pending' ? (
-          <div className="grid grid-cols-2 gap-3">
-            <Button variant="secondary" size="lg" onClick={() => setDecision({ caso, d: 'Discarded' })}>Discard</Button>
-            <Button size="lg" onClick={() => setDecision({ caso, d: 'Accepted' })}>Accept</Button>
+    <>
+      <DocumentViewer
+        title={plan.nombre}
+        subtitle={`${plan.profesional} · Presented ${fecha(plan.presentado)}`}
+        status={<Pill tone={TONO_CASO[caso.estado]}>{NOMBRE_CASO[caso.estado]}</Pill>}
+        backLabel="Back to treatment plans"
+        onBack={() => navigate('/treatments')}
+        onPdf={() => window.print()}
+        notice={caso.estado === 'Pending'
+          ? pendientes.length > 1 ? `Review the ${plan.casos.length} options and choose one. Accepting one discards the others.` : 'Read the whole plan before deciding.'
+          : { title: caso.estado === 'Accepted' ? 'You accepted this option.' : 'This option was discarded.', detail: caso.estado === 'Accepted' ? 'The consent form was sent to your documents.' : undefined }}
+        noticeTone={caso.estado === 'Pending' ? 'info' : 'neutral'}
+        footer={caso.estado === 'Pending' ? (
+          <div className="ml-auto flex gap-3">
+            <Button variant="secondary" size="md" onClick={() => setDecision({ caso, d: 'Discarded' })}><Ban /> Discard</Button>
+            <Button size="md" onClick={() => setDecision({ caso, d: 'Accepted' })}><Check /> Accept</Button>
           </div>
-        ) : (
-          <Alert tone={caso.estado === 'Accepted' ? 'success' : 'neutral'} title={caso.estado === 'Accepted' ? 'You accepted this option.' : 'This option was discarded.'} />
-        )}
-      </Card>
+        ) : undefined}
+      >
+        <div className="mx-auto mb-5 flex max-w-[calc(210mm+4px)] flex-col gap-3 px-0.5">
+          {plan.casos.length > 1 && (
+            <Tabs aria-label="Treatment options" fullWidth value={caso.id} onChange={setTab}
+              tabs={plan.casos.map((c) => ({ value: c.id, label: c.nombre, icon: c.tipo === 'Recommended' ? Star : undefined }))} />
+          )}
+          <InnerCard className="grid grid-cols-2 gap-x-6 gap-y-3 bg-surface p-4 sm:grid-cols-4">
+            <Dato label="Option" valor={caso.tipo} icono={caso.tipo === 'Recommended' ? Star : Layers} />
+            <Dato label="Visits" valor={`${caso.visitas} · ${caso.procedimientos.length} procedures`} icono={CalendarDays} />
+            <Dato label="Total amount" valor={moneda(t.total)} icono={DollarSign} />
+            <Dato label="Your estimated portion" valor={moneda(t.paciente)} icono={Wallet} />
+          </InnerCard>
+        </div>
+        <DocumentHtml html={hojaCaso(plan, caso, paciente)} title={`Dental Treatment Plan & Informed Consent - ${caso.nombre}`} />
+      </DocumentViewer>
 
       {decision && (
         // Textos de CON-3191 (aceptar) y CON-3192 (descartar).
@@ -254,6 +194,6 @@ export function TreatmentDetail() {
               : 'You will no longer be able to choose it.'}
         </ConfirmDialog>
       )}
-    </div>
+    </>
   )
 }

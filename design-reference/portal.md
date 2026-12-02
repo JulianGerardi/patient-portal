@@ -136,6 +136,17 @@ Design (3751:76505, Home 3908:62011 · 3817:862863 · 3675:61181 · 3862:234839,
 Fuera, como se acordó: el header "Hi! Dentist Sarah", el usuario "Sarah Stone, Dentist", Insurance / Ledger /
 Relationships & Billing, el botón Clinical Mode y los lápices de General / Contact.
 
+## 4e. Sexta vuelta (2026-12-02)
+
+| Tema | Rediseño |
+| --- | --- |
+| PDFs | **Julián: no estaban alineados al diseño de PDFs.** Los documentos usan las plantillas de red-clone (`src/pdfs/marco.ts` y `plantillas.ts`, copia de origin/main) en `ui/document-html`, como la app: encabezado con la clínica a la izquierda y quién emite + "Rótulo: valor" a la derecha, títulos azules sin número, sin cajas. Clinical note → `clinical-note`; consentimientos → `procedure-consent`; plan → `treatment-acceptance` / `treatment-refusal`. Los formularios de recepción (Medical History Update, HIPAA, Financial Policy) no tienen plantilla en red-clone: se arman con los mismos bloques (`components/portal/hojas.ts`, tipo *Patient form*). |
+| Overview | Paneles con `Panel` + `TITULO_PEGADO` + `Globo` del dashboard de la app. "Go to" no existe en la app: pasa a **View all →** (el de "View all notifications"). Las listas van con `ShowMore enCaja alPie` como Recent patients: el "Show N more" queda al pie y los tres paneles miden lo mismo. |
+| Questionnaire | Vuelve el menú del paciente a la izquierda (Julián). Más aire: filas de 12 px, grupos separados, cabecera del formulario con línea abajo y "Step n of N" en una pastilla, preguntas a 680 px, pie separado. Con el menú, la lista y el formulario van lado a lado desde `xl`. |
+| Treatment plan | Otra variante (Julián): el visor de documentos de la app a pantalla completa, como `/documents/:id`. Con varias opciones, las **Tabs** de la app (la recomendada con estrella) y una franja con Option, Visits, Total amount y Your estimated portion; Discard / Accept en el pie del visor. |
+| Login | **Pensado para el paciente, sin el dentista (Julián).** El mensaje rota como el PITCH del login de red-clone ("Your visits, one tap away.", "Sign your documents from home.", "Your treatment plan, clearly explained."), con las barras y el aviso de la app. `?v=1`: la paciente en su ciudad y, en cada slide, lo que hizo sale de su punto del globo; las clínicas de Confidentally son puntos que laten y muestran su globo al pasar el mouse. `?v=2`: vitrina con las piezas reales del portal (Appointments con Confirm, Documents con Sign, la PlanCard) sobre el globo tenue. |
+| Link | Build de una sola página (`vite.config.single.ts`, IIFE, imágenes en línea) publicado como Artifact. `sessionStorage` va en try/catch porque en el iframe del Artifact puede no existir. |
+
 ## 5. Para validar
 
 - Botones de planes: el original dice "Accept Case / Discard Case" y Jira "Accept / Discard Treatment Plan".
@@ -148,3 +159,5 @@ Relationships & Billing, el botón Clinical Mode y los lápices de General / Con
 - Home de Figma: los tabs "Next / Next Appointments" de turnos no se trajeron.
 - Qué significa el punto verde junto al especialista en Referral (Figma no lo dice; quedó como "disponible").
 - Treatment plans: Figma muestra montos por plan en la lista; quedó la `PlanCard` de la app (Total amount).
+- Login: elegir entre `?v=1` (globo) y `?v=2` (vitrina). Las clínicas del globo, sus ciudades y cantidades son de ejemplo: confirmar dónde opera Confidentally.
+- PDFs: el texto de los consentimientos del portal (diagnóstico, hallazgos, riesgos) es genérico; el real lo manda la clínica. La clinical note la firma sólo el provider (como la plantilla), aunque el portal la liste como "Pending Signature" del paciente.

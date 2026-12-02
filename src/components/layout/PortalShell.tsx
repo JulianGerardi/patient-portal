@@ -288,14 +288,12 @@ export function PortalShell() {
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   if (!sesion) return <Navigate to="/login" replace />
   /* El detalle de un documento ocupa la pantalla entera, sin el panel (como el visor del original). */
-  const completa = /^\/documents\/.+/.test(pathname)
-  /* Questionnaire va a ancho completo, como el frame de Figma (Platform Design 3684:59647). */
-  const sinPanel = pathname.startsWith('/questionnaires')
+  const completa = /^\/(documents|treatments)\/.+/.test(pathname)
   return (
     <div className="flex min-h-svh flex-col bg-page-background">
       <Topbar />
       <main className="revelar flex-1">
-        {completa ? <Outlet /> : sinPanel ? <div className={CONTENEDOR_PAGINA}><Outlet /></div> : (
+        {completa ? <Outlet /> : (
           <div className={cn(CONTENEDOR_PAGINA, 'flex flex-col gap-5 lg:flex-row')}>
             <PatientPanel />
             <div className="min-w-0 flex-1"><Outlet /></div>

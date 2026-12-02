@@ -4,57 +4,15 @@ import { Ban, FileX, PenLine } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
 import { DocumentViewer } from '@/components/ui/document-viewer'
-import { DocumentSheet } from '@/components/ui/document-sheet'
+import { DocumentHtml } from '@/components/ui/document-html'
+import { hojaDocumento } from '@/components/portal/hojas'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { FirmarDialog } from '@/components/portal/FirmarDialog'
 import { aviso } from '@/components/ui/toaster'
 import { NOMBRE_ESTADO_DOC, TONO_DOCUMENTO } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
-import { CLINICA, fecha, type Documento, type Paciente } from '@/data/portal'
-
-const SECCIONES: Record<string, { t: string; l: string[] }[]> = {
-  'Clinical note': [
-    { t: 'Medical history', l: ['Past medical conditions: patient reports no known medical conditions.', 'Current medications: ibuprofen 400 mg as needed.', 'Known allergies: penicillin (hives).', 'Past surgeries and/or hospitalizations: none reported.'] },
-    { t: 'Findings', l: ['Missing tooth #19. Bone level adequate for implant placement.', 'Generalized mild plaque. No active caries detected.'] },
-    { t: 'Additional notes', l: ['Patient responsibilities were discussed, including daily care, regular maintenance appointments and routine examination of the oral tissues.', 'The patient was discharged to return home in satisfactory condition.'] },
-  ],
-  otro: [
-    { t: 'Purpose', l: ['This document explains the procedure your dentist recommended, the benefits, the risks and the alternatives, including no treatment.'] },
-    { t: 'Your responsibilities', l: ['Attend scheduled appointments and follow the recommended sequence.', 'Tell us about changes in your health, medications or allergies.', 'Communicate concerns or changes in preferences promptly.'] },
-    { t: 'Affirmations', l: ['My questions have been answered and I understand the information above.', 'My goals, timeline and financial considerations have been discussed.'] },
-  ],
-}
-
-/** La hoja de documentos de red-clone (ui/document-sheet) con los datos del documento. */
-function Hoja({ doc, paciente }: { doc: Documento; paciente: Paciente }) {
-  const firmado = doc.estado === 'Signed' && doc.firmado ? fecha(doc.firmado) : null
-  return (
-    <DocumentSheet
-      clinic={{ initials: CLINICA.iniciales, name: CLINICA.nombre, detail: `${CLINICA.sede}\n${CLINICA.direccion}\n${CLINICA.telefono} · ${CLINICA.email}` }}
-      meta={['Created', fecha(doc.creado)]}
-      type={doc.tipo}
-      title={doc.nombre}
-      summary={[
-        { label: 'Patient', value: paciente.nombre },
-        { label: 'Date of birth', value: `${paciente.nacimiento} (${paciente.edad} yrs)` },
-        { label: 'Patient number', value: paciente.numero },
-        { label: 'Provider', value: doc.profesional },
-        { label: 'Date', value: fecha(doc.creado) },
-        { label: 'Location', value: CLINICA.sede },
-      ]}
-      sections={(SECCIONES[doc.tipo] ?? SECCIONES.otro).map((x) => ({
-        title: x.t,
-        content: <ul className="list-disc space-y-1 pl-5">{x.l.map((y) => <li key={y}>{y}</li>)}</ul>,
-      }))}
-      signatures={[
-        { role: 'Patient', name: paciente.nombre, signed: firmado ? { date: firmado, text: paciente.nombre } : undefined },
-        { role: 'Provider', name: doc.profesional, signed: { date: fecha(doc.creado), text: doc.profesional } },
-      ]}
-      footer={`${CLINICA.nombre} · ${doc.nombre} · ${paciente.nombre}`}
-    />
-  )
-}
+import { CLINICA } from '@/data/portal'
 
 export default function DocumentDetail() {
   const { id } = useParams()
@@ -90,7 +48,7 @@ export default function DocumentDetail() {
           </div>
         ) : undefined}
       >
-        <Hoja doc={doc} paciente={paciente} />
+        <DocumentHtml html={hojaDocumento(doc, paciente)} title={doc.nombre} />
       </DocumentViewer>
 
       {firmar && (

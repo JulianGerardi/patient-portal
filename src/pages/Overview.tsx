@@ -12,6 +12,7 @@ import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { ShowMore } from '@/components/ui/show-more'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { aviso } from '@/components/ui/toaster'
+import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
 import { Card, InnerCard, NOMBRE_ESTADO_DOC, TONO_DOCUMENTO } from '@/components/portal/piezas'
@@ -27,20 +28,12 @@ type EstadoCuestionario = 'Pending' | 'In Progress' | 'Completed'
 const CLINICAL: Categoria[] = ['Medication', 'Past surgery and hospitalization', 'Medical conditions', 'Allergies']
 const TONO_TURNO: Record<EstadoTurno, PillTone> = { Proposed: 'warning', Booked: 'info', Cancelled: 'danger', Fulfilled: 'success', Waitlist: 'neutral' }
 
-/** Título de bloque como en PatientDetail: 15px bold, la cuenta en Globo y un atajo opcional a la derecha. */
-function Titulo({ children, n, texto, to }: { children: ReactNode; n?: number; texto?: [string, string]; to?: string }) {
+/** "View all" a la derecha del título del Panel, como "View all notifications" de la campana de red-clone. */
+function VerTodo({ to, label }: { to: string; label: string }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <h2 className="flex items-center gap-2 text-[15px] font-bold text-ink">
-        {children}
-        {n !== undefined && texto && <Globo n={n} texto={texto} sinTooltip />}
-      </h2>
-      {to && (
-        <Link to={to} className="flex items-center gap-1 text-xs font-semibold text-dash-blue hover:underline">
-          Go to <ArrowRight className="size-3.5" />
-        </Link>
-      )}
-    </div>
+    <Link to={to} aria-label={`View all ${label}`} className="flex items-center gap-1 text-[13px] font-semibold text-dash-blue hover:underline">
+      View all <ArrowRight className="size-3.5" />
+    </Link>
   )
 }
 
@@ -120,8 +113,7 @@ export default function Overview() {
         })}
       </div>
 
-      <Card className="flex flex-col gap-4 p-5">
-        <Titulo to="/questionnaires">Questionnaire</Titulo>
+      <Panel title="Questionnaire" controls={<VerTodo to="/questionnaires" label="questionnaires" />} className={TITULO_PEGADO} bodyClassName="pt-0">
         {cuestionarios.length === 0 ? (
           <EmptyState title="No questionnaires pending." className="py-6" />
         ) : (
@@ -149,15 +141,14 @@ export default function Overview() {
             })}
           </div>
         )}
-      </Card>
+      </Panel>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="flex min-w-0 flex-col gap-3 p-4">
-          <Titulo n={turnos.length} texto={['appointment', 'appointments']}>Appointments</Titulo>
+        <Panel title={<>Appointments <Globo n={turnos.length} texto={['appointment', 'appointments']} /></>} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {turnos.length === 0 ? (
             <EmptyState title="No scheduled appointments." className="py-6" />
           ) : (
-            <ShowMore total={turnos.length} limit={3} label="appointments" className="flex flex-col gap-2">
+            <ShowMore total={turnos.length} limit={3} label="appointments" enCaja alPie className="flex flex-col gap-2">
               {(n) => turnos.slice(0, n).map((t) => (
                 <TarjetaTurno
                   key={t.id} tono={TONO_TURNO[t.estado]} etiqueta={t.estado} nombre={t.profesional} motivo={t.motivo}
@@ -176,16 +167,15 @@ export default function Overview() {
               ))}
             </ShowMore>
           )}
-        </Card>
+        </Panel>
 
-        <Card className="flex min-w-0 flex-col gap-3 p-4">
-          <Titulo n={docs.length} texto={['document', 'documents']} to="/documents">Documents</Titulo>
+        <Panel title={<>Documents <Globo n={docs.length} texto={['document', 'documents']} /></>} controls={<VerTodo to="/documents" label="documents" />} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {docs.length === 0 ? (
             <EmptyState title="No documents pending." className="py-6" />
           ) : (
             <>
               {porFirmar > 0 && <Alert title={`${porFirmar} ${porFirmar === 1 ? 'document' : 'documents'} waiting for your review`} />}
-              <ShowMore total={docs.length} limit={4} label="documents" className="flex flex-col gap-2">
+              <ShowMore total={docs.length} limit={4} label="documents" enCaja alPie className="flex flex-col gap-2">
                 {(n) => docs.slice(0, n).map((d) => (
                   <Item
                     key={d.id}
@@ -201,10 +191,9 @@ export default function Overview() {
               </ShowMore>
             </>
           )}
-        </Card>
+        </Panel>
 
-        <Card className="flex min-w-0 flex-col gap-3 p-4">
-          <Titulo n={derivaciones.length} texto={['referral', 'referrals']}>Referral</Titulo>
+        <Panel title={<>Referral <Globo n={derivaciones.length} texto={['referral', 'referrals']} /></>} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {derivaciones.length === 0 ? (
             <EmptyState title="No referrals pending." className="py-6" />
           ) : (
@@ -228,7 +217,7 @@ export default function Overview() {
               ))}
             </div>
           )}
-        </Card>
+        </Panel>
       </div>
 
       {open && (

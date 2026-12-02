@@ -13,9 +13,9 @@ type Avance = { respuestas: Respuestas; pasosHechos: number; enviado: boolean }
 
 function usePortalState() {
   // La sesión sobrevive a un reload para que los links directos funcionen.
-  const [sesion, setSesion] = useState(() => sessionStorage.getItem('pp-sesion') === '1')
-  const [pacienteId, setPacienteId] = useState(() => sessionStorage.getItem('pp-paciente') ?? PACIENTES[0].id)
-  useEffect(() => { sessionStorage.setItem('pp-sesion', sesion ? '1' : '0'); sessionStorage.setItem('pp-paciente', pacienteId) }, [sesion, pacienteId])
+  const [sesion, setSesion] = useState(() => leer('pp-sesion') === '1')
+  const [pacienteId, setPacienteId] = useState(() => leer('pp-paciente') ?? PACIENTES[0].id)
+  useEffect(() => { guardar('pp-sesion', sesion ? '1' : '0'); guardar('pp-paciente', pacienteId) }, [sesion, pacienteId])
   const [turnos, setTurnos] = useState(TURNOS)
   const [documentos, setDocumentos] = useState(DOCUMENTOS)
   const [planes, setPlanes] = useState(PLANES)
@@ -75,6 +75,10 @@ function usePortalState() {
 
 type Portal = ReturnType<typeof usePortalState>
 const Ctx = createContext<Portal | null>(null)
+
+/* Publicado como página (iframe sin origen) no hay sessionStorage: la sesión vale sólo para esa visita. */
+const leer = (k: string) => { try { return sessionStorage.getItem(k) } catch { return null } }
+const guardar = (k: string, v: string) => { try { sessionStorage.setItem(k, v) } catch { /* sin almacenamiento */ } }
 
 export function PortalProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={usePortalState()}>{children}</Ctx.Provider>

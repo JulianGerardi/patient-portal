@@ -152,19 +152,19 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   }
 
   return (
-    <div className="flex flex-col">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-[17px] font-bold text-ink">{q.nombre}</h2>
-          <p className="mt-0.5 text-[13px] text-ink-muted">{q.descripcion}</p>
+    <div className="flex min-h-[460px] flex-col">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-line-soft pb-5">
+        <div className="min-w-0">
+          <h2 className="text-[17px] leading-6 font-bold text-ink">{q.nombre}</h2>
+          <p className="mt-1 text-[13px] text-ink-muted">{q.descripcion}</p>
         </div>
         {/* Sin stepper (Julián, 2026-12-02): sólo dónde está parado. */}
-        {q.pasos.length > 1 && <span className="text-[12px] text-ink-muted">Step {paso + 1} of {q.pasos.length} · <span className="font-semibold text-ink">{q.pasos[paso].nombre}</span></span>}
+        {q.pasos.length > 1 && <span className="rounded-full bg-surface-muted px-3 py-1 text-[12px] leading-5 text-ink-muted">Step {paso + 1} of {q.pasos.length} · <span className="font-semibold text-ink">{q.pasos[paso].nombre}</span></span>}
       </div>
-      <div key={paso} className="mt-6 flex flex-col gap-7 motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]">
+      <div key={paso} className="mt-6 flex max-w-2xl flex-1 flex-col gap-8 motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]">
         {preguntas.map((p) => <PreguntaCampo key={p.id} p={p} valor={resp[p.id]} onChange={(v) => setResp((r) => ({ ...r, [p.id]: v }))} error={intento && !!falta(p)} />)}
       </div>
-      <div className="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-4 [&>button]:flex-1 sm:[&>button]:flex-none">
+      <div className="mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-5 [&>button]:flex-1 sm:[&>button]:flex-none">
         {paso === 0 ? <Button variant="secondary" onClick={onSalir}><X /> Close</Button> : <Button variant="secondary" onClick={() => setPaso((p) => p - 1)}><ArrowLeft /> Return</Button>}
         <Button loading={guardando} onClick={guardar}><Check /> {ultimo ? 'Submit' : 'Save Step'}</Button>
       </div>
@@ -185,7 +185,7 @@ function FilaCuestionario({ q, activo, onElegir }: { q: Cuestionario; activo: bo
     <li data-fluido="" className="relative">
       <button
         type="button" onClick={onElegir} aria-current={activo || undefined}
-        className={cn('flex w-full items-start gap-2.5 rounded-lg p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue', activo && 'bg-dash-count-bg')}
+        className={cn('flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-dash-blue', activo && 'bg-dash-count-bg')}
       >
         <span className={cn('mt-px flex size-7 shrink-0 items-center justify-center rounded-full', estado === 'Completed' ? 'bg-dash-ok-bg text-dash-ok-fg' : 'bg-dash-blue text-white')}>
           {estado === 'Completed' ? <Check className="size-3.5" strokeWidth={3} /> : <Play className="size-3 translate-x-px fill-current" />}
@@ -195,8 +195,8 @@ function FilaCuestionario({ q, activo, onElegir }: { q: Cuestionario; activo: bo
             <span className="truncate text-[13px] font-semibold text-ink">{q.nombre}</span>
             <Pill tone={TONO[estado]} size="sm" className="shrink-0">{estado}</Pill>
           </span>
-          <span className="mt-0.5 block text-[11px] text-ink-muted">{hechos} of {q.pasos.length} steps completed</span>
-          <span className="mt-1.5 block h-[3px] w-full overflow-hidden rounded-full bg-line" role="progressbar" aria-label={`${q.nombre} progress`} aria-valuenow={Math.round((hechos / q.pasos.length) * 100)} aria-valuemin={0} aria-valuemax={100}>
+          <span className="mt-1 block text-[11px] text-ink-muted">{hechos} of {q.pasos.length} steps completed</span>
+          <span className="mt-2 block h-[3px] w-full overflow-hidden rounded-full bg-line" role="progressbar" aria-label={`${q.nombre} progress`} aria-valuenow={Math.round((hechos / q.pasos.length) * 100)} aria-valuemin={0} aria-valuemax={100}>
             <span className={cn('block h-full rounded-full', estado === 'Completed' ? 'bg-dash-ok-fg' : 'bg-dash-blue')} style={{ width: `${(hechos / q.pasos.length) * 100}%` }} />
           </span>
         </span>
@@ -217,10 +217,10 @@ export default function Questionnaires() {
   const grupo = (nombre: Cuestionario['grupo'], vacio: string) => {
     const items = cuestionarios.filter((q) => q.grupo === nombre)
     return (
-      <section className="flex flex-col gap-1">
-        <h2 className="px-2.5 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{nombre}</h2>
-        {items.length === 0 ? <p className="px-2.5 py-3 text-[12px] text-ink-faint">{vacio}</p>
-          : <ul className="flex flex-col gap-0.5">{items.map((q) => <FilaCuestionario key={q.id} q={q} activo={elegido?.id === q.id} onElegir={() => elegir(q.id)} />)}</ul>}
+      <section className="flex flex-col gap-1.5">
+        <h2 className="px-3 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{nombre}</h2>
+        {items.length === 0 ? <p className="px-3 py-3 text-[12px] text-ink-faint">{vacio}</p>
+          : <ul className="flex flex-col gap-1">{items.map((q) => <FilaCuestionario key={q.id} q={q} activo={elegido?.id === q.id} onElegir={() => elegir(q.id)} />)}</ul>}
       </section>
     )
   }
@@ -232,16 +232,16 @@ export default function Questionnaires() {
         <SectionHeader title="Questionnaire" />
         <p className="-mt-1 text-[13px] text-ink-muted">Complete encounter questionnaires for the active session, and keep profile questionnaires updated over time.</p>
       </div>
-      <div className="grid gap-5 lg:grid-cols-[288px_minmax(0,1fr)]">
+      <div className="grid gap-5 xl:grid-cols-[288px_minmax(0,1fr)]">
         {/* Una sola card con los dos grupos y el resalte que se desliza entre filas (lib/movimiento), como los menús de la app. */}
-        <Card className={cn('self-start p-2.5', elegido && 'max-lg:hidden')}>
-          <div ref={lista} {...hover.handlers} className="relative flex flex-col gap-4 py-1.5">
+        <Card className={cn('self-start p-3', elegido && 'max-xl:hidden')}>
+          <div ref={lista} {...hover.handlers} className="relative flex flex-col gap-5 py-2">
             <Deslizador estado={hover.estado} className="rounded-lg bg-surface-muted" />
             {grupo('Encounter', 'Nothing to answer for your next visit.')}
             {grupo('Patient History', 'Your health history is up to date.')}
           </div>
         </Card>
-        <Card className={cn('p-5 sm:p-6', !elegido && 'max-lg:hidden')}>
+        <Card className={cn('p-6', !elegido && 'max-xl:hidden')}>
           {elegido ? <Formulario key={elegido.id} q={elegido} onSalir={() => elegir(null)} /> : (
             <EmptyState title="No Questionnaire Selected" detail="Select a questionnaire from the left panel to complete encounter-specific questions or edit the patient profile forms." className="h-full min-h-[420px]" />
           )}
