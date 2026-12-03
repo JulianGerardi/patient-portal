@@ -12,7 +12,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { BarraAvance, Card, InnerCard, Item, ListaScroll, TarjetaDocumento, TurnoAgenda, AccionesTurno } from '@/components/portal/piezas'
+import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, TarjetaDocumento, TurnoAgenda, AccionesTurno } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { DERIVACIONES, HOY, fecha, type EstadoTurno, type Turno } from '@/data/portal'
@@ -155,23 +155,21 @@ export default function Overview() {
             <EmptyState title="No referrals pending." className="py-6" />
           ) : (
             <ListaScroll label="Referrals">
-              {derivaciones.map((r) => (
-                <Item
-                  key={r.id}
-                  lead={<Avatar initials={inicialesDe(r.especialista)} size={32} />}
-                  nombre={
-                    <>
-                      <span className="flex items-center gap-1.5 text-[12px] leading-4 font-semibold text-ink">
-                        <span className="line-clamp-2">{r.especialista} - {r.especialidad}</span>
-                        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-dash-ok-fg" />
-                      </span>
-                      <span className="block truncate text-[11px] text-ink-muted">{r.deriva}</span>
-                    </>
-                  }
-                  pill={<Pill tone={r.estado === 'Scheduled' ? 'success' : 'warning'} size="sm" className="shrink-0">{r.estado}</Pill>}
-                  detalle={`Expiration Date: ${fecha(r.vence)}`}
-                />
-              ))}
+              {derivaciones.map((r) => {
+                const tono = r.estado === 'Scheduled' ? 'success' : 'warning'
+                return (
+                  <FilaPlegable
+                    key={r.id} tono={tono} titulo={<>{r.especialista} <span aria-hidden className="ml-0.5 inline-block size-1.5 rounded-full bg-dash-ok-fg align-middle" /></>}
+                    lead={<Avatar initials={inicialesDe(r.especialista)} size={32} />}
+                    sub={<span className="truncate">{r.especialidad}</span>}
+                    pill={<Pill tone={tono} size="sm" className="shrink-0">{r.estado}</Pill>}
+                  >
+                    <span><span className="text-ink-muted">Referred by </span>{r.deriva}</span>
+                    <span><span className="text-ink-muted">Sent: </span>{fecha(r.fecha)}</span>
+                    <span><span className="text-ink-muted">Expiration Date: </span>{fecha(r.vence)}</span>
+                  </FilaPlegable>
+                )
+              })}
             </ListaScroll>
           )}
         </Panel>
