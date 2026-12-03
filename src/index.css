@@ -1023,28 +1023,16 @@ body { font-family: var(--font-sans); }
   input, textarea, select { font-size: 16px; }
 }
 
-/* Alto contraste (portal.md, "WCAG"), con "Aumentar contraste" del dispositivo o Display settings: texto a 7:1, bordes sólidos, links subrayados y foco amarillo y negro. */
-[data-alto-contraste] {
-  --color-ink-soft: #18181b; --color-ink-medium: #1f1f23; --color-ink-muted: #2e2e33; --color-ink-faint: #3f3f46; --color-ink-slate: #1e293b;
-  --color-line: #52525b; --color-line-strong: #3f3f46; --color-line-row: #71717a; --color-line-soft: #71717a; --color-line-hair: #71717a;
-  --color-dash-blue: #1d3f8f; --color-dash-ok-fg: #0f5132; --color-dash-bad-fg: #7f1d1d; --color-dash-busy-fg: #0f2f6b;
-  --color-warn-fg: #5c3d00; --color-attn-fg: #6b3200; --color-amber-fg: #4a2d00; --color-purple-fg: #3f1d6b;
-  --color-page-background: #ffffff; --color-surface-muted: #ececef; --color-surface-subtle: #f4f4f5;
+/* Alto contraste (portal.md, "WCAG"), con "Aumentar contraste" del dispositivo: texto a 7:1, bordes sólidos, links subrayados y foco amarillo y negro. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-ink-soft: #18181b; --color-ink-medium: #1f1f23; --color-ink-muted: #2e2e33; --color-ink-faint: #3f3f46; --color-ink-slate: #1e293b;
+    --color-line: #52525b; --color-line-strong: #3f3f46; --color-line-row: #71717a; --color-line-soft: #71717a; --color-line-hair: #71717a;
+    --color-dash-blue: #1d3f8f; --color-dash-ok-fg: #0f5132; --color-dash-bad-fg: #7f1d1d; --color-dash-busy-fg: #0f2f6b;
+    --color-warn-fg: #5c3d00; --color-attn-fg: #6b3200; --color-amber-fg: #4a2d00; --color-purple-fg: #3f1d6b;
+    --color-page-background: #ffffff; --color-surface-muted: #ececef; --color-surface-subtle: #f4f4f5;
+  }
+  .shadow-panel, .shadow-inner-card, .shadow-xs { --tw-shadow: 0 0 0 1.5px #3f3f46; }
+  :is(main, header, [role=dialog]) a[href]:not([role=tab]):not(:has(> svg:only-child)) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  :focus-visible { outline: 3px solid #0a0a0a !important; outline-offset: 2px !important; box-shadow: 0 0 0 6px #fde047 !important; }
 }
-[data-alto-contraste] .shadow-panel, [data-alto-contraste] .shadow-inner-card, [data-alto-contraste] .shadow-xs { --tw-shadow: 0 0 0 1.5px #3f3f46; }
-[data-alto-contraste] :is(main, header, [role=dialog]) a[href]:not([role=tab]):not(:has(> svg:only-child)) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
-[data-alto-contraste] :focus-visible { outline: 3px solid #0a0a0a !important; outline-offset: 2px !important; box-shadow: 0 0 0 6px #fde047 !important; }
-
-/* Texto grande (Display settings › Text size › Large): texto 3 px más grande en todas las pantallas, interlineado 1.5 y objetivos de 44 px. */
-[data-texto-grande] .text-\[9px\], [data-texto-grande] .text-\[10px\] { font-size: 13px; }
-[data-texto-grande] .text-\[11px\] { font-size: 14px; }
-[data-texto-grande] .text-\[12px\], [data-texto-grande] .text-xs { font-size: 15px; }
-[data-texto-grande] .text-\[13px\] { font-size: 16px; }
-[data-texto-grande] .text-\[14px\], [data-texto-grande] .text-sm { font-size: 17px; }
-[data-texto-grande] .text-\[15px\] { font-size: 18px; }
-[data-texto-grande] :is(main, header, [role=dialog], [role=status]) :is(p, li, label, dd, dt) { line-height: 1.5; }
-[data-texto-grande] :is(main, header, [role=dialog], [role=status]) :is(button, a[href], [role=tab], input, select, [role=combobox]):not([role=checkbox]):not([role=radio]):not([data-tabla-scroll] *) { min-height: 44px; }
-[data-texto-grande] :is(main, header, [role=dialog], [role=status]) button:has(> svg:only-child) { min-width: 44px; }
-/* En el celular los botones del banner ya tienen 44 px de toque (TOQUE en NotificationBanner): no se agrandan, si no el título no entra. */
-@media (max-width: 639px) { [data-texto-grande] [role=status] :is(button, a[href]) { min-width: 0 !important; min-height: 0 !important; } }
-

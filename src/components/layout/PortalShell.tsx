@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Archive, ArrowRight, BellDot, Calendar, CheckCheck, ChevronDown, ClipboardList, FileText, Languages, LogOut, Mail, MapPin,
-  IdCard, PanelLeftClose, PanelLeftOpen, PanelTop, Phone, PersonStanding, SlidersHorizontal, type LucideIcon,
+  IdCard, PanelLeftClose, PanelLeftOpen, PanelTop, Phone, PersonStanding, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ANCHO_PAGINA, CAJA_ICONO, CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL } from '@/lib/estilos'
@@ -20,7 +20,6 @@ import {
 import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
 import { aviso } from '@/components/ui/toaster'
-import { AjustesPantalla } from '@/components/portal/AjustesPantalla'
 import { NotificationBanner } from './NotificationBanner'
 
 const BOTON_BARRA = 'relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink'
@@ -82,7 +81,6 @@ function Campana() {
 function Topbar() {
   const navigate = useNavigate()
   const { paciente, salir } = usePortal()
-  const [ajustes, setAjustes] = useState(false)
   return (
     <header className="h-16 shrink-0 border-b border-line-soft bg-surface">
       <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-3 px-4 sm:px-6')}>
@@ -104,31 +102,16 @@ function Topbar() {
               </TooltipTrigger>
               <TooltipContent className="bg-tooltip text-white">Log out</TooltipContent>
             </Tooltip>
-            <div className="ml-1 flex h-[42px] items-center border-l border-line pl-2 sm:pl-3">
-              <DropdownMenu>
-                <DropdownMenuTrigger className="flex items-center gap-2 rounded-md p-1 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue">
-                  <span className="sr-only">Account menu</span>
-                  <span className="flex flex-col items-end text-[11px] leading-[1.25] max-sm:sr-only">
-                    <span className="font-medium text-ink">{paciente.nombre}</span>
-                    <span className="font-semibold text-ink-muted">{paciente.numero}</span>
-                  </span>
-                  <span aria-hidden><Avatar initials={inicialesDe(paciente.nombre)} size={32} /></span>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" collisionPadding={8} className="w-56">
-                  <DropdownMenuLabel className="flex flex-col">
-                    <span className="text-[13px] font-semibold text-ink">{paciente.nombre}</span>
-                    <span className="text-[11px] font-normal text-ink-muted">{paciente.numero}</span>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => setAjustes(true)}><SlidersHorizontal /> Display settings</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => { salir(); navigate('/login') }}><LogOut /> Log out</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+            <div className="ml-1 flex h-[42px] items-center gap-2 border-l border-line pl-3 sm:pl-[18px]">
+              <span className="hidden flex-col items-end text-[11px] leading-[1.25] sm:flex">
+                <span className="font-medium text-ink">{paciente.nombre}</span>
+                <span className="font-semibold text-ink-muted">{paciente.numero}</span>
+              </span>
+              <Avatar initials={inicialesDe(paciente.nombre)} size={32} />
             </div>
           </div>
         </TooltipProvider>
       </div>
-      {ajustes && <AjustesPantalla onClose={() => setAjustes(false)} />}
     </header>
   )
 }
