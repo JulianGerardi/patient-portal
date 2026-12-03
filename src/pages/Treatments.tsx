@@ -13,6 +13,7 @@ import { DocumentViewer } from '@/components/ui/document-viewer'
 import { hojaCaso } from '@/components/portal/hojas'
 import { aviso } from '@/components/ui/toaster'
 import { BarraAvance, Card, InnerCard, SOBRE_HOJA, SectionHeader } from '@/components/portal/piezas'
+import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
 import { Alert } from '@/components/ui/alert'
 import { usePortal } from '@/data/store'
 import { fecha, moneda, type Caso, type Plan } from '@/data/portal'
@@ -25,9 +26,9 @@ const totales = (c: Caso) => {
 }
 
 /** Rótulo chico y valor, como `Dato` de TreatmentPlanList en red-clone. */
-function Dato({ label, valor, icono: Icono }: { label: string; valor: string; icono?: typeof DollarSign }) {
+function Dato({ label, valor, icono: Icono, className }: { label: string; valor: React.ReactNode; icono?: typeof DollarSign; className?: string }) {
   return (
-    <span className="block min-w-0 leading-tight">
+    <span className={cn('block min-w-0 leading-tight', className)}>
       <span className="block text-[11px] whitespace-nowrap text-ink-muted">{label}</span>
       <span className="mt-0.5 flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap text-ink tabular-nums">
         {Icono && <Icono className={ICONO_DATO} aria-hidden />} {valor}
@@ -45,7 +46,7 @@ function Comparar({ casos, actual, onVer, onElegir }: { casos: Caso[]; actual: s
         const t = totales(c), b = totales(base)
         const dif = t.paciente - b.paciente, visitas = c.visitas - base.visitas
         return (
-          <InnerCard key={c.id} className={cn('flex flex-col gap-3 bg-surface p-4', c.id === actual && 'border-dash-blue ring-1 ring-dash-blue')}>
+          <InnerCard key={c.id} className={cn('flex flex-col gap-3 bg-surface p-4', c.id === actual && (c.estado === 'Accepted' ? 'border-dash-ok-fg ring-1 ring-dash-ok-fg' : 'border-dash-blue ring-1 ring-dash-blue'), c.estado === 'Accepted' && `border-l-[3px] ${BARRA_TONOS.success}`)}>
             <div className="flex items-start justify-between gap-2">
               <span className="text-[13px] leading-snug font-semibold text-ink">{c.nombre}</span>
               {c.tipo === 'Recommended' ? <Pill tone="info" size="sm" className="shrink-0 gap-1"><Star className="size-3" /> Recommended</Pill> : <Pill tone="neutral" size="sm" className="shrink-0">Alternative</Pill>}
@@ -178,7 +179,8 @@ export function TreatmentDetail() {
             ? <Alert title={pendientes.length > 1 ? `Review the ${plan.casos.length} options and choose one. Accepting one discards the others.` : 'Read the whole plan before deciding.'} />
             : <Alert tone="neutral" title={caso.estado === 'Accepted' ? 'You accepted this option.' : 'This option was discarded.'}>{caso.estado === 'Accepted' ? 'The consent form was sent to your documents.' : undefined}</Alert>}
           {plan.casos.length > 1 && <Comparar casos={plan.casos} actual={caso.id} onVer={setTab} onElegir={(c) => { setTab(c.id); setDecision({ caso: c, d: 'Accepted' }) }} />}
-          <InnerCard className="grid grid-cols-2 gap-x-6 gap-y-3 bg-surface p-4 sm:grid-cols-4">
+          <InnerCard className="grid grid-cols-2 gap-x-6 gap-y-3 bg-surface p-4 sm:grid-cols-5">
+            <Dato label="Status" valor={<Pill tone={TONO_CASO[caso.estado]} size="sm">{NOMBRE_CASO[caso.estado]}</Pill>} className="max-sm:col-span-2" />
             <Dato label="Option" valor={caso.tipo} icono={caso.tipo === 'Recommended' ? Star : Layers} />
             <Dato label="Visits" valor={`${caso.visitas} · ${caso.procedimientos.length} procedures`} icono={CalendarDays} />
             <Dato label="Total amount" valor={moneda(t.total)} icono={DollarSign} />
