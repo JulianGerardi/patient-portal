@@ -158,13 +158,10 @@ export default function Overview() {
         </Panel>
 
         <Panel title={<>Documents <Globo n={docsVista.length} texto={['document', 'documents']} /></>}
-          controls={<span className="flex items-center gap-3">
-            {docs.length > 0 && <FilterMenu label="Filter documents" size="sm" groups={[
-              { title: 'Status', options: opciones(docs.map((d) => NOMBRE_ESTADO_DOC[d.estado])), value: fDoc, onChange: setFDoc },
-              { title: 'From', options: opciones(docs.map((d) => d.profesional)), value: fDe, onChange: setFDe },
-            ]} />}
-            <VerTodo to="/documents" label="documents" />
-          </span>} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
+          controls={docs.length > 0 && <FilterMenu label="Filter documents" size="sm" groups={[
+            { title: 'Status', options: opciones(docs.map((d) => NOMBRE_ESTADO_DOC[d.estado])), value: fDoc, onChange: setFDoc },
+            { title: 'From', options: opciones(docs.map((d) => d.profesional)), value: fDe, onChange: setFDe },
+          ]} />} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {docs.length === 0 ? (
             <EmptyState title="No documents pending." className="py-6" />
           ) : docsVista.length === 0 ? SIN_RESULTADOS : (
