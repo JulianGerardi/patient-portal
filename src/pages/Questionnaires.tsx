@@ -11,7 +11,7 @@ import { Chip } from '@/components/ui/chip'
 import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
 import { EmptyState } from '@/components/ui/empty-state'
 import { aviso } from '@/components/ui/toaster'
-import { BarraAvance, Card, SectionHeader, Vence, porVencimiento } from '@/components/portal/piezas'
+import { BarraAvance, Card, SectionHeader } from '@/components/portal/piezas'
 import { usePortal, type Respuestas } from '@/data/store'
 import { type Cuestionario, type Pregunta } from '@/data/portal'
 
@@ -185,7 +185,6 @@ function FilaCuestionario({ q, activo, onElegir }: { q: Cuestionario; activo: bo
             <Pill tone={TONO[estado]} size="sm" className="shrink-0">{estado}</Pill>
           </span>
           <span className="mt-1 block text-[11px] text-ink-muted">{hechos} of {q.pasos.length} steps completed</span>
-          {q.vence && estado !== 'Completed' && <Vence fecha={q.vence} className="mt-1" />}
           <span className="mt-2 block"><BarraAvance valor={Math.round((hechos / q.pasos.length) * 100)} label={`${q.nombre} progress`} /></span>
         </span>
       </button>
@@ -209,7 +208,7 @@ export default function Questionnaires() {
   const lista = useRef<HTMLDivElement>(null)
   const hover = useHoverFluido(lista, '[data-fluido]')
   const grupo = (nombre: Cuestionario['grupo'], vacio: string) => {
-    const items = cuestionarios.filter((q) => q.grupo === nombre).sort((a, b) => porVencimiento(a.vence, b.vence))
+    const items = cuestionarios.filter((q) => q.grupo === nombre)
     return (
       <section className="flex flex-col gap-1.5">
         <h2 className="px-3 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{nombre}</h2>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CalendarClock, CalendarDays, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
+import { CalendarDays, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_PANEL } from '@/lib/estilos'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -8,7 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { InnerCard } from '@/components/dashboard/primitives'
 import { PageTitle } from '@/components/ui/page-title'
-import { CLINICA, HOY, fecha, type Documento, type EstadoDocumento, type Turno } from '@/data/portal'
+import { CLINICA, fecha, type Documento, type EstadoDocumento, type Turno } from '@/data/portal'
 
 export { InnerCard } from '@/components/dashboard/primitives'
 
@@ -75,21 +75,6 @@ export function TarjetaDocumento({ d, onAbrir, verVencido }: { d: Documento; onA
     />
   )
 }
-
-/** para cuándo es. A tres días o menos va en ámbar, como el banner de tareas. */
-export function Vence({ fecha: f, className }: { fecha: string; className?: string }) {
-  const dias = Math.round((Date.parse(f) - Date.parse(HOY)) / 864e5)
-  const corta = fecha(f).replace(/, \d{4}$/, '')
-  const texto = dias < 0 ? `Overdue · ${corta}` : dias === 0 ? 'Due today' : dias === 1 ? 'Due tomorrow' : dias <= 7 ? `Due in ${dias} days` : `Due ${corta}`
-  return (
-    <span title={`Due ${fecha(f)}`} className={cn('inline-flex items-center gap-1 text-[11px] font-medium whitespace-nowrap', dias <= 3 ? 'text-attn-fg' : 'text-ink-muted', className)}>
-      <CalendarClock className="size-3.5 shrink-0" aria-hidden /> {texto}
-    </span>
-  )
-}
-
-/** lo que vence antes, primero; lo que no tiene fecha, al final. */
-export const porVencimiento = (a?: string, b?: string) => (a ?? '9999').localeCompare(b ?? '9999')
 
 /* "10:00 - 11:00 AM" → horas de 24 para el .ics (el inicio sin AM/PM toma el del final). */
 function horas(hora: string): [string, string] {
