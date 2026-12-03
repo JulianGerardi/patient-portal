@@ -59,7 +59,7 @@ export default function Overview() {
 
   // Sólo turnos de hoy en adelante y sin Waitlist (CON-3491).
   const turnos = p.turnos.filter((t) => t.fecha >= HOY && t.estado !== 'Waitlist').sort((a, b) => a.fecha.localeCompare(b.fecha))
-  const docs = [...p.documentos].sort((a, b) => ORDEN_DOC[a.estado] - ORDEN_DOC[b.estado] || porVencimiento(a.vence, b.vence) || b.creado.localeCompare(a.creado))
+  const docs = [...p.documentos].sort((a, b) => ORDEN_DOC[a.estado] - ORDEN_DOC[b.estado] || b.creado.localeCompare(a.creado))
   const estadoDe = (id: string): EstadoCuestionario => p.avance(id).enviado ? 'Completed' : p.avance(id).pasosHechos > 0 ? 'In Progress' : 'Pending'
   const cuestionarios = [...p.cuestionarios].sort((a, b) => Number(estadoDe(a.id) === 'Completed') - Number(estadoDe(b.id) === 'Completed') || porVencimiento(a.vence, b.vence))
   const spans = tramos(cuestionarios.length)

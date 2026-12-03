@@ -6,7 +6,7 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { SearchInput } from '@/components/ui/search-input'
 import { EmptyState } from '@/components/ui/empty-state'
-import { NOMBRE_ESTADO_DOC, SectionHeader, TONO_DOCUMENTO, TarjetaDocumento, Vence, porVencimiento } from '@/components/portal/piezas'
+import { NOMBRE_ESTADO_DOC, SectionHeader, TONO_DOCUMENTO, TarjetaDocumento } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
 import { fecha, type Documento } from '@/data/portal'
 
@@ -19,14 +19,11 @@ const COLUMNAS: DataTableColumn<Documento>[] = [
   { key: 'creado', header: 'Created', width: 130, cell: (d) => fecha(d.creado) },
 ]
 
-const VENCE: DataTableColumn<Documento> = { key: 'vence', header: 'Due', width: 140, cell: (d) => (d.estado === 'Pending' && d.vence ? <Vence fecha={d.vence} /> : <span className="text-ink-faint">—</span>) }
-
 export default function Documents() {
   const navigate = useNavigate()
   const { documentos } = usePortal()
   /* Lo que espera firma va primero; después, lo más nuevo. */
-  const filas = [...documentos].sort((a, b) => Number(b.estado === 'Pending') - Number(a.estado === 'Pending') || porVencimiento(a.vence, b.vence) || b.creado.localeCompare(a.creado))
-  const columnas = [...COLUMNAS.slice(0, 4), VENCE, ...COLUMNAS.slice(4)]
+  const filas = [...documentos].sort((a, b) => Number(b.estado === 'Pending') - Number(a.estado === 'Pending') || b.creado.localeCompare(a.creado))
   const abrir = (d: Documento) => navigate(`/documents/${d.id}`)
   const [q, setQ] = useState('')
   const coincide = (d: Documento, t: string) => d.nombre.toLowerCase().includes(t.toLowerCase())
@@ -45,7 +42,7 @@ export default function Documents() {
       <div className="max-sm:hidden">
       <DataTable
         ariaLabel="Documents"
-        columns={columnas}
+        columns={COLUMNAS}
         rows={filas}
         rowKey={(d) => d.id}
         rowLabel={(d) => d.nombre}

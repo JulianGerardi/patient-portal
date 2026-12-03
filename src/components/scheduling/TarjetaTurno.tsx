@@ -62,7 +62,7 @@ export function TarjetaTurno({
       <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink">
         <MapPin className={ICONO_DATO} /> <span className="truncate">{lugar}</span>
       </p>
-      {acciones && <div className="mt-2 flex items-center justify-end gap-2">{acciones}</div>}
+      {acciones && <div className="mt-2 flex flex-wrap items-center justify-end gap-2">{acciones}</div>}
     </InnerCard>
   )
 }

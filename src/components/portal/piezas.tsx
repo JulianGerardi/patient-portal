@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
-import { CalendarClock, CalendarPlus, FileText, Navigation } from 'lucide-react'
+import { CalendarClock, CalendarDays, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_PANEL } from '@/lib/estilos'
 import { Pill, type PillTone } from '@/components/ui/pill'
-import { Button, buttonClasses } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { InnerCard } from '@/components/dashboard/primitives'
 import { PageTitle } from '@/components/ui/page-title'
 import { CLINICA, HOY, fecha, type Documento, type EstadoDocumento, type Turno } from '@/data/portal'
@@ -66,7 +68,7 @@ export function TarjetaDocumento({ d, onAbrir, verVencido }: { d: Documento; onA
       lead={<span className={cn(CAJA_ICONO, 'size-8')}><FileText className="size-4" /></span>}
       nombre={<span className="line-clamp-2 text-[12px] leading-4 font-semibold text-ink">{d.nombre}</span>}
       pill={<Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>}
-      detalle={d.estado === 'Pending' && d.vence ? <Vence fecha={d.vence} /> : `Assigned: ${fecha(d.creado)}`}
+      detalle={`Assigned: ${fecha(d.creado)}`}
       accion={d.estado === 'Expired'
         ? verVencido && <Button size="sm" variant="secondary" onClick={onAbrir}>View</Button>
         : <Button size="sm" onClick={onAbrir}>{d.estado === 'Pending' ? 'Sign' : 'Review'}</Button>}
@@ -114,15 +116,44 @@ function bajarIcs(t: Turno) {
   URL.revokeObjectURL(a.href)
 }
 
-/** agendarlo en el calendario del teléfono y abrir el mapa hasta la clínica. */
-export function AccionesTurno({ t }: { t: Turno }) {
+/** Un ícono con tooltip que abre las opciones (calendario o mapa). */
+function MenuTurno({ icono: Icono, label, children }: { icono: LucideIcon; label: string; children: ReactNode }) {
   return (
-    <span className="mr-auto flex gap-1">
-      <Button variant="secondary" size="sm" iconOnly aria-label="Add to calendar" title="Add to calendar" onClick={() => bajarIcs(t)}><CalendarPlus /></Button>
-      <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CLINICA.direccion)}`} target="_blank" rel="noreferrer"
-        aria-label="Get directions" title="Get directions" className={buttonClasses({ variant: 'secondary', size: 'sm', iconOnly: true })}>
-        <Navigation />
-      </a>
-    </span>
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <Button variant="secondary" size="sm" iconOnly aria-label={label}><Icono /></Button>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent className="bg-tooltip text-white">{label}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="start" collisionPadding={8} className="min-w-52 [&_[role=menuitem]]:whitespace-nowrap">{children}</DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/** Agendar el turno (Google Calendar, o .ics para Apple Calendar y Outlook) y abrir la clínica en Google Maps o Apple Maps. */
+export function AccionesTurno({ t }: { t: Turno }) {
+  const dia = t.fecha.replaceAll('-', '')
+  const [ini, fin] = horas(t.hora)
+  const google = `https://calendar.google.com/calendar/render?${new URLSearchParams({
+    action: 'TEMPLATE', text: `${t.motivo} · ${CLINICA.nombre}`, dates: `${dia}T${ini}/${dia}T${fin}`,
+    details: `With ${t.profesional}`, location: CLINICA.direccion, ctz: 'America/Los_Angeles',
+  })}`
+  const dir = encodeURIComponent(CLINICA.direccion)
+  return (
+    <TooltipProvider delayDuration={150}>
+      <span className="mr-auto flex gap-1">
+        <MenuTurno icono={CalendarPlus} label="Add to calendar">
+          <DropdownMenuItem asChild><a href={google} target="_blank" rel="noreferrer"><CalendarDays /> Google Calendar</a></DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => bajarIcs(t)}><Download /> Apple Calendar / Outlook</DropdownMenuItem>
+        </MenuTurno>
+        <MenuTurno icono={MapPin} label="Open in Maps">
+          <DropdownMenuItem asChild><a href={`https://www.google.com/maps/search/?api=1&query=${dir}`} target="_blank" rel="noreferrer"><MapIcon /> Google Maps</a></DropdownMenuItem>
+          <DropdownMenuItem asChild><a href={`https://maps.apple.com/?q=${dir}`} target="_blank" rel="noreferrer"><Navigation /> Apple Maps</a></DropdownMenuItem>
+        </MenuTurno>
+      </span>
+    </TooltipProvider>
   )
 }
