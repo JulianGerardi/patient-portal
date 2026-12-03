@@ -63,7 +63,7 @@ function Comparar({ casos, actual, onVer, onElegir }: { casos: Caso[]; actual: s
             )}
             <div className="mt-auto flex gap-2 [&>button]:flex-1">
               <Button variant="secondary" size="sm" onClick={() => onVer(c.id)}>{c.id === actual ? 'Viewing below' : 'View details'}</Button>
-              {c.estado === 'Pending' && <Button size="sm" onClick={() => onElegir(c)}>Choose</Button>}
+              {c.estado === 'Pending' && <Button size="sm" onClick={() => onElegir(c)}><Check /> Accept</Button>}
             </div>
           </InnerCard>
         )
@@ -175,9 +175,7 @@ export function TreatmentDetail() {
         ) : undefined}
       >
         <div className={SOBRE_HOJA}>
-          {caso.estado === 'Pending'
-            ? <Alert title={pendientes.length > 1 ? `Review the ${plan.casos.length} options and choose one. Accepting one discards the others.` : 'Read the whole plan before deciding.'} />
-            : <Alert tone="neutral" title={caso.estado === 'Accepted' ? 'You accepted this option.' : 'This option was discarded.'}>{caso.estado === 'Accepted' ? 'The consent form was sent to your documents.' : undefined}</Alert>}
+          {caso.estado === 'Pending' && <Alert title={pendientes.length > 1 ? `Review the ${plan.casos.length} options and choose one. Accepting one discards the others.` : 'Read the whole plan before deciding.'} />}
           {plan.casos.length > 1 && <Comparar casos={plan.casos} actual={caso.id} onVer={setTab} onElegir={(c) => { setTab(c.id); setDecision({ caso: c, d: 'Accepted' }) }} />}
           <InnerCard className="grid grid-cols-2 gap-x-6 gap-y-3 bg-surface p-4 sm:grid-cols-5">
             <Dato label="Status" valor={<Pill tone={TONO_CASO[caso.estado]} size="sm">{NOMBRE_CASO[caso.estado]}</Pill>} className="max-sm:col-span-2" />
@@ -200,9 +198,7 @@ export function TreatmentDetail() {
           onConfirm={() => {
             decidirCaso(plan.id, decision.caso.id, decision.d)
             aviso.ok(decision.d === 'Accepted'
-              ? otras.length > 0
-                ? 'The treatment plan has been successfully accepted. The other options were discarded, and the consent forms have been sent for your review.'
-                : 'The treatment plan has been successfully accepted. The consent form has been sent for your review.'
+              ? { titulo: 'You accepted this option.', texto: otras.length > 0 ? 'The other options were discarded. The consent form was sent to your documents.' : 'The consent form was sent to your documents.' }
               : ultimoPendiente
                 ? 'Treatment plan discarded. All treatment decisions are now complete, consent forms have been sent for your review.'
                 : 'Treatment plan discarded.')
