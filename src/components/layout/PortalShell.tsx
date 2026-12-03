@@ -21,6 +21,7 @@ import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
 import { aviso } from '@/components/ui/toaster'
 import { NotificationBanner } from './NotificationBanner'
+import { MarcaConfidentally } from '@/components/portal/MarcaConfidentally'
 
 const BOTON_BARRA = 'relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink'
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
@@ -190,7 +191,7 @@ function PatientPanel() {
 
   return (
     <TooltipProvider delayDuration={150}>
-    <aside data-alterno={alterno || undefined} className={cn('panel-paciente', TARJETA_PANEL, 'w-full p-4 lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
+    <aside data-alterno={alterno || undefined} className={cn('panel-paciente', TARJETA_PANEL, 'w-full p-4 lg:flex lg:flex-col lg:shrink-0 lg:self-stretch lg:transition-[width,padding] lg:duration-(--duracion-lenta) lg:ease-fluido', colapsado ? 'lg:w-[60px] lg:p-2' : 'lg:w-[218px]')}>
       <button
         type="button"
         onClick={() => { setAlterno(true); alternar() }}
@@ -279,6 +280,7 @@ function PatientPanel() {
         <InfoBlock title="General" items={general} />
         <InfoBlock title="Contact" items={contacto} />
       </div>
+      <MarcaConfidentally tono="tenue" className={cn('pointer-events-none hidden w-32 shrink-0 lg:mt-auto lg:block lg:pt-8', colapsado && 'lg:hidden')} />
     </aside>
     </TooltipProvider>
   )
