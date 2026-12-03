@@ -8,13 +8,11 @@ import { Pill, type PillTone } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
-import { ShowMore } from '@/components/ui/show-more'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
-import { TarjetaTurno } from '@/components/scheduling/TarjetaTurno'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { BarraAvance, Card, InnerCard, Item, TarjetaDocumento, AccionesTurno } from '@/components/portal/piezas'
+import { BarraAvance, Card, InnerCard, Item, ListaScroll, TarjetaDocumento, TurnoAgenda, AccionesTurno } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { DERIVACIONES, HOY, fecha, type EstadoTurno, type Turno } from '@/data/portal'
@@ -121,11 +119,10 @@ export default function Overview() {
           {turnos.length === 0 ? (
             <EmptyState title="No scheduled appointments." className="py-6" />
           ) : (
-            <ShowMore total={turnos.length} limit={3} label="appointments" enCaja alPie className="flex flex-col gap-2">
-              {(n) => turnos.slice(0, n).map((t) => (
-                <TarjetaTurno
-                  key={t.id} tono={TONO_TURNO[t.estado]} etiqueta={t.estado} nombre={t.profesional} motivo={t.motivo}
-                  cuando={`${fecha(t.fecha)} · ${t.hora}`} lugar={t.lugar}
+            <ListaScroll label="Appointments">
+              {turnos.map((t) => (
+                <TurnoAgenda
+                  key={t.id} t={t} tono={TONO_TURNO[t.estado]}
                   acciones={(t.estado === 'Proposed' || t.estado === 'Booked') && (
                     <>
                       <AccionesTurno t={t} />
@@ -139,7 +136,7 @@ export default function Overview() {
                   )}
                 />
               ))}
-            </ShowMore>
+            </ListaScroll>
           )}
         </Panel>
 
@@ -147,13 +144,9 @@ export default function Overview() {
           {docs.length === 0 ? (
             <EmptyState title="No documents pending." className="py-6" />
           ) : (
-            <>
-              <ShowMore total={docs.length} limit={4} label="documents" enCaja alPie className="flex flex-col gap-2">
-                {(n) => docs.slice(0, n).map((d) => (
-                  <TarjetaDocumento key={d.id} d={d} onAbrir={() => navigate(`/documents/${d.id}`)} />
-                ))}
-              </ShowMore>
-            </>
+            <ListaScroll label="Documents">
+              {docs.map((d) => <TarjetaDocumento key={d.id} d={d} onAbrir={() => navigate(`/documents/${d.id}`)} />)}
+            </ListaScroll>
           )}
         </Panel>
 
@@ -161,7 +154,7 @@ export default function Overview() {
           {derivaciones.length === 0 ? (
             <EmptyState title="No referrals pending." className="py-6" />
           ) : (
-            <div className="flex flex-col gap-2">
+            <ListaScroll label="Referrals">
               {derivaciones.map((r) => (
                 <Item
                   key={r.id}
@@ -179,7 +172,7 @@ export default function Overview() {
                   detalle={`Expiration Date: ${fecha(r.vence)}`}
                 />
               ))}
-            </div>
+            </ListaScroll>
           )}
         </Panel>
       </div>

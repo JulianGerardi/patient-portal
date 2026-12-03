@@ -59,6 +59,10 @@ export const TURNOS: Turno[] = [
   { id: 't3', paciente: 'liseth', motivo: 'Comprehensive exam', fecha: '2026-11-12', hora: '11:54 AM - 12:30 PM', profesional: 'Dr. Elena Martinez', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Fulfilled' },
   { id: 't4', paciente: 'liseth', motivo: 'Follow-up', fecha: '2026-10-02', hora: '3:00 - 3:30 PM', profesional: 'Dr. Salgado', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Cancelled' },
   { id: 't6', paciente: 'liseth', motivo: 'Whitening', fecha: '2026-12-21', hora: '2:00 - 3:00 PM', profesional: 'Dr. Emily Chen', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Waitlist' },
+  { id: 't7', paciente: 'liseth', motivo: 'Crown preparation #19', fecha: '2027-01-28', hora: '8:30 - 10:00 AM', profesional: 'Dr. Elena Martinez', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Booked' },
+  { id: 't8', paciente: 'liseth', motivo: 'Implant placement', fecha: '2027-02-11', hora: '1:00 - 2:30 PM', profesional: 'Dr. Paul Navarro', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Proposed' },
+  { id: 't9', paciente: 'liseth', motivo: 'Periodontal maintenance', fecha: '2027-03-03', hora: '10:30 - 11:15 AM', profesional: 'Dr. Emily Chen', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Booked' },
+  { id: 't10', paciente: 'liseth', motivo: 'Post-op check', fecha: '2027-03-25', hora: '4:00 - 4:20 PM', profesional: 'Dr. Paul Navarro', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Booked' },
   { id: 't5', paciente: 'mateo', motivo: 'Pediatric check-up', fecha: '2026-12-18', hora: '4:00 - 4:30 PM', profesional: 'Dr. Emily Chen', lugar: 'Los Angeles · 789 N Sunrise Street', estado: 'Proposed' },
 ]
 
@@ -276,6 +280,9 @@ export type Derivacion = { id: string; paciente: string; especialista: string; e
 
 export const DERIVACIONES: Derivacion[] = [
   { id: 'r1', paciente: 'liseth', especialista: 'Dr. Paul Navarro', especialidad: 'Oral Surgery', deriva: 'Dr. Elena Martinez', fecha: '2026-11-20', vence: '2027-03-12', estado: 'Requested' },
+  { id: 'r2', paciente: 'liseth', especialista: 'Dr. Laura Kim', especialidad: 'Periodontics', deriva: 'Dr. Emily Chen', fecha: '2026-10-05', vence: '2027-04-05', estado: 'Scheduled' },
+  { id: 'r3', paciente: 'liseth', especialista: 'Dr. Marco Ruiz', especialidad: 'Endodontics', deriva: 'Dr. Elena Martinez', fecha: '2026-11-28', vence: '2027-05-28', estado: 'Requested' },
+  { id: 'r4', paciente: 'liseth', especialista: 'Dr. Sofia Patel', especialidad: 'Orthodontics', deriva: 'Dr. Salgado', fecha: '2026-09-14', vence: '2027-03-14', estado: 'Scheduled' },
 ]
 
 export const moneda = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })

@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { CalendarDays, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
+import { useId, useState, type ReactNode } from 'react'
+import { CalendarDays, ChevronDown, Clock, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_PANEL } from '@/lib/estilos'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -8,9 +8,50 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { InnerCard } from '@/components/dashboard/primitives'
 import { PageTitle } from '@/components/ui/page-title'
+import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
 import { CLINICA, fecha, type Documento, type EstadoDocumento, type Turno } from '@/data/portal'
 
 export { InnerCard } from '@/components/dashboard/primitives'
+
+/** La lista de un panel del Overview: scroll interno en vez de Show more (portal.md, "Overview"). */
+export function ListaScroll({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="region" aria-label={label} tabIndex={0} className="-m-1 grid max-h-[26rem] content-start gap-2 overflow-y-auto overscroll-contain rounded-lg p-1 [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-dash-blue">
+      {children}
+    </div>
+  )
+}
+
+/** Un turno de la agenda colapsada: fecha, motivo, hora y estado; al abrirlo, profesional, lugar y acciones (portal.md, "Overview"). */
+export function TurnoAgenda({ t, tono, acciones }: { t: Turno; tono: PillTone; acciones?: ReactNode }) {
+  const [abierto, setAbierto] = useState(false)
+  const id = useId()
+  const dia = new Date(`${t.fecha}T00:00`)
+  return (
+    <InnerCard className={cn('border-l-[3px]', BARRA_TONOS[tono])}>
+      <button type="button" aria-expanded={abierto} aria-controls={id} onClick={() => setAbierto((v) => !v)}
+        className="flex w-full items-center gap-2.5 rounded-lg p-2.5 text-left focus-visible:outline-2 focus-visible:outline-dash-blue">
+        <span className="flex w-9 shrink-0 flex-col items-center rounded-md bg-surface-muted py-1 leading-none">
+          <span className="text-[9px] font-semibold text-ink-muted uppercase">{dia.toLocaleString('en-US', { month: 'short' })}</span>
+          <span className="mt-0.5 text-[15px] font-bold text-ink">{dia.getDate()}</span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-xs font-semibold text-ink">{t.motivo}</span>
+          <span className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-muted"><Clock className="size-3 shrink-0" /><span className="truncate">{t.hora}</span></span>
+        </span>
+        <Pill tone={tono} size="sm" className="shrink-0">{t.estado}</Pill>
+        <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-ink-muted transition-transform', abierto && 'rotate-180')} />
+      </button>
+      {abierto && (
+        <div id={id} className="flex flex-col gap-1 border-t border-line-soft px-2.5 pt-2 pb-2.5 text-[11px] text-ink">
+          <span className="font-medium">{t.profesional}</span>
+          <span className="flex items-center gap-1.5 text-ink-muted"><MapPin className="size-3 shrink-0" /><span className="truncate">{t.lugar}</span></span>
+          {acciones && <div className="mt-1.5 flex flex-wrap items-center justify-end gap-2">{acciones}</div>}
+        </div>
+      )}
+    </InnerCard>
+  )
+}
 
 /* El Card de PatientDetail de red-clone: panel blanco con sombra. */
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
