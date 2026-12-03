@@ -38,17 +38,6 @@ function VerTodo({ to, label }: { to: string; label: string }) {
 
 const TONO_CUESTIONARIO: Record<EstadoCuestionario, PillTone> = { Pending: 'warning', 'In Progress': 'info', Completed: 'success' }
 
-/** Filas de 2 y de 3 como en Figma (5 → 2 + 3, 4 → 2 + 2): el tramo de grilla (de 6) de cada tarjeta. */
-function tramos(n: number): string[] {
-  const filas: number[] = []
-  for (let k = n; k > 0;) {
-    if (k === 4) { filas.push(2, 2); break }
-    if (k <= 2) { filas.push(k); break }
-    filas.push(3); k -= 3
-  }
-  return filas.sort((a, b) => a - b).flatMap((f) => Array(f).fill(f === 1 ? 'lg:col-span-6' : f === 2 ? 'lg:col-span-3' : 'lg:col-span-2'))
-}
-
 const ORDEN_DOC = { Pending: 0, Signed: 1, Rejected: 2, Expired: 3 } as const
 
 export default function Overview() {
@@ -62,7 +51,6 @@ export default function Overview() {
   const docs = [...p.documentos].sort((a, b) => ORDEN_DOC[a.estado] - ORDEN_DOC[b.estado] || b.creado.localeCompare(a.creado))
   const estadoDe = (id: string): EstadoCuestionario => p.avance(id).enviado ? 'Completed' : p.avance(id).pasosHechos > 0 ? 'In Progress' : 'Pending'
   const cuestionarios = [...p.cuestionarios].sort((a, b) => Number(estadoDe(a.id) === 'Completed') - Number(estadoDe(b.id) === 'Completed'))
-  const spans = tramos(cuestionarios.length)
   const derivaciones = DERIVACIONES.filter((d) => d.paciente === p.paciente.id)
 
   return (
@@ -98,12 +86,12 @@ export default function Overview() {
         {cuestionarios.length === 0 ? (
           <EmptyState title="No questionnaires pending." className="py-6" />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-            {cuestionarios.map((q, i) => {
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {cuestionarios.map((q) => {
               const estado = estadoDe(q.id)
               const hechos = estado === 'Completed' ? q.pasos.length : p.avance(q.id).pasosHechos
               return (
-                <InnerCard key={q.id} className={cn('flex flex-col gap-2 p-3', spans[i])}>
+                <InnerCard key={q.id} className="flex flex-col gap-2 p-3">
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-[12px] leading-4 font-semibold text-ink">{q.nombre}</span>
                     <Pill tone={TONO_CUESTIONARIO[estado]} size="sm" className="shrink-0">{estado}</Pill>

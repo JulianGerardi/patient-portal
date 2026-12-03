@@ -124,7 +124,7 @@ Design (3751:76505, Home 3908:62011 · 3817:862863 · 3675:61181 · 3862:234839,
 
 | Tema | Rediseño |
 | --- | --- |
-| Home | Questionnaire en grilla de 2 + 3 (InnerCard con estado, tiempo estimado o "x of y steps completed" y Start / Continue / View; los completos al final). Documents con todos los estados, Alert "{n} documents waiting for your review", Sign / Review. Referral con especialista, quién deriva y "Expiration Date". Vacíos con los textos de Figma. El turno Proposed dice "Confirm". |
+| Home | Questionnaire en cards de igual ancho (2 columnas, 3 desde 1280 px, para que barra, texto y botón no se separen en pantallas anchas; InnerCard con estado, tiempo estimado o "x of y steps completed" y Start / Continue / View; los completos al final). Documents con todos los estados, Alert "{n} documents waiting for your review", Sign / Review. Referral con especialista, quién deriva y "Expiration Date". En las cards de Documents y Referral el dato ("Assigned: …", "Expiration Date: …") va debajo del título y la pill junto al botón. Vacíos con los textos de Figma. El turno Proposed dice "Confirm". |
 | Documentos | Nuevo estado **Expired** (rojo, sin acción; el detalle avisa que ya no se puede firmar). |
 | Firmar | **Julián: como en la app.** `components/portal/FirmarDialog.tsx` es el "Login to sign document" de red-clone (email + contraseña); sin lienzo para dibujar la firma. |
 | Treatment plans | **Julián: como Treatment plans de la app.** La lista usa la `PlanCard` de red-clone (avatar, estado, banda gris con barra de avance, Presented on / Total amount), no la lista de Figma. El detalle va con Tabs por opción y el documento "Dental Treatment Plan & Informed Consent" en `DocumentSheet`, Discard / Accept abajo. |

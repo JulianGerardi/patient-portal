@@ -46,14 +46,16 @@ export function BarraAvance({ valor, label }: { valor: number; label: string }) 
 /** La tarjeta de cada ítem de Documents y Referral (Figma Home 3908:62011): card interna con ícono o avatar, pill y acción. */
 export function Item({ lead, nombre, pill, detalle, accion }: { lead: ReactNode; nombre: ReactNode; pill: ReactNode; detalle: ReactNode; accion?: ReactNode }) {
   return (
-    <InnerCard className="flex flex-col gap-2 p-3">
+    <InnerCard className="flex flex-col gap-3 p-3">
       <div className="flex items-start gap-2.5">
         {lead}
-        <span className="min-w-0 flex-1">{nombre}</span>
-        {pill}
+        <span className="min-w-0 flex-1">
+          {nombre}
+          <span className="mt-1 block text-[11px] text-ink-muted">{detalle}</span>
+        </span>
       </div>
-      <div className="flex items-end justify-between gap-2">
-        <span className="text-[11px] text-ink-muted">{detalle}</span>
+      <div className="flex items-center justify-between gap-2">
+        {pill}
         {accion}
       </div>
     </InnerCard>
