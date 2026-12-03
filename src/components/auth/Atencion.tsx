@@ -1,11 +1,12 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { Check, UserRound } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO } from '@/lib/estilos'
 import { Globo } from '@/components/ui/globo'
 import { NOTIFICACIONES, haceCuanto } from '@/data/notificaciones'
+import { MarcaConfidentally } from '@/components/portal/MarcaConfidentally'
 
-/* La ilustración del login (Julián, 2026-12-02): el perfil del paciente en el medio; los avisos entran de arriba y de
+/* La ilustración del login (Julián, 2026-12-02): en el medio, el perfil con la C de Confidentally; los avisos entran de arriba y de
    abajo y se guardan en él; cuando llegan todos, el perfil queda en verde con el tick. Ver design-reference/portal.md, "Login". */
 
 function useMovimiento() {
@@ -106,8 +107,8 @@ function Perfil({ llegaron }: { llegaron: number }) {
     <span className="absolute top-1/2 left-1/2 z-10 size-24 -translate-1/2">
       <span key={String(listo)} className={cn('at-pulso absolute inset-0 rounded-full', listo ? 'bg-dash-ok-fg/30' : 'bg-dash-blue/25')} />
       <span key={llegaron} className={cn('relative flex size-full items-center justify-center rounded-full text-white ring-4 ring-surface transition-colors duration-500',
-        listo ? 'bg-dash-ok-fg shadow-[0_12px_28px_rgb(26_128_77/0.32)]' : 'bg-dash-blue shadow-[0_12px_28px_rgb(29_86_188/0.32)]', llegaron > 0 && 'at-traga')}>
-        {listo ? <Check className="size-11" strokeWidth={2.5} /> : <UserRound className="size-11" />}
+        listo ? 'bg-dash-ok-fg shadow-[0_12px_28px_rgb(26_128_77/0.32)]' : 'bg-surface shadow-[0_12px_28px_rgb(29_86_188/0.32)]', llegaron > 0 && 'at-traga')}>
+        {listo ? <Check className="size-11" strokeWidth={2.5} /> : <MarcaConfidentally className="size-14" />}
       </span>
       {!listo && <span className="absolute top-0 right-0"><Globo n={llegaron} texto={['notification', 'notifications']} aviso sinTooltip className="h-6 min-w-6 px-1.5 text-[13px] ring-2 ring-surface" /></span>}
     </span>
