@@ -104,13 +104,13 @@ function useVuelta(anima: boolean) {
 function Perfil({ llegaron }: { llegaron: number }) {
   const listo = llegaron === AVISOS.length
   return (
-    <span className="absolute top-1/2 left-1/2 z-10 size-24 -translate-1/2">
+    <span className="absolute top-1/2 left-1/2 z-10 size-32 -translate-1/2">
       <span key={String(listo)} className={cn('at-pulso absolute inset-0 rounded-full', listo ? 'bg-dash-ok-fg/30' : 'bg-dash-blue/25')} />
       <span key={llegaron} className={cn('relative flex size-full items-center justify-center rounded-full text-white ring-4 ring-surface transition-colors duration-500',
         listo ? 'bg-dash-ok-fg shadow-[0_12px_28px_rgb(26_128_77/0.32)]' : 'bg-surface shadow-[0_12px_28px_rgb(29_86_188/0.32)]', llegaron > 0 && 'at-traga')}>
-        {listo ? <Check className="size-11" strokeWidth={2.5} /> : <MarcaConfidentally className="size-14" />}
+        {listo ? <Check className="size-14" strokeWidth={2.5} /> : <MarcaConfidentally className="size-20" />}
       </span>
-      {!listo && <span className="absolute top-0 right-0"><Globo n={llegaron} texto={['notification', 'notifications']} aviso sinTooltip className="h-6 min-w-6 px-1.5 text-[13px] ring-2 ring-surface" /></span>}
+      {!listo && <span className="absolute top-0.5 right-0.5"><Globo n={llegaron} texto={['notification', 'notifications']} aviso sinTooltip className="h-8 min-w-8 px-2 text-[16px] ring-[3px] ring-surface" /></span>}
     </span>
   )
 }
