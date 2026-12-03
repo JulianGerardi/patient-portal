@@ -44,7 +44,8 @@ export const filterTriggerClasses = (size: keyof typeof TAMANO = 'md', aplicado 
   aplicado ? SELECCIONADO : 'data-[state=open]:border-dash-blue border-line bg-surface text-ink hover:bg-surface-muted',
 )
 
-/* El botón del filtro. Solo, sin menú, sirve para los filtros que todavía no filtran. */
+/* El botón del filtro. Solo, sin menú, sirve para los filtros que todavía no filtran. Aplicado, el nombre arranca con lo
+   visible, "Filter 1" (2.5.3, portal.md "WCAG"). */
 export const FilterTrigger = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & {
   /** Cuántos filtros hay aplicados; con 1 o más el botón se pinta de azul. */
   count?: number
@@ -55,7 +56,7 @@ export const FilterTrigger = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<
   <button
     ref={ref}
     type="button"
-    aria-label={count ? `${label} (${count} applied)` : label}
+    aria-label={count ? `Filter ${count} applied${label.replace(/^Filter\s*/i, '').replace(/^(?=.)/, ' to ')}` : label}
     className={cn(filterTriggerClasses(size, count > 0), className)}
     {...props}
   >

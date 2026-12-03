@@ -12,7 +12,8 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, TarjetaDocumento, TurnoAgenda, AccionesTurno, usePlegables } from '@/components/portal/piezas'
+import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, AccionesTurno } from '@/components/portal/piezas'
+import { FilterMenu } from '@/components/ui/filter-menu'
 import { usePortal } from '@/data/store'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { DERIVACIONES, HOY, fecha, type EstadoTurno, type Turno } from '@/data/portal'
@@ -38,6 +39,11 @@ const TONO_CUESTIONARIO: Record<EstadoCuestionario, PillTone> = { Pending: 'warn
 
 const ORDEN_DOC = { Pending: 0, Signed: 1, Rejected: 2, Expired: 3 } as const
 
+/* Filtros de los paneles (FilterMenu de la app, portal.md "Overview"): opciones con cuántas hay, sin elegir nada pasa todo. */
+const opciones = (vals: string[]) => [...new Set(vals)].map((value) => ({ value, count: vals.filter((v) => v === value).length }))
+const pasa = (elegidos: string[], v: string) => elegidos.length === 0 || elegidos.includes(v)
+const SIN_RESULTADOS = <EmptyState title="No results match your filters" className="py-6" />
+
 export default function Overview() {
   const navigate = useNavigate()
   const p = usePortal()
@@ -50,8 +56,12 @@ export default function Overview() {
   const estadoDe = (id: string): EstadoCuestionario => p.avance(id).enviado ? 'Completed' : p.avance(id).pasosHechos > 0 ? 'In Progress' : 'Pending'
   const cuestionarios = [...p.cuestionarios].sort((a, b) => Number(estadoDe(a.id) === 'Completed') - Number(estadoDe(b.id) === 'Completed'))
   const derivaciones = DERIVACIONES.filter((d) => d.paciente === p.paciente.id)
-  const agenda = usePlegables(turnos.map((t) => t.id))
-  const refs = usePlegables(derivaciones.map((d) => d.id))
+  const [fTurno, setFTurno] = useState<string[]>([]), [fProf, setFProf] = useState<string[]>([])
+  const [fDoc, setFDoc] = useState<string[]>([]), [fDe, setFDe] = useState<string[]>([])
+  const [fRef, setFRef] = useState<string[]>([]), [fEsp, setFEsp] = useState<string[]>([])
+  const turnosVista = turnos.filter((t) => pasa(fTurno, t.estado) && pasa(fProf, t.profesional))
+  const docsVista = docs.filter((d) => pasa(fDoc, NOMBRE_ESTADO_DOC[d.estado]) && pasa(fDe, d.profesional))
+  const refsVista = derivaciones.filter((r) => pasa(fRef, r.estado) && pasa(fEsp, r.especialidad))
 
   return (
     <div className="flex flex-col gap-5">
@@ -117,14 +127,19 @@ export default function Overview() {
       </Panel>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <Panel title={<>Appointments <Globo n={turnos.length} texto={['appointment', 'appointments']} /></>} controls={agenda.boton} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
+        <Panel title={<>Appointments <Globo n={turnosVista.length} texto={['appointment', 'appointments']} /></>}
+          controls={turnos.length > 0 && <FilterMenu label="Filter appointments" size="sm" groups={[
+            { title: 'Status', options: opciones(turnos.map((t) => t.estado)), value: fTurno, onChange: setFTurno },
+            { title: 'Provider', options: opciones(turnos.map((t) => t.profesional)), value: fProf, onChange: setFProf },
+          ]} />}
+          className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {turnos.length === 0 ? (
             <EmptyState title="No scheduled appointments." className="py-6" />
-          ) : (
+          ) : turnosVista.length === 0 ? SIN_RESULTADOS : (
             <ListaScroll label="Appointments">
-              {turnos.map((t) => (
+              {turnosVista.map((t) => (
                 <TurnoAgenda
-                  key={t.id} t={t} tono={TONO_TURNO[t.estado]} abierto={agenda.abierta(t.id)} onAlternar={() => agenda.alternar(t.id)}
+                  key={t.id} t={t} tono={TONO_TURNO[t.estado]}
                   acciones={(t.estado === 'Proposed' || t.estado === 'Booked') && (
                     <>
                       <AccionesTurno t={t} />
@@ -142,26 +157,38 @@ export default function Overview() {
           )}
         </Panel>
 
-        <Panel title={<>Documents <Globo n={docs.length} texto={['document', 'documents']} /></>} controls={<VerTodo to="/documents" label="documents" />} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
+        <Panel title={<>Documents <Globo n={docsVista.length} texto={['document', 'documents']} /></>}
+          controls={<span className="flex items-center gap-3">
+            {docs.length > 0 && <FilterMenu label="Filter documents" size="sm" groups={[
+              { title: 'Status', options: opciones(docs.map((d) => NOMBRE_ESTADO_DOC[d.estado])), value: fDoc, onChange: setFDoc },
+              { title: 'From', options: opciones(docs.map((d) => d.profesional)), value: fDe, onChange: setFDe },
+            ]} />}
+            <VerTodo to="/documents" label="documents" />
+          </span>} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {docs.length === 0 ? (
             <EmptyState title="No documents pending." className="py-6" />
-          ) : (
+          ) : docsVista.length === 0 ? SIN_RESULTADOS : (
             <ListaScroll label="Documents">
-              {docs.map((d) => <TarjetaDocumento key={d.id} d={d} onAbrir={() => navigate(`/documents/${d.id}`)} />)}
+              {docsVista.map((d) => <TarjetaDocumento key={d.id} d={d} onAbrir={() => navigate(`/documents/${d.id}`)} />)}
             </ListaScroll>
           )}
         </Panel>
 
-        <Panel title={<>Referral <Globo n={derivaciones.length} texto={['referral', 'referrals']} /></>} controls={refs.boton} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
+        <Panel title={<>Referral <Globo n={refsVista.length} texto={['referral', 'referrals']} /></>}
+          controls={derivaciones.length > 0 && <FilterMenu label="Filter referrals" size="sm" groups={[
+            { title: 'Status', options: opciones(derivaciones.map((r) => r.estado)), value: fRef, onChange: setFRef },
+            { title: 'Specialty', options: opciones(derivaciones.map((r) => r.especialidad)), value: fEsp, onChange: setFEsp },
+          ]} />}
+          className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {derivaciones.length === 0 ? (
             <EmptyState title="No referrals pending." className="py-6" />
-          ) : (
+          ) : refsVista.length === 0 ? SIN_RESULTADOS : (
             <ListaScroll label="Referrals">
-              {derivaciones.map((r) => {
+              {refsVista.map((r) => {
                 const tono = r.estado === 'Scheduled' ? 'success' : 'warning'
                 return (
                   <FilaPlegable
-                    key={r.id} tono={tono} titulo={r.especialista} abierto={refs.abierta(r.id)} onAlternar={() => refs.alternar(r.id)}
+                    key={r.id} tono={tono} titulo={r.especialista}
                     lead={<Avatar initials={inicialesDe(r.especialista)} size={32} />}
                     sub={<span className="truncate">{r.especialidad}</span>}
                     pill={<Pill tone={tono} size="sm" className="shrink-0">{r.estado}</Pill>}

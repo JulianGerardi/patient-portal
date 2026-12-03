@@ -1,6 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
-import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
-import { CalendarDays, ChevronDown, ChevronsUpDown, Clock, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
+import { CalendarDays, ChevronDown, Clock, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_PANEL } from '@/lib/estilos'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -23,33 +22,13 @@ export function ListaScroll({ label, children }: { label: string; children: Reac
   )
 }
 
-/** Qué filas de una lista plegable están abiertas, y el botón de expandir / colapsar todo del Ledger de la app. */
-export function usePlegables(ids: string[]) {
-  const [abiertas, setAbiertas] = useState<string[]>([])
-  const alguna = ids.some((id) => abiertas.includes(id))
-  const todas = ids.length > 0 && ids.every((id) => abiertas.includes(id))
-  const expandir = () => setAbiertas(ids)
-  const boton = ids.length === 0 ? null : alguna
-    ? <BotonExpandirTodo todasAbiertas={todas} hayAlgunaAbierta onExpandirTodo={expandir} onColapsarTodo={() => setAbiertas([])} />
-    : (
-      // Todo cerrado: el BotonExpandirTodo de red-clone no se ve; acá queda "Expand all" con su mismo estilo (portal.md, "Overview").
-      <button type="button" onClick={expandir} className="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 text-[12px] font-medium text-ink-muted hover:bg-surface-muted">
-        <ChevronsUpDown className="size-3.5" /> Expand all
-      </button>
-    )
-  return {
-    boton,
-    abierta: (id: string) => abiertas.includes(id),
-    alternar: (id: string) => setAbiertas((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id])),
-  }
-}
-
 /** Fila de la agenda colapsada (turnos y derivaciones del Overview): cerrada, lo justo para ubicarla; al abrirla, el resto (portal.md, "Overview"). */
-export function FilaPlegable({ lead, titulo, sub, pill, tono, abierto, onAlternar, children }: { lead: ReactNode; titulo: ReactNode; sub: ReactNode; pill: ReactNode; tono: PillTone; abierto: boolean; onAlternar: () => void; children: ReactNode }) {
+export function FilaPlegable({ lead, titulo, sub, pill, tono, children }: { lead: ReactNode; titulo: ReactNode; sub: ReactNode; pill: ReactNode; tono: PillTone; children: ReactNode }) {
+  const [abierto, setAbierto] = useState(false)
   const id = useId()
   return (
     <InnerCard className={cn('border-l-[3px]', BARRA_TONOS[tono])}>
-      <button type="button" aria-expanded={abierto} aria-controls={id} onClick={onAlternar}
+      <button type="button" aria-expanded={abierto} aria-controls={id} onClick={() => setAbierto((v) => !v)}
         className="flex w-full items-center gap-2.5 rounded-lg p-2.5 text-left focus-visible:outline-2 focus-visible:outline-dash-blue">
         {lead}
         <span className="min-w-0 flex-1">
@@ -65,11 +44,11 @@ export function FilaPlegable({ lead, titulo, sub, pill, tono, abierto, onAlterna
 }
 
 /** Un turno de la agenda: fecha, motivo, hora y estado; abierto, profesional, lugar y acciones. */
-export function TurnoAgenda({ t, tono, acciones, abierto, onAlternar }: { t: Turno; tono: PillTone; acciones?: ReactNode; abierto: boolean; onAlternar: () => void }) {
+export function TurnoAgenda({ t, tono, acciones }: { t: Turno; tono: PillTone; acciones?: ReactNode }) {
   const dia = new Date(`${t.fecha}T00:00`)
   return (
     <FilaPlegable
-      tono={tono} titulo={t.motivo} abierto={abierto} onAlternar={onAlternar}
+      tono={tono} titulo={t.motivo}
       lead={
         <span className="flex w-9 shrink-0 flex-col items-center rounded-md bg-surface-muted py-1 leading-none">
           <span className="text-[9px] font-semibold text-ink-muted uppercase">{dia.toLocaleString('en-US', { month: 'short' })}</span>
