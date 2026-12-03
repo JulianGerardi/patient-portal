@@ -12,7 +12,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, TarjetaDocumento, TurnoAgenda, AccionesTurno } from '@/components/portal/piezas'
+import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, TarjetaDocumento, TurnoAgenda, AccionesTurno, usePlegables } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { DERIVACIONES, HOY, fecha, type EstadoTurno, type Turno } from '@/data/portal'
@@ -50,6 +50,8 @@ export default function Overview() {
   const estadoDe = (id: string): EstadoCuestionario => p.avance(id).enviado ? 'Completed' : p.avance(id).pasosHechos > 0 ? 'In Progress' : 'Pending'
   const cuestionarios = [...p.cuestionarios].sort((a, b) => Number(estadoDe(a.id) === 'Completed') - Number(estadoDe(b.id) === 'Completed'))
   const derivaciones = DERIVACIONES.filter((d) => d.paciente === p.paciente.id)
+  const agenda = usePlegables(turnos.map((t) => t.id))
+  const refs = usePlegables(derivaciones.map((d) => d.id))
 
   return (
     <div className="flex flex-col gap-5">
@@ -115,14 +117,14 @@ export default function Overview() {
       </Panel>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <Panel title={<>Appointments <Globo n={turnos.length} texto={['appointment', 'appointments']} /></>} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
+        <Panel title={<>Appointments <Globo n={turnos.length} texto={['appointment', 'appointments']} /></>} controls={agenda.boton} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {turnos.length === 0 ? (
             <EmptyState title="No scheduled appointments." className="py-6" />
           ) : (
             <ListaScroll label="Appointments">
               {turnos.map((t) => (
                 <TurnoAgenda
-                  key={t.id} t={t} tono={TONO_TURNO[t.estado]}
+                  key={t.id} t={t} tono={TONO_TURNO[t.estado]} abierto={agenda.abierta(t.id)} onAlternar={() => agenda.alternar(t.id)}
                   acciones={(t.estado === 'Proposed' || t.estado === 'Booked') && (
                     <>
                       <AccionesTurno t={t} />
@@ -150,7 +152,7 @@ export default function Overview() {
           )}
         </Panel>
 
-        <Panel title={<>Referral <Globo n={derivaciones.length} texto={['referral', 'referrals']} /></>} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
+        <Panel title={<>Referral <Globo n={derivaciones.length} texto={['referral', 'referrals']} /></>} controls={refs.boton} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {derivaciones.length === 0 ? (
             <EmptyState title="No referrals pending." className="py-6" />
           ) : (
@@ -159,7 +161,7 @@ export default function Overview() {
                 const tono = r.estado === 'Scheduled' ? 'success' : 'warning'
                 return (
                   <FilaPlegable
-                    key={r.id} tono={tono} titulo={<>{r.especialista} <span aria-hidden className="ml-0.5 inline-block size-1.5 rounded-full bg-dash-ok-fg align-middle" /></>}
+                    key={r.id} tono={tono} titulo={r.especialista} abierto={refs.abierta(r.id)} onAlternar={() => refs.alternar(r.id)}
                     lead={<Avatar initials={inicialesDe(r.especialista)} size={32} />}
                     sub={<span className="truncate">{r.especialidad}</span>}
                     pill={<Pill tone={tono} size="sm" className="shrink-0">{r.estado}</Pill>}
