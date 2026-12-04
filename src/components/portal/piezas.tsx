@@ -22,9 +22,9 @@ export function ListaScroll({ label, children }: { label: string; children: Reac
   )
 }
 
-/** Fila de la agenda colapsada (turnos y derivaciones del Overview): cerrada, lo justo para ubicarla; al abrirla, el resto (portal.md, "Overview"). */
+/** Fila de la agenda plegable (turnos y derivaciones del Overview): arranca abierta y el paciente la cierra si quiere (portal.md, "Overview", 2026-12-03). */
 export function FilaPlegable({ lead, titulo, sub, pill, tono, children }: { lead: ReactNode; titulo: ReactNode; sub: ReactNode; pill: ReactNode; tono: PillTone; children: ReactNode }) {
-  const [abierto, setAbierto] = useState(false)
+  const [abierto, setAbierto] = useState(true)
   const id = useId()
   return (
     <InnerCard className={cn('border-l-[3px]', BARRA_TONOS[tono])}>
