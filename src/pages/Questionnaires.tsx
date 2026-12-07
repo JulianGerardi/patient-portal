@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, LoaderCircle, Play, X } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, CircleCheck, LoaderCircle, Play, X } from 'lucide-react'
 import { Deslizador, useHoverFluido } from '@/lib/movimiento'
 import { cn } from '@/lib/utils'
 import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TARJETA_CON_BARRA } from '@/lib/estilos'
@@ -22,17 +22,17 @@ const TIPO: Record<Pregunta['tipo'], string> = {
 }
 
 /** Los dientes con el dibujo de arcadas de la app (Teeth & surface de red-clone): se tocan en el dibujo y quedan como Chips. */
-function Dientes({ valor, onChange }: { valor: string[]; onChange: (v: string[]) => void }) {
+function Dientes({ valor, onChange, soloLectura }: { valor: string[]; onChange: (v: string[]) => void; soloLectura?: boolean }) {
   const alternar = (d: string) => onChange(valor.includes(d) ? valor.filter((x) => x !== d) : [...valor, d])
   return (
     <div className="flex flex-col gap-3">
       <div className="flex justify-center rounded-lg border border-line-soft bg-surface-subtle py-4">
-        <ArcadaAnatomica denticion="Permanent" marcados={valor} actual={null} onToggle={alternar} className="h-[300px]" />
+        <ArcadaAnatomica denticion="Permanent" marcados={valor} actual={null} onToggle={alternar} disabled={soloLectura} className="h-[300px]" />
       </div>
       <div className="flex min-h-8 flex-wrap gap-2" aria-live="polite">
         {valor.length
-          ? [...valor].sort((a, b) => +a - +b).map((d) => <Chip key={d} removeLabel={`Remove tooth ${d}`} onRemove={() => alternar(d)}>Tooth {d}</Chip>)
-          : <span className="text-xs font-medium text-ink-faint">Tap one or more teeth on the arches.</span>}
+          ? [...valor].sort((a, b) => +a - +b).map((d) => <Chip key={d} removeLabel={`Remove tooth ${d}`} onRemove={soloLectura ? undefined : () => alternar(d)}>Tooth {d}</Chip>)
+          : <span className="text-xs font-medium text-ink-faint">{soloLectura ? 'Not answered' : 'Tap one or more teeth on the arches.'}</span>}
       </div>
     </div>
   )
@@ -40,7 +40,7 @@ function Dientes({ valor, onChange }: { valor: string[]; onChange: (v: string[])
 
 /* La pregunta como QuestionBlock de red-clone (Clinical mode › Workflows): card con barra (azul si está contestada), la
    pregunta y su tipo; las opciones, la escala y Yes / No son chips de la app (tocar el elegido lo saca). */
-function PreguntaCampo({ p, valor, onChange, error }: { p: Pregunta; valor: string | string[] | undefined; onChange: (v: string | string[]) => void; error: boolean }) {
+function PreguntaCampo({ p, valor, onChange, error, soloLectura }: { p: Pregunta; valor: string | string[] | undefined; onChange: (v: string | string[]) => void; error: boolean; soloLectura?: boolean }) {
   const lista = Array.isArray(valor) ? valor : []
   const uno = typeof valor === 'string' ? valor : ''
   const contestada = Array.isArray(valor) ? valor.length > 0 : !!uno
@@ -49,20 +49,20 @@ function PreguntaCampo({ p, valor, onChange, error }: { p: Pregunta; valor: stri
       : p.opciones ?? []
   const elegir = (o: string) => (p.tipo === 'multiple' ? onChange(lista.includes(o) ? lista.filter((x) => x !== o) : [...lista, o]) : onChange(uno === o ? '' : o))
   return (
-    <div className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-2 px-3 py-2.5', error ? 'border-l-dash-bad-fg' : contestada ? 'border-l-dash-blue' : 'border-l-line-strong')}>
+    <div className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-2 px-3 py-2.5', error ? 'border-l-dash-bad-fg' : !contestada ? 'border-l-line-strong' : soloLectura ? 'border-l-dash-ok-fg' : 'border-l-dash-blue')}>
       <div>
         <p className="text-[12px] font-semibold text-ink">{p.texto}{!p.requerida && <span className="font-normal text-ink-muted"> (optional)</span>}</p>
         <p className="text-[10px] font-semibold tracking-wide text-ink-muted uppercase">{TIPO[p.tipo]}</p>
-        {p.ayuda && <p className="mt-1 text-[11px] text-ink-muted">{p.ayuda}</p>}
+        {p.ayuda && !soloLectura && <p className="mt-1 text-[11px] text-ink-muted">{p.ayuda}</p>}
       </div>
-      {p.tipo === 'text' && <textarea value={uno} onChange={(e) => onChange(e.target.value)} rows={3} placeholder="Enter text here..." aria-label={p.texto} className={cn(control(), 'resize-none px-3 py-2')} />}
-      {p.tipo === 'teeth' && <Dientes valor={lista} onChange={onChange} />}
+      {p.tipo === 'text' && <textarea value={uno} onChange={(e) => onChange(e.target.value)} readOnly={soloLectura} rows={3} placeholder={soloLectura ? 'Not answered' : 'Enter text here...'} aria-label={p.texto} className={cn(control(), 'resize-none px-3 py-2')} />}
+      {p.tipo === 'teeth' && <Dientes valor={lista} onChange={onChange} soloLectura={soloLectura} />}
       {opciones.length > 0 && (
         <div role="group" aria-label={p.texto} className="flex flex-wrap gap-1.5">
           {opciones.map((o) => {
             const on = p.tipo === 'multiple' ? lista.includes(o) : uno === o
             return (
-              <button key={o} type="button" aria-pressed={on} onClick={() => elegir(o)} className={cn(CHIP_OPCION, 'max-sm:h-9 max-sm:text-[13px]', p.tipo === 'number' && 'min-w-8 px-0 tabular-nums max-sm:min-w-9', on ? SELECCIONADO : CHIP_OPCION_LIBRE)}>
+              <button key={o} type="button" aria-pressed={on} disabled={soloLectura} onClick={() => elegir(o)} className={cn(CHIP_OPCION, 'max-sm:h-9 max-sm:text-[13px]', p.tipo === 'number' && 'min-w-8 px-0 tabular-nums max-sm:min-w-9', on ? SELECCIONADO : CHIP_OPCION_LIBRE, soloLectura && 'pointer-events-none')}>
                 {o}
               </button>
             )
@@ -74,11 +74,10 @@ function PreguntaCampo({ p, valor, onChange, error }: { p: Pregunta; valor: stri
   )
 }
 
-const textoRespuesta = (p: Pregunta, v: string | string[] | undefined) =>
-  Array.isArray(v) ? v.map((x) => (p.tipo === 'teeth' ? `Tooth ${x}` : x)).join(', ') : v ?? ''
-
-/** Enviado, el cuestionario sigue a la vista con lo que contestó y su estado, como un plan aceptado en Treatments (portal.md, "Questionnaire"). */
+/** Enviado, se ve entero como en Records › Treatment de la app: cada paso plegable (abiertos) con todas sus preguntas y lo elegido marcado (portal.md, "Questionnaire"). */
 function Respondido({ q, respuestas, onSalir }: { q: Cuestionario; respuestas: Respuestas; onSalir: () => void }) {
+  const [abiertos, setAbiertos] = useState(() => q.pasos.map((p) => p.nombre))
+  const alternar = (n: string) => setAbiertos((a) => (a.includes(n) ? a.filter((x) => x !== n) : [...a, n]))
   return (
     <div className="flex min-h-[460px] flex-col">
       <Button variant="ghost" size="sm" onClick={onSalir} className="-ml-2 mb-3 self-start xl:hidden"><ArrowLeft /> All questionnaires</Button>
@@ -89,21 +88,24 @@ function Respondido({ q, respuestas, onSalir }: { q: Cuestionario; respuestas: R
         </div>
         <Pill tone="success">Completed</Pill>
       </div>
-      <div className="mt-6 flex max-w-2xl flex-1 flex-col gap-5">
-        {q.pasos.map((paso) => (
-          <section key={paso.nombre} className="flex flex-col gap-2">
-            {q.pasos.length > 1 && <h3 className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{paso.nombre}</h3>}
-            {paso.preguntas.map((p) => {
-              const r = textoRespuesta(p, respuestas[p.id])
-              return (
-                <div key={p.id} className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-1 px-3 py-2.5', r ? 'border-l-dash-ok-fg' : 'border-l-line-strong')}>
-                  <p className="text-[12px] font-semibold text-ink">{p.texto}</p>
-                  <p className={cn('text-[13px]', r ? 'text-ink' : 'text-ink-faint')}>{r || 'Not answered'}</p>
+      <div className="mt-6 flex-1 self-stretch rounded-lg border border-line">
+        {q.pasos.map((paso) => {
+          const on = abiertos.includes(paso.nombre)
+          return (
+            <section key={paso.nombre} aria-label={paso.nombre} className="border-b border-line-soft last:border-0">
+              <button type="button" aria-expanded={on} onClick={() => alternar(paso.nombre)} className={cn('flex w-full items-center gap-2 px-3 py-2.5 text-left text-[13px] text-ink focus-visible:outline-2 focus-visible:outline-dash-blue', on && 'bg-info-bg')}>
+                <ChevronRight className={cn('size-4 shrink-0 transition-transform', on && 'rotate-90')} aria-hidden />
+                <span className="flex-1 truncate">{paso.nombre}</span>
+                <CircleCheck className="size-4 text-dash-ok-fg" role="img" aria-label="Step saved" />
+              </button>
+              {on && (
+                <div className="flex flex-col gap-2 py-3 pr-3 pl-3 sm:pl-9">
+                  {paso.preguntas.map((p) => <PreguntaCampo key={p.id} p={p} valor={respuestas[p.id]} onChange={() => {}} error={false} soloLectura />)}
                 </div>
-              )
-            })}
-          </section>
-        ))}
+              )}
+            </section>
+          )
+        })}
       </div>
       <div className="mt-10 flex justify-end border-t border-line-soft pt-5 max-sm:[&>button]:flex-1">
         <Button variant="secondary" onClick={onSalir}><X /> Close</Button>
