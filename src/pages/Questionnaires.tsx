@@ -74,6 +74,44 @@ function PreguntaCampo({ p, valor, onChange, error }: { p: Pregunta; valor: stri
   )
 }
 
+const textoRespuesta = (p: Pregunta, v: string | string[] | undefined) =>
+  Array.isArray(v) ? v.map((x) => (p.tipo === 'teeth' ? `Tooth ${x}` : x)).join(', ') : v ?? ''
+
+/** Enviado, el cuestionario sigue a la vista con lo que contestó y su estado, como un plan aceptado en Treatments (portal.md, "Questionnaire"). */
+function Respondido({ q, respuestas, onSalir }: { q: Cuestionario; respuestas: Respuestas; onSalir: () => void }) {
+  return (
+    <div className="flex min-h-[460px] flex-col">
+      <Button variant="ghost" size="sm" onClick={onSalir} className="-ml-2 mb-3 self-start xl:hidden"><ArrowLeft /> All questionnaires</Button>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-line-soft pb-5">
+        <div className="min-w-0">
+          <h2 className="text-[17px] leading-6 font-bold text-ink">{q.nombre}</h2>
+          <p className="mt-1 text-[13px] text-ink-muted">{q.descripcion}</p>
+        </div>
+        <Pill tone="success">Completed</Pill>
+      </div>
+      <div className="mt-6 flex max-w-2xl flex-1 flex-col gap-5">
+        {q.pasos.map((paso) => (
+          <section key={paso.nombre} className="flex flex-col gap-2">
+            {q.pasos.length > 1 && <h3 className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{paso.nombre}</h3>}
+            {paso.preguntas.map((p) => {
+              const r = textoRespuesta(p, respuestas[p.id])
+              return (
+                <div key={p.id} className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-1 px-3 py-2.5', r ? 'border-l-dash-ok-fg' : 'border-l-line-strong')}>
+                  <p className="text-[12px] font-semibold text-ink">{p.texto}</p>
+                  <p className={cn('text-[13px]', r ? 'text-ink' : 'text-ink-faint')}>{r || 'Not answered'}</p>
+                </div>
+              )
+            })}
+          </section>
+        ))}
+      </div>
+      <div className="mt-10 flex justify-end border-t border-line-soft pt-5 max-sm:[&>button]:flex-1">
+        <Button variant="secondary" onClick={onSalir}><X /> Close</Button>
+      </div>
+    </div>
+  )
+}
+
 function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   const { avance, guardarPaso, guardarBorrador } = usePortal()
   const [borrador, setBorrador] = useState<'guardando' | 'guardado' | null>(null)
@@ -103,19 +141,7 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
     if (r && r.top < 0) raiz.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   }, [paso])
 
-  if (av.enviado) return (
-    <div className="flex h-full min-h-[420px] flex-col items-center justify-center gap-3 text-center">
-      {/* El tilde entra como el de un paso completo (paso-check), suelta un anillo y se dibuja (tilde-dibuja). */}
-      <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-tint text-dash-blue motion-safe:animate-[paso-check_420ms_cubic-bezier(0.34,1.56,0.64,1)_both,estrella-anillo_800ms_ease-out_200ms]">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-7">
-          <circle cx="12" cy="12" r="10" />
-          <path d="m9 12 2 2 4-4" pathLength={1} className="[stroke-dasharray:1] motion-safe:animate-[tilde-dibuja_360ms_var(--ease-fluido)_260ms_both]" />
-        </svg>
-      </span>
-      <p className="text-sm font-bold text-ink">Thanks, it's submitted</p>
-      <button type="button" onClick={onSalir} className="h-9 rounded-md bg-dash-blue px-4 text-[13px] font-medium text-white transition-colors hover:bg-dash-blue-hover">Back to the list</button>
-    </div>
-  )
+  if (av.enviado) return <Respondido q={q} respuestas={av.respuestas} onSalir={onSalir} />
 
   const guardar = () => {
     setIntento(true)

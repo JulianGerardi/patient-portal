@@ -39,6 +39,9 @@ const TONO_CUESTIONARIO: Record<EstadoCuestionario, PillTone> = { Pending: 'warn
 
 const ORDEN_DOC = { Pending: 0, Signed: 1, Rejected: 2, Expired: 3 } as const
 
+/* Questionnaire dividido como en su página (View all): Encounter y Patient History. */
+const GRUPOS = [['Encounter', 'Nothing to answer for your next visit.'], ['Patient History', 'Your health history is up to date.']] as const
+
 /* Filtros de los paneles (FilterMenu de la app, portal.md "Overview"): opciones con cuántas hay, sin elegir nada pasa todo. */
 const opciones = (vals: string[]) => [...new Set(vals)].map((value) => ({ value, count: vals.filter((v) => v === value).length }))
 const pasa = (elegidos: string[], v: string) => elegidos.length === 0 || elegidos.includes(v)
@@ -96,8 +99,15 @@ export default function Overview() {
         {cuestionarios.length === 0 ? (
           <EmptyState title="No questionnaires pending." className="py-6" />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {cuestionarios.map((q) => {
+          <div className="flex flex-col gap-4">
+            {GRUPOS.map(([grupo, vacio]) => {
+              const items = cuestionarios.filter((q) => q.grupo === grupo)
+              return (
+              <section key={grupo} className="flex flex-col gap-2">
+                <h3 className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{grupo}</h3>
+                {items.length === 0 ? <p className="text-[12px] text-ink-faint">{vacio}</p> : (
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {items.map((q) => {
               const estado = estadoDe(q.id)
               const hechos = estado === 'Completed' ? q.pasos.length : p.avance(q.id).pasosHechos
               return (
@@ -120,6 +130,11 @@ export default function Overview() {
                     </Button>
                   </div>
                 </InnerCard>
+              )
+            })}
+                </div>
+                )}
+              </section>
               )
             })}
           </div>
