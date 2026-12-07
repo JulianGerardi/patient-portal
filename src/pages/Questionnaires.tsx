@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, ChevronRight, CircleCheck, LoaderCircle, Play, X } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, ChevronsUpDown, CircleCheck, LoaderCircle, Play, X } from 'lucide-react'
+import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
 import { Deslizador, useHoverFluido } from '@/lib/movimiento'
 import { cn } from '@/lib/utils'
 import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TARJETA_CON_BARRA } from '@/lib/estilos'
@@ -139,6 +140,14 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
         )}
       </div>
       <div className="mt-6 flex-1 self-stretch">
+        {/* Colapsar / expandir todo, el botón del Ledger de la app; con todo cerrado queda sólo Expand all. */}
+        {q.pasos.length > 1 && (
+          <div className="mb-2 flex justify-end">
+            {abiertos.length > 0
+              ? <BotonExpandirTodo todasAbiertas={abiertos.length === q.pasos.length} hayAlgunaAbierta onExpandirTodo={() => setAbiertos(q.pasos.map((p) => p.nombre))} onColapsarTodo={() => setAbiertos([])} />
+              : <button type="button" onClick={() => setAbiertos(q.pasos.map((p) => p.nombre))} className="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 text-[12px] font-medium text-ink-muted hover:bg-surface-muted"><ChevronsUpDown className="size-3.5" /> Expand all</button>}
+          </div>
+        )}
         <div className="rounded-lg border border-line">
           {q.pasos.map((paso, i) => {
             const on = abiertos.includes(paso.nombre)
