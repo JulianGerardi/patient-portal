@@ -73,88 +73,52 @@ function PreguntaCampo({ p, valor, onChange, error, soloLectura }: { p: Pregunta
     </div>
   )
 }
-
-/** Enviado, se ve entero como en Records › Treatment de la app: cada paso plegable (abiertos) con todas sus preguntas y lo elegido marcado (portal.md, "Questionnaire"). */
-function Respondido({ q, respuestas, onSalir }: { q: Cuestionario; respuestas: Respuestas; onSalir: () => void }) {
-  const [abiertos, setAbiertos] = useState(() => q.pasos.map((p) => p.nombre))
-  const alternar = (n: string) => setAbiertos((a) => (a.includes(n) ? a.filter((x) => x !== n) : [...a, n]))
-  return (
-    <div className="flex min-h-[460px] flex-col">
-      <Button variant="ghost" size="sm" onClick={onSalir} className="-ml-2 mb-3 self-start xl:hidden"><ArrowLeft /> All questionnaires</Button>
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-line-soft pb-5">
-        <div className="min-w-0">
-          <h2 className="text-[17px] leading-6 font-bold text-ink">{q.nombre}</h2>
-          <p className="mt-1 text-[13px] text-ink-muted">{q.descripcion}</p>
-        </div>
-        <Pill tone="success">Completed</Pill>
-      </div>
-      <div className="mt-6 flex-1 self-stretch rounded-lg border border-line">
-        {q.pasos.map((paso) => {
-          const on = abiertos.includes(paso.nombre)
-          return (
-            <section key={paso.nombre} aria-label={paso.nombre} className="border-b border-line-soft last:border-0">
-              <button type="button" aria-expanded={on} onClick={() => alternar(paso.nombre)} className={cn('flex w-full items-center gap-2 px-3 py-2.5 text-left text-[13px] text-ink focus-visible:outline-2 focus-visible:outline-dash-blue', on && 'bg-info-bg')}>
-                <ChevronRight className={cn('size-4 shrink-0 transition-transform', on && 'rotate-90')} aria-hidden />
-                <span className="flex-1 truncate">{paso.nombre}</span>
-                <CircleCheck className="size-4 text-dash-ok-fg" role="img" aria-label="Step saved" />
-              </button>
-              {on && (
-                <div className="flex flex-col gap-2 py-3 pr-3 pl-3 sm:pl-9">
-                  {paso.preguntas.map((p) => <PreguntaCampo key={p.id} p={p} valor={respuestas[p.id]} onChange={() => {}} error={false} soloLectura />)}
-                </div>
-              )}
-            </section>
-          )
-        })}
-      </div>
-      <div className="mt-10 flex justify-end border-t border-line-soft pt-5 max-sm:[&>button]:flex-1">
-        <Button variant="secondary" onClick={onSalir}><X /> Close</Button>
-      </div>
-    </div>
-  )
-}
-
+/** Todos los pasos a la vista como en Records › Treatment de la app: cada uno plegable (abiertos al entrar) con sus
+   preguntas; enviado, lo mismo en sólo lectura con lo elegido marcado (portal.md, "Questionnaire"). */
 function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   const { avance, guardarPaso, guardarBorrador } = usePortal()
-  const [borrador, setBorrador] = useState<'guardando' | 'guardado' | null>(null)
   const av = avance(q.id)
-  const [paso, setPaso] = useState(Math.min(av.pasosHechos, q.pasos.length - 1))
+  const enviado = av.enviado
   const [resp, setResp] = useState<Respuestas>(av.respuestas)
+  const [abiertos, setAbiertos] = useState(() => q.pasos.map((p) => p.nombre))
+  const [borrador, setBorrador] = useState<'guardando' | 'guardado' | null>(null)
   const [intento, setIntento] = useState(false)
   const [guardando, setGuardando] = useState(false)
-  const preguntas = q.pasos[paso].preguntas
-  const falta = (p: Pregunta) => p.requerida && (resp[p.id] === undefined || resp[p.id] === '' || (Array.isArray(resp[p.id]) && !resp[p.id].length))
-  const ultimo = paso === q.pasos.length - 1
-  /* WCAG 3.3.7: medio segundo después de la última respuesta, queda guardada. */
+  const vacia = (v: Respuestas[string] | undefined) => v === undefined || v === '' || (Array.isArray(v) && !v.length)
+  const falta = (p: Pregunta) => !!p.requerida && vacia(resp[p.id])
+  /* Un paso está listo con lo obligatorio contestado y algo escrito (o si ya se había guardado). */
+  const listo = (i: number) => i < av.pasosHechos || (!q.pasos[i].preguntas.some(falta) && q.pasos[i].preguntas.some((p) => !vacia(resp[p.id])))
+  const alternar = (n: string) => setAbiertos((a) => (a.includes(n) ? a.filter((x) => x !== n) : [...a, n]))
+  /* WCAG 3.3.7: medio segundo después de la última respuesta queda guardada, y los pasos listos del principio cuentan en la lista. */
   const tocado = useRef(false)
   useEffect(() => {
     if (!tocado.current) return
     setBorrador('guardando')
-    const t = window.setTimeout(() => { guardarBorrador(q.id, resp); setBorrador('guardado') }, 500)
+    const t = window.setTimeout(() => {
+      guardarBorrador(q.id, resp)
+      const hechos = q.pasos.findIndex((_, i) => !listo(i))
+      const n = hechos === -1 ? q.pasos.length - 1 : hechos
+      if (n > av.pasosHechos) guardarPaso(q.id, resp, n - 1, q.pasos.length)
+      setBorrador('guardado')
+    }, 500)
     return () => window.clearTimeout(t)
   }, [resp]) // eslint-disable-line react-hooks/exhaustive-deps
   const responder = (id: string, v: string | string[]) => { tocado.current = true; setResp((r) => ({ ...r, [id]: v })) }
   const raiz = useRef<HTMLDivElement>(null)
-  const primero = useRef(true)
-  /* Al pasar de paso, si el principio quedó arriba de la pantalla (celular), se vuelve a él. */
-  useEffect(() => {
-    if (primero.current) { primero.current = false; return }
-    const r = raiz.current?.getBoundingClientRect()
-    if (r && r.top < 0) raiz.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
-  }, [paso])
 
-  if (av.enviado) return <Respondido q={q} respuestas={av.respuestas} onSalir={onSalir} />
-
-  const guardar = () => {
+  const enviar = () => {
     setIntento(true)
-    if (preguntas.some(falta)) return
+    const conFalta = q.pasos.filter((p) => p.preguntas.some(falta)).map((p) => p.nombre)
+    if (conFalta.length) {
+      setAbiertos((a) => [...new Set([...a, ...conFalta])])
+      window.setTimeout(() => raiz.current?.querySelector('[role="alert"]')?.closest('[data-pregunta]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50)
+      return
+    }
     setGuardando(true)
     window.setTimeout(() => {
-      guardarPaso(q.id, resp, paso, q.pasos.length)
+      guardarPaso(q.id, resp, q.pasos.length - 1, q.pasos.length)
       setGuardando(false)
-      setIntento(false)
-      if (ultimo) aviso.ok(`${q.nombre} submitted. Thank you!`)
-      else { aviso.ok('Step saved'); setPaso((p) => p + 1) }
+      aviso.ok(`${q.nombre} submitted. Thank you!`)
     }, 350)
   }
 
@@ -167,23 +131,42 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
           <h2 className="text-[17px] leading-6 font-bold text-ink">{q.nombre}</h2>
           <p className="mt-1 text-[13px] text-ink-muted">{q.descripcion}</p>
         </div>
-        {/* Sin stepper (Julián, 2026-12-02): sólo dónde está parado. */}
-        <div className="flex flex-wrap items-center gap-2">
-          {borrador && (
-            <span role="status" className="flex items-center gap-1 text-[11px] text-ink-muted">
-              {borrador === 'guardando' ? <LoaderCircle className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-dash-ok-fg" />}
-              {borrador === 'guardando' ? 'Saving…' : 'Draft saved'}
-            </span>
-          )}
-          {q.pasos.length > 1 && <span className="rounded-full bg-surface-muted px-3 py-1 text-[12px] leading-5 text-ink-muted">Step {paso + 1} of {q.pasos.length} · <span className="font-semibold text-ink">{q.pasos[paso].nombre}</span></span>}
+        {enviado ? <Pill tone="success">Completed</Pill> : borrador && (
+          <span role="status" className="flex items-center gap-1 text-[11px] text-ink-muted">
+            {borrador === 'guardando' ? <LoaderCircle className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-dash-ok-fg" />}
+            {borrador === 'guardando' ? 'Saving…' : 'Draft saved'}
+          </span>
+        )}
+      </div>
+      <div className="mt-6 flex-1 self-stretch">
+        <div className="rounded-lg border border-line">
+          {q.pasos.map((paso, i) => {
+            const on = abiertos.includes(paso.nombre)
+            const id = `${q.id}-paso-${i}`
+            return (
+              <section key={paso.nombre} aria-label={paso.nombre} className="border-b border-line-soft last:border-0">
+                <button type="button" aria-expanded={on} aria-controls={id} onClick={() => alternar(paso.nombre)} className={cn('flex w-full items-center gap-2 px-3 py-2.5 text-left text-[13px] text-ink focus-visible:outline-2 focus-visible:outline-dash-blue', on && 'bg-info-bg')}>
+                  <ChevronRight className={cn('size-4 shrink-0 transition-transform', on && 'rotate-90')} aria-hidden />
+                  <span className="flex-1 truncate">{paso.nombre}</span>
+                  {(enviado || listo(i)) && <CircleCheck className="size-4 text-dash-ok-fg" role="img" aria-label="Step complete" />}
+                </button>
+                {on && (
+                  <div id={id} className="flex flex-col gap-2 py-3 pr-3 pl-3 sm:pl-9">
+                    {paso.preguntas.map((p) => (
+                      <div key={p.id} data-pregunta="">
+                        <PreguntaCampo p={p} valor={resp[p.id]} onChange={(v) => responder(p.id, v)} error={!enviado && intento && falta(p)} soloLectura={enviado} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )
+          })}
         </div>
       </div>
-      <div key={paso} className="mt-6 flex max-w-2xl flex-1 flex-col gap-2 motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]">
-        {preguntas.map((p) => <PreguntaCampo key={p.id} p={p} valor={resp[p.id]} onChange={(v) => responder(p.id, v)} error={intento && !!falta(p)} />)}
-      </div>
       <div className="mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-5 [&>button]:flex-1 sm:[&>button]:flex-none">
-        {paso === 0 ? <Button variant="secondary" onClick={onSalir}><X /> Close</Button> : <Button variant="secondary" onClick={() => setPaso((p) => p - 1)}><ArrowLeft /> Return</Button>}
-        <Button loading={guardando} onClick={guardar}><Check /> {ultimo ? 'Submit' : 'Save Step'}</Button>
+        <Button variant="secondary" onClick={onSalir}><X /> Close</Button>
+        {!enviado && <Button loading={guardando} onClick={enviar}><Check /> Submit</Button>}
       </div>
     </div>
   )
