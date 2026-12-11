@@ -1,5 +1,6 @@
-import { useId, useState, type ReactNode } from 'react'
-import { CalendarDays, ChevronDown, Clock, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
+import { Children, useId, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, CalendarDays, ChevronDown, Clock, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_PANEL } from '@/lib/estilos'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -13,18 +14,29 @@ import { CLINICA, fecha, type Documento, type EstadoDocumento, type Turno } from
 
 export { InnerCard } from '@/components/dashboard/primitives'
 
-/** La lista de un panel del Overview: scroll interno en vez de Show more (portal.md, "Overview"). */
-export function ListaScroll({ label, children }: { label: string; children: ReactNode }) {
+const MAS = 'flex h-10 items-center justify-center gap-1 rounded-lg border border-line text-[13px] font-semibold text-dash-blue hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue md:hidden'
+
+/** La lista de un panel del Overview: scroll interno en vez de Show more; en el celular, sin scroll adentro, 3 y "See all"
+   a su pestaña o, si no tiene, "Show all" ahí mismo (portal.md, "Overview" y "Celular (2)"). */
+export function ListaScroll({ label, children, verTodo }: { label: string; children: ReactNode; verTodo?: string }) {
+  const [todos, setTodos] = useState(false)
+  const n = Children.count(children)
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="-m-1 grid max-h-[26rem] content-start gap-2 overflow-y-auto overscroll-contain rounded-lg p-1 [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-dash-blue">
-      {children}
-    </div>
+    <>
+      <div role="region" aria-label={label} tabIndex={0} className={cn('-m-1 grid content-start gap-2 rounded-lg p-1 focus-visible:outline-2 focus-visible:outline-dash-blue md:max-h-[26rem] md:overflow-y-auto md:overscroll-contain md:[scrollbar-width:thin]', !todos && 'max-md:[&>*:nth-child(n+4)]:hidden')}>
+        {children}
+      </div>
+      {n > 3 && (verTodo
+        ? <Link to={verTodo} className={MAS}>See all {n} {label.toLowerCase()} <ArrowRight className="size-3.5" /></Link>
+        : <button type="button" aria-expanded={todos} onClick={() => setTodos((v) => !v)} className={MAS}>{todos ? 'Show less' : `Show all ${n} ${label.toLowerCase()}`}</button>)}
+    </>
   )
 }
 
 /** Fila de la agenda plegable (turnos y derivaciones del Overview): arranca abierta y el paciente la cierra si quiere (portal.md, "Overview", 2026-12-03). */
 export function FilaPlegable({ lead, titulo, sub, pill, tono, children }: { lead: ReactNode; titulo: ReactNode; sub: ReactNode; pill: ReactNode; tono: PillTone; children: ReactNode }) {
-  const [abierto, setAbierto] = useState(true)
+  /* En el celular arrancan cerradas, para no estirar el Home (portal.md, "Celular (2)"). */
+  const [abierto, setAbierto] = useState(() => !window.matchMedia('(max-width: 767px)').matches)
   const id = useId()
   return (
     <InnerCard className={cn('border-l-[3px]', BARRA_TONOS[tono])}>

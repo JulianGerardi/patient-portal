@@ -12,7 +12,9 @@ export function Toaster() {
       duration={3200}
       /* unstyled y sin clases en el wrapper: cada toast se dibuja con
          toast.custom, así que si sonner también pinta queda doble fondo. */
-      toastOptions={{ unstyled: true, classNames: { toast: 'w-[360px]' } }}
+      toastOptions={{ unstyled: true, classNames: { toast: 'w-[360px] max-w-full' } }}
+      /* Portal: en el celular, arriba de la barra de abajo (portal.md, "Celular (2)"). */
+      mobileOffset={{ bottom: 'calc(5rem + env(safe-area-inset-bottom))', left: 12, right: 12 }}
     />
   )
 }

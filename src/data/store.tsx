@@ -31,6 +31,10 @@ function usePortalState() {
 
   const paciente = PACIENTES.find((p) => p.id === pacienteId) ?? PACIENTES[0]
   const delPaciente = <T extends { paciente: string }>(l: T[]) => l.filter((x) => x.paciente === paciente.id)
+  const pendientes = tareasDe({
+    documentos: delPaciente(documentos), turnos: delPaciente(turnos), planes: delPaciente(planes), cuestionarios: delPaciente(CUESTIONARIOS),
+    empezado: (id) => (avances[id]?.enviado ? null : avances[id]?.pasosHechos ?? 0),
+  })
 
   return {
     sesion, entrar: () => setSesion(true), salir: () => setSesion(false),
@@ -65,10 +69,9 @@ function usePortalState() {
     },
 
     /* El banner global: las tareas de ahora menos las sacadas con la X (siguen en la campana), como red-clone. */
-    tareas: tareasDe({
-      documentos: delPaciente(documentos), turnos: delPaciente(turnos), planes: delPaciente(planes), cuestionarios: delPaciente(CUESTIONARIOS),
-      empezado: (id) => (avances[id]?.enviado ? null : avances[id]?.pasosHechos ?? 0),
-    }).filter((t) => !ocultas.includes(t.id)),
+    tareas: pendientes.filter((t) => !ocultas.includes(t.id)),
+    /* Todo lo pendiente, para "Needs your attention" del Home en el celular (portal.md, "Celular (2)"). */
+    pendientes,
     ocultarDelBanner: (id: string) => setOcultas((xs) => (xs.includes(id) ? xs : [...xs, id])),
 
     cuestionarios: delPaciente(CUESTIONARIOS),

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowRight, CalendarCheck, ChevronDown, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
@@ -47,6 +47,57 @@ const opciones = (vals: string[]) => [...new Set(vals)].map((value) => ({ value,
 const pasa = (elegidos: string[], v: string) => elegidos.length === 0 || elegidos.includes(v)
 const SIN_RESULTADOS = <EmptyState title="No results match your filters" className="py-6" />
 
+/** Celular: lo pendiente primero, filas que se tocan enteras; el turno propuesto se confirma ahí mismo y los
+   cuestionarios van juntos en una fila (portal.md, "Celular (2)"). */
+function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
+  const p = usePortal()
+  const de = (pre: string) => p.pendientes.filter((t) => t.id.startsWith(pre))
+  const qs = de('q-')
+  const filas = [...de('turno-'), ...de('doc-'), ...de('plan-'), ...(qs.length > 1 ? [{
+    ...qs[0], id: 'q-todos', titulo: `${qs.length} questionnaires to complete`, detalle: qs.map((q) => q.detalle.split(' — ')[0]).join(', '), to: '/questionnaires',
+  }] : qs)]
+  const cabeza = (t: (typeof filas)[number]) => (
+    <>
+      <span className={cn(CAJA_ICONO, 'size-8')}><t.icon className="size-4" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] leading-5 font-semibold text-ink">{t.titulo}</span>
+        <span className="line-clamp-2 text-[12px] leading-snug text-ink-muted">{t.detalle}</span>
+      </span>
+    </>
+  )
+  return (
+    <Panel title={<>Needs your attention <Globo n={filas.length} texto={['thing to do', 'things to do']} /></>} className={cn(TITULO_PEGADO, 'md:hidden')} bodyClassName="gap-2 pt-0">
+      {filas.length === 0 ? (
+        <EmptyState icon={CalendarCheck} title="You're all set" detail="Nothing to do right now. We'll let you know when something comes up." className="py-6" />
+      ) : (
+        <ListaScroll label="Things to do">
+          {filas.map((t) => {
+            const turno = p.turnos.find((x) => `turno-${x.id}` === t.id)
+            return (
+              <InnerCard key={t.id} className="overflow-hidden">
+                {turno ? (
+                  <div className="flex flex-col gap-2.5 p-3">
+                    <div className="flex items-start gap-2.5">{cabeza(t)}</div>
+                    <div className="flex gap-2 pl-[42px] [&>button]:flex-1">
+                      <Button variant="secondary" size="sm" onClick={() => onCancelar(turno)}>Cancel</Button>
+                      <Button size="sm" onClick={() => { p.cambiarTurno(turno.id, 'Booked'); aviso.ok('The appointment has been successfully confirmed.') }}>Confirm</Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Link to={t.to} className="flex items-center gap-2.5 p-3 transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue active:bg-surface-muted">
+                    {cabeza(t)}
+                    <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-faint" />
+                  </Link>
+                )}
+              </InnerCard>
+            )
+          })}
+        </ListaScroll>
+      )}
+    </Panel>
+  )
+}
+
 export default function Overview() {
   const navigate = useNavigate()
   const p = usePortal()
@@ -69,8 +120,10 @@ export default function Overview() {
   return (
     <div className="flex flex-col gap-5">
       <h1 className="sr-only">Overview</h1>
+      <Pendientes onCancelar={setCancelar} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      {/* Celular: Needs your attention, Appointments, Documents, Questionnaire, Referral y la historia clínica al final. */}
+      <div className="grid gap-4 max-md:order-3 lg:grid-cols-2">
         {CLINICAL.map((label) => {
           const Icon = ICONO_CATEGORIA[label]
           const activa = open?.label === label
@@ -95,7 +148,7 @@ export default function Overview() {
         })}
       </div>
 
-      <Panel title="Questionnaire" controls={<VerTodo to="/questionnaires" label="questionnaires" />} className={TITULO_PEGADO} bodyClassName="pt-0">
+      <Panel title="Questionnaire" controls={<VerTodo to="/questionnaires" label="questionnaires" />} className={cn(TITULO_PEGADO, 'max-md:order-1')} bodyClassName="pt-0">
         {cuestionarios.length === 0 ? (
           <EmptyState title="No questionnaires pending." className="py-6" />
         ) : (
@@ -141,7 +194,7 @@ export default function Overview() {
         )}
       </Panel>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-5 max-md:contents lg:grid-cols-3">
         <Panel title={<>Appointments <Globo n={turnosVista.length} texto={['appointment', 'appointments']} /></>}
           controls={turnos.length > 0 && <FilterMenu label="Filter appointments" size="sm" groups={[
             { title: 'Status', options: opciones(turnos.map((t) => t.estado)), value: fTurno, onChange: setFTurno },
@@ -180,7 +233,7 @@ export default function Overview() {
           {docs.length === 0 ? (
             <EmptyState title="No documents pending." className="py-6" />
           ) : docsVista.length === 0 ? SIN_RESULTADOS : (
-            <ListaScroll label="Documents">
+            <ListaScroll label="Documents" verTodo="/documents">
               {docsVista.map((d) => <TarjetaDocumento key={d.id} d={d} onAbrir={() => navigate(`/documents/${d.id}`)} />)}
             </ListaScroll>
           )}
@@ -191,7 +244,7 @@ export default function Overview() {
             { title: 'Status', options: opciones(derivaciones.map((r) => r.estado)), value: fRef, onChange: setFRef },
             { title: 'Specialty', options: opciones(derivaciones.map((r) => r.especialidad)), value: fEsp, onChange: setFEsp },
           ]} />}
-          className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
+          className={cn(TITULO_PEGADO, 'min-w-0 max-md:order-2')} bodyClassName="gap-2 pt-0">
           {derivaciones.length === 0 ? (
             <EmptyState title="No referrals pending." className="py-6" />
           ) : refsVista.length === 0 ? SIN_RESULTADOS : (
