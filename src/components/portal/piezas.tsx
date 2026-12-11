@@ -132,9 +132,15 @@ export function SectionHeader({ title, children, onBack }: { title: string; chil
 }
 
 /** Celular: cada título lleva la flecha para volver; sin historia, al Home (portal.md, "Celular (8)"). */
-export function BotonAtras({ onBack, className }: { onBack?: () => void; className?: string }) {
+/** Volver a la pantalla anterior o, sin historia (entró por un link), al Home. */
+export function useVolver() {
   const navigate = useNavigate()
-  const volver = onBack ?? (() => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate('/')))
+  return () => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate('/'))
+}
+
+export function BotonAtras({ onBack, className }: { onBack?: () => void; className?: string }) {
+  const atras = useVolver()
+  const volver = onBack ?? atras
   return (
     <button type="button" aria-label="Back" onClick={volver}
       className={cn('-ml-2 flex size-10 shrink-0 items-center justify-center rounded-md text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue md:hidden', className)}>

@@ -12,7 +12,7 @@ import { Chip } from '@/components/ui/chip'
 import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
 import { EmptyState } from '@/components/ui/empty-state'
 import { aviso } from '@/components/ui/toaster'
-import { BarraAvance, Card, Resumen, SectionHeader, useEsCelular } from '@/components/portal/piezas'
+import { BarraAvance, Card, Resumen, SectionHeader, useEsCelular, useVolver } from '@/components/portal/piezas'
 import { usePortal, type Respuestas } from '@/data/store'
 import { type Cuestionario, type Pregunta } from '@/data/portal'
 
@@ -147,8 +147,12 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
       {/* Hasta xl la lista se esconde al abrir uno: la vuelta, arriba. */}
       <Button variant="ghost" size="sm" onClick={onSalir} className="-ml-2 mb-3 self-start max-md:hidden xl:hidden"><ArrowLeft /> All questionnaires</Button>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-line-soft pb-5">
-        <div className="min-w-0">
-          <h2 className="text-[17px] leading-6 font-bold text-ink">{q.nombre}</h2>
+        <div className="min-w-0 max-md:w-full">
+          <div className="flex items-start justify-between gap-2">
+            <h2 className="text-[17px] leading-6 font-bold text-ink">{q.nombre}</h2>
+            {/* Celular: cerrar desde cualquier pregunta; Back sólo va a la anterior (portal.md, "Celular (10)"). */}
+            <Button variant="ghost" size="sm" aria-label={`Close ${q.nombre}`} onClick={onSalir} className="-mt-2 -mr-2 size-10 shrink-0 px-0 md:hidden"><X className="size-5" /></Button>
+          </div>
           <p className="mt-1 text-[13px] text-ink-muted">{q.descripcion}</p>
         </div>
         {enviado ? <Pill tone="success">Completed</Pill> : borrador && (
@@ -209,7 +213,9 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
               <span className="min-w-0 flex-1"><BarraAvance valor={Math.round(((actual + 1) / todas.length) * 100)} label={`${q.nombre} progress`} /></span>
               <span className="shrink-0 text-[12px] text-ink-muted tabular-nums">Question {actual + 1} of {todas.length} · {contestadas} answered</span>
             </div>
-            <Button variant="secondary" className="h-11" disabled={actual === 0} onClick={() => ir(actual - 1)}><ArrowLeft /> Back</Button>
+            {actual === 0
+              ? <Button variant="secondary" className="h-11" onClick={onSalir}><X /> Close</Button>
+              : <Button variant="secondary" className="h-11" onClick={() => ir(actual - 1)}><ArrowLeft /> Back</Button>}
             {actual < todas.length - 1
               ? <Button className="h-11" onClick={siguiente}>Next <ArrowRight /></Button>
               : <Button className="h-11" loading={guardando} onClick={siguiente}><Check /> Submit</Button>}
@@ -261,6 +267,10 @@ export default function Questionnaires() {
   const [params, setParams] = useSearchParams()
   const elegido = cuestionarios.find((q) => q.id === params.get('q'))
   const elegir = (id: string | null) => setParams(id ? { q: id } : {})
+  /* Celular: salir del cuestionario vuelve a donde estaba (el Overview si entró desde ahí), no a otra pregunta (portal.md, "Celular (10)"). */
+  const celular = useEsCelular()
+  const volver = useVolver()
+  const salir = celular ? volver : () => elegir(null)
   const formulario = useRef<HTMLDivElement>(null)
   /* En celular y tablet la lista y el panel del paciente quedan arriba: se baja directo al formulario. */
   useEffect(() => {
@@ -284,7 +294,7 @@ export default function Questionnaires() {
 
   return (
     <div className="flex flex-col gap-5">
-      <SectionHeader title="Questionnaire" onBack={elegido ? () => elegir(null) : undefined} />
+      <SectionHeader title="Questionnaire" />
       {!elegido && <Resumen titulo="To complete" n={cuestionarios.filter((q) => !avance(q.id).enviado).length} texto={['questionnaire to complete', 'questionnaires to complete']} listo="Nothing to complete right now." />}
       <div className="grid gap-5 xl:grid-cols-[288px_minmax(0,1fr)]">
         {/* Una sola card con los dos grupos y el resalte que se desliza entre filas (lib/movimiento), como los menús de la app. */}
@@ -297,7 +307,7 @@ export default function Questionnaires() {
         </Card>
         <div ref={formulario} className={cn('scroll-mt-3', !elegido && 'max-xl:hidden')}>
         <Card className="h-full p-6">
-          {elegido ? <Formulario key={elegido.id} q={elegido} onSalir={() => elegir(null)} /> : (
+          {elegido ? <Formulario key={elegido.id} q={elegido} onSalir={salir} /> : (
             <EmptyState title="No Questionnaire Selected" detail="Select a questionnaire from the left panel to complete encounter-specific questions or edit the patient profile forms." className="h-full min-h-[420px]" />
           )}
         </Card>
