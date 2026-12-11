@@ -600,6 +600,23 @@ body { font-family: var(--font-sans); }
   to { transform: translateY(100%); }
 }
 /* Drawer: entra desde el borde derecho entero y sale hacia él; el contenido sube de a bloques detrás del panel. */
+/* Portal: hojas que suben desde abajo en el celular (portal.md, "Celular (3)"). */
+@keyframes hoja-sube {
+  from { transform: translateY(100%); }
+}
+@keyframes hoja-baja {
+  to { transform: translateY(100%); }
+}
+@media (max-width: 767.98px) {
+  [data-radix-popper-content-wrapper]:has(> .hoja-celular) {
+    position: fixed !important; inset: auto 0 0 0 !important; transform: none !important; min-width: 0 !important;
+  }
+  .hoja-celular {
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.2) !important;
+    animation: hoja-sube var(--duracion-lenta) var(--ease-fluido) !important;
+  }
+  @media (prefers-reduced-motion: reduce) { .hoja-celular { animation: none !important; } }
+}
 @keyframes drawer-in {
   from { transform: translateX(100%); }
 }

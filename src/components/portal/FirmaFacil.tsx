@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Check, Eraser, PenLine } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { control } from '@/components/patients/form'
@@ -18,7 +18,7 @@ function Lienzo({ onFirma }: { onFirma: (hay: boolean) => void }) {
   }
   const bajar = (e: PointerEvent<HTMLCanvasElement>) => {
     const ctx = ref.current!.getContext('2d')!
-    ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0f172a'
+    ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0f172a'
     ctx.beginPath(); ctx.moveTo(...punto(e))
     trazando.current = true
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -29,13 +29,15 @@ function Lienzo({ onFirma }: { onFirma: (hay: boolean) => void }) {
     ctx.lineTo(...punto(e)); ctx.stroke()
     onFirma(true)
   }
+  /* El lienzo toma la medida con la que se ve, así el trazo no se estira (en el celular es más alto). */
+  useEffect(() => { const c = ref.current!, r = c.getBoundingClientRect(); c.width = r.width * 2; c.height = r.height * 2 }, [])
   const borrar = () => { const c = ref.current!; c.getContext('2d')!.clearRect(0, 0, c.width, c.height); onFirma(false) }
   return (
     <div className="relative">
       <canvas
         ref={ref} width={880} height={320} aria-label="Signature pad: draw your signature"
         onPointerDown={bajar} onPointerMove={mover} onPointerUp={() => { trazando.current = false }}
-        className="block h-40 w-full touch-none rounded-lg border border-dashed border-line-strong bg-surface-subtle"
+        className="block h-40 w-full touch-none max-md:h-56 rounded-lg border border-dashed border-line-strong bg-surface-subtle"
       />
       <span aria-hidden className="pointer-events-none absolute inset-x-6 bottom-8 border-b border-line-strong" />
       <Button variant="ghost" size="sm" onClick={borrar} className="absolute top-2 right-2"><Eraser /> Clear</Button>
@@ -75,7 +77,7 @@ export function FirmaFacil({ onCancel, onFirmar }: { onCancel: () => void; onFir
             I agree to sign this document electronically, with the same value as my handwritten signature.
           </label>
         </div>
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 max-md:[&>button]:h-10 max-md:[&>button]:flex-1">
           <Button variant="secondary" onClick={onCancel}>Cancel</Button>
           <Button disabled={!hayFirma || !acepto} onClick={onFirmar}><Check /> Sign</Button>
         </div>

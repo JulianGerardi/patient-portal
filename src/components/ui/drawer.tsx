@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, X, XIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { StepIndicator } from '@/components/ui/step-indicator'
+import { AgarreHoja } from '@/components/ui/agarre-hoja'
 
 /* Drawer: el panel que entra desde la derecha, de alto completo. Desde 2026-10-06 es la forma de todo lo que se abre
    encima de una pantalla -formularios, detalles, editores-. La organización es la de Confidentally 2.0 (Julián: "la
@@ -101,14 +102,16 @@ export function Drawer({
     <DialogPrimitive.Root open={open && !saliendo} onOpenChange={(v) => !v && !saliendo && salir()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/20 data-open:animate-in data-open:fade-in-0 data-open:duration-(--duracion-lenta) data-closed:animate-out data-closed:fade-out-0 data-closed:duration-(--duracion-salida-lenta)" />
-        <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:data-open:animate-[drawer-in_var(--duracion-lenta)_var(--ease-fluido)] motion-safe:data-closed:animate-[drawer-out_var(--duracion-salida-lenta)_ease-in_forwards]">
+        <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex max-w-full items-stretch outline-none motion-safe:data-open:animate-[drawer-in_var(--duracion-lenta)_var(--ease-fluido)] motion-safe:data-closed:animate-[drawer-out_var(--duracion-salida-lenta)_ease-in_forwards] max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:motion-safe:data-open:animate-[hoja-sube_var(--duracion-lenta)_var(--ease-fluido)] max-md:motion-safe:data-closed:animate-[hoja-baja_var(--duracion-salida-lenta)_ease-in_forwards]">
           {aside && (
             <div className="motion-safe:animate-[loc-in_var(--duracion-media)_var(--ease-fluido)] hidden w-[300px] shrink-0 flex-col overflow-y-auto border-r border-line bg-surface text-ink shadow-[-12px_0_32px_rgb(0_0_0/0.10)] lg:flex">
               {aside}
             </div>
           )}
-          <div className={cn('flex h-full w-screen flex-col bg-surface text-ink shadow-[-12px_0_32px_rgb(0_0_0/0.14)]', ANCHO[size], className)}>
-            <div className="flex items-start justify-between gap-3 px-6 pt-6">
+          <div className={cn('flex h-full w-screen flex-col bg-surface text-ink shadow-[-12px_0_32px_rgb(0_0_0/0.14)]', ANCHO[size], 'max-md:h-auto max-md:max-h-[92svh] max-md:max-w-full max-md:rounded-t-2xl max-md:pb-[env(safe-area-inset-bottom)]', className)}>
+            {/* Portal: en el celular sube desde abajo, con manija (portal.md, "Celular (3)"). */}
+            <AgarreHoja />
+            <div className="flex items-start justify-between gap-3 px-6 pt-6 max-md:pt-1">
               <div className="min-w-0">
                 <DialogPrimitive.Title className="text-[18px] leading-tight font-bold text-ink">{title}</DialogPrimitive.Title>
                 <DialogPrimitive.Description className="sr-only">

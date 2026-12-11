@@ -47,7 +47,7 @@ siguiente pregunta.
 ## Orden sugerido
 
 1. A + B + C (lo que más cambia el uso diario). **Hecho 2026-12-11** (portal.md, "Celular (2)").
-2. D + F.
+2. D + F. **Hecho 2026-12-11** (portal.md, "Celular (3)").
 3. E + G.
 
 Fuentes: Epic, rediseño de MyChart (https://www.epic.com/epic/post/idea-reality-new-patient-designed-mychart-experience),

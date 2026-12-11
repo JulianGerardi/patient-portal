@@ -3,6 +3,7 @@ import { ListFilter, Search, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SELECCIONADO } from '@/lib/estilos'
 import { Globo } from '@/components/ui/globo'
+import { AgarreHoja } from '@/components/ui/agarre-hoja'
 import {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
@@ -115,7 +116,9 @@ export function FilterMenu({
       <DropdownMenuTrigger asChild disabled={disabled}>
         <FilterTrigger count={aplicados} size={size} label={label} data-tour={tour} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align={align} className="w-[248px]">
+      {/* Portal: en el celular el menú es una hoja abajo, con opciones más altas para el dedo (portal.md, "Celular (3)"). */}
+      <DropdownMenuContent align={align} className="hoja-celular w-[248px] max-md:max-h-[75svh] max-md:w-screen max-md:rounded-b-none max-md:rounded-t-2xl max-md:px-3 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-md:[&_[role=menuitemcheckbox]]:py-2.5 max-md:[&_[role=menuitemcheckbox]]:text-[15px] max-md:[&_[role=menuitemradio]]:py-2.5 max-md:[&_[role=menuitemradio]]:text-[15px]">
+        <AgarreHoja />
         <div className="flex items-center justify-between gap-2 px-2 py-1.5">
           <span className="text-[12px] font-semibold text-ink">Filters</span>
           {aplicados > 0 && (

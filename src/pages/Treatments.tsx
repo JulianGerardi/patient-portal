@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Archive, Ban, CalendarDays, Check, DollarSign, Layers, Star, Wallet } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { RadioMark } from '@/components/ui/radio-mark'
 import { ICONO_DATO, TARJETA_PANEL } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -46,9 +47,11 @@ function Comparar({ casos, actual, onVer, onElegir }: { casos: Caso[]; actual: s
         const t = totales(c), b = totales(base)
         const dif = t.paciente - b.paciente, visitas = c.visitas - base.visitas
         return (
-          <InnerCard key={c.id} className={cn('flex flex-col gap-3 bg-surface p-4', c.id === actual && (c.estado === 'Accepted' ? 'border-dash-ok-fg ring-1 ring-dash-ok-fg' : 'border-dash-blue ring-1 ring-dash-blue'), c.estado === 'Accepted' && `border-l-[3px] ${BARRA_TONOS.success}`)}>
+          <InnerCard key={c.id} className={cn('relative flex flex-col gap-3 bg-surface p-4', c.id === actual && (c.estado === 'Accepted' ? 'border-dash-ok-fg ring-1 ring-dash-ok-fg' : 'border-dash-blue ring-1 ring-dash-blue'), c.estado === 'Accepted' && `border-l-[3px] ${BARRA_TONOS.success}`)}>
+            {/* Celular: la card se toca entera para verla y se acepta abajo, con un solo Accept (portal.md, "Celular (3)"). */}
+            <button type="button" aria-pressed={c.id === actual} aria-label={`View ${c.nombre}`} onClick={() => onVer(c.id)} className="absolute inset-0 rounded-[inherit] focus-visible:outline-2 focus-visible:outline-dash-blue md:hidden" />
             <div className="flex items-start justify-between gap-2">
-              <span className="text-[13px] leading-snug font-semibold text-ink">{c.nombre}</span>
+              <span className="flex items-start gap-2 text-[13px] leading-snug font-semibold text-ink"><RadioMark on={c.id === actual} className="mt-px md:hidden" />{c.nombre}</span>
               {c.tipo === 'Recommended' ? <Pill tone="info" size="sm" className="shrink-0 gap-1"><Star className="size-3" /> Recommended</Pill> : <Pill tone="neutral" size="sm" className="shrink-0">Alternative</Pill>}
             </div>
             <p className="text-[12px] leading-snug text-ink-muted">{c.resumen}</p>
@@ -61,7 +64,7 @@ function Comparar({ casos, actual, onVer, onElegir }: { casos: Caso[]; actual: s
                 {`vs recommended: ${dif === 0 ? 'same cost' : `${moneda(Math.abs(dif))} ${dif < 0 ? 'less' : 'more'}`}${visitas !== 0 ? ` · ${Math.abs(visitas)} ${visitas < 0 ? 'fewer' : 'more'} visit${Math.abs(visitas) > 1 ? 's' : ''}` : ''}`}
               </p>
             )}
-            <div className="mt-auto flex gap-2 [&>button]:flex-1">
+            <div className="mt-auto flex gap-2 max-md:hidden [&>button]:flex-1">
               <Button variant="secondary" size="sm" onClick={() => onVer(c.id)}>{c.id === actual ? 'Viewing below' : 'View details'}</Button>
               {c.estado === 'Pending' && <Button size="sm" onClick={() => onElegir(c)}><Check /> Accept</Button>}
             </div>
@@ -168,9 +171,10 @@ export function TreatmentDetail() {
         onBack={() => navigate('/treatments')}
         onPdf={() => window.print()}
         footer={caso.estado === 'Pending' ? (
-          <div className="flex gap-3 max-sm:w-full max-sm:[&>button]:flex-1 sm:ml-auto">
+          <div className="flex flex-wrap gap-x-3 gap-y-2 max-sm:w-full max-sm:[&>button]:flex-1 sm:ml-auto">
+            {plan.casos.length > 1 && <p className="w-full truncate text-[12px] text-ink-muted md:hidden">Selected: <span className="font-semibold text-ink">{caso.nombre}</span></p>}
             <Button variant="secondary" size="md" onClick={() => setDecision({ caso, d: 'Discarded' })}><Ban /> Discard</Button>
-            <Button size="md" onClick={() => setDecision({ caso, d: 'Accepted' })}><Check /> Accept</Button>
+            <Button size="md" onClick={() => setDecision({ caso, d: 'Accepted' })}><Check /> Accept<span className="md:hidden"> · {moneda(t.paciente)}</span></Button>
           </div>
         ) : undefined}
       >

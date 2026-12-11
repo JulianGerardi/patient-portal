@@ -56,7 +56,8 @@ export function ConfirmDialog({
           <div className="text-[13px] leading-relaxed text-ink-soft">{children}</div>
         </DialogDescription>
         {/* Con tres salidas, en el celular los botones crecen y la principal baja sola a lo ancho. */}
-        <div className={cn('mt-2 flex flex-wrap justify-end gap-2', otherAction && 'max-sm:[&>button]:flex-1')}>
+        {/* Portal: en la hoja del celular los botones van a lo ancho (portal.md, "Celular (3)"). */}
+        <div className={cn('mt-2 flex flex-wrap justify-end gap-2 max-md:[&>button]:h-10 max-md:[&>button]:flex-1', otherAction && 'max-sm:[&>button]:flex-1')}>
           {!hideCancel && <Button variant="secondary" size="md" onClick={onCancel} disabled={loading}>{cancelLabel}</Button>}
           {otherAction && <Button variant="secondary" size="md" onClick={otherAction.onClick} disabled={loading}>{otherAction.label}</Button>}
           <Button variant={tone === 'danger' ? 'destructive' : 'primary'} size="md" onClick={onConfirm} loading={loading} disabled={confirmDisabled}>{confirmLabel}</Button>
