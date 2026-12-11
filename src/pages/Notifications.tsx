@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CalendarX2, CheckCheck, Eye, EyeOff, Inbox, type LucideIcon } from 'lucide-react'
 import { PageTitle } from '@/components/ui/page-title'
+import { BotonAtras } from '@/components/portal/piezas'
 import { Tabs } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -125,7 +126,8 @@ export default function Notifications() {
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <PageTitle>Notifications</PageTitle>
+        {/* Portal: la flecha para volver en el celular (portal.md, "Celular (8)"). */}
+        <span className="flex items-center gap-1"><BotonAtras /><PageTitle>Notifications</PageTitle></span>
         {/* Sin menú ⋮: sólo tenía acciones de archivar (notifications.md, 2026-10-13). */}
         <Button variant="secondary" size="md" disabled={!sinLeer.length} onClick={marcarTodas}>
           <CheckCheck /> Mark all as read

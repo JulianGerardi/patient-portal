@@ -1,11 +1,7 @@
 import { useNavigate } from 'react-router-dom'
-import { Calendar, ChevronRight, Languages, LogOut, Mail, MapPin, Phone, PersonStanding, type LucideIcon } from 'lucide-react'
+import { Calendar, ChevronRight, Languages, Mail, MapPin, Phone, PersonStanding, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ICONO_DATO, ROTULO_DATO } from '@/lib/estilos'
-import { Button } from '@/components/ui/button'
-import { Drawer } from '@/components/ui/drawer'
-import { Avatar, inicialesDe } from '@/components/ui/avatar'
-import { Pill } from '@/components/ui/pill'
 import { usePortal } from '@/data/store'
 import { CLINICA, CUENTA } from '@/data/portal'
 
@@ -41,30 +37,8 @@ export const datosDe = (paciente: ReturnType<typeof usePortal>['paciente']) => (
   ],
 })
 
-/** Celular: el paciente (lo del panel izquierdo) y Log out (portal.md, "Celular (2)"). */
-export function PacienteDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const navigate = useNavigate()
-  const { paciente, salir } = usePortal()
-  const { general, contacto } = datosDe(paciente)
-  return (
-    <Drawer open={open} onClose={onClose} title="Patient information"
-      footer={<Button variant="secondary" onClick={() => { salir(); navigate('/login') }}><LogOut /> Log out</Button>}>
-      <div className="flex items-center gap-3">
-        <Avatar initials={inicialesDe(paciente.nombre)} size={56} />
-        <div className="flex min-w-0 flex-col items-start gap-1">
-          <p className="truncate text-lg font-bold text-ink">{paciente.nombre}</p>
-          <Pill tone="success">Active</Pill>
-          <p className="text-[11px] text-ink-muted">{paciente.edad} years · {paciente.numero}</p>
-        </div>
-      </div>
-      <InfoBlock title="General" items={general} />
-      <InfoBlock title="Contact" items={contacto} />
-    </Drawer>
-  )
-}
-
 /** Celular, arriba del Home: saludo a quien entró y la tarjeta del paciente montada sobre la banda (portal.md, "Celular (5)"). */
-export function SaludoPaciente({ onVer }: { onVer: () => void }) {
+export function SaludoPaciente() {
   const navigate = useNavigate()
   const { paciente, pacientes } = usePortal()
   return (
@@ -82,7 +56,7 @@ export function SaludoPaciente({ onVer }: { onVer: () => void }) {
           <span className="shrink-0 text-right text-[11px] leading-tight font-semibold opacity-90">{CLINICA.nombre}</span>
         </div>
         <div className="mt-3 flex items-center gap-4 text-[12px] font-semibold">
-          <button type="button" onClick={onVer} className="inline-flex min-h-6 items-center gap-0.5 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-white">
+          <button type="button" onClick={() => navigate('/more')} className="inline-flex min-h-6 items-center gap-0.5 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-white">
             View details<ChevronRight className="size-3.5" aria-hidden />
           </button>
           {pacientes.length > 1 && (

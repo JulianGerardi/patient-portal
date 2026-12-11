@@ -1,6 +1,6 @@
 import { Children, useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, ChevronRight, CircleCheck, ChevronDown, Phone, Clock, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, CircleCheck, ChevronDown, Phone, Clock, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_PANEL } from '@/lib/estilos'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -119,13 +119,64 @@ export const TONO_DOCUMENTO: Record<EstadoDocumento, PillTone> = { Pending: 'war
 export const NOMBRE_ESTADO_DOC: Record<EstadoDocumento, string> = { Pending: 'Pending Signature', Signed: 'Signed', Rejected: 'Rejected', Expired: 'Expired' }
 
 /** Título de página (ui/page-title) con acciones a la derecha. */
-export function SectionHeader({ title, children }: { title: string; children?: ReactNode }) {
+export function SectionHeader({ title, children, onBack }: { title: string; children?: ReactNode; onBack?: () => void }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <PageTitle>{title}</PageTitle>
+      <span className="flex min-w-0 items-center gap-1">
+        <BotonAtras onBack={onBack} />
+        <PageTitle>{title}</PageTitle>
+      </span>
       {children}
     </div>
   )
+}
+
+/** Celular: cada título lleva la flecha para volver; sin historia, al Home (portal.md, "Celular (8)"). */
+export function BotonAtras({ onBack, className }: { onBack?: () => void; className?: string }) {
+  const navigate = useNavigate()
+  const volver = onBack ?? (() => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate('/')))
+  return (
+    <button type="button" aria-label="Back" onClick={volver}
+      className={cn('-ml-2 flex size-10 shrink-0 items-center justify-center rounded-md text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue md:hidden', className)}>
+      <ArrowLeft className="size-5" />
+    </button>
+  )
+}
+
+/** true por debajo de 768 px; se actualiza al girar o cambiar el ancho. */
+export function useEsCelular() {
+  const q = '(max-width: 767px)'
+  const [es, setEs] = useState(() => window.matchMedia(q).matches)
+  useEffect(() => {
+    const m = window.matchMedia(q)
+    const f = () => setEs(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return es
+}
+
+/** Celular: una fila que se toca entera, como las de Needs your attention: ícono, nombre, una línea, estado y flecha. */
+export function FilaToque({ icon: Icon, titulo, sub, pill, to, onClick, tonoIcono, className }: {
+  icon: LucideIcon; titulo: ReactNode; sub?: ReactNode; pill?: ReactNode; to?: string; onClick?: () => void; tonoIcono?: string; className?: string
+}) {
+  const cuerpo = (
+    <>
+      <span className={cn(CAJA_ICONO, 'size-8 shrink-0', tonoIcono)}><Icon className="size-4" aria-hidden /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] leading-5 font-semibold text-ink">{titulo}</span>
+        {pill ? (
+          /* El estado abajo, al lado de la línea: el nombre usa todo el ancho. */
+          <span className="mt-1 flex min-w-0 items-center gap-2">{pill}{sub && <span className="truncate text-[12px] text-ink-muted">{sub}</span>}</span>
+        ) : sub && <span className="line-clamp-2 text-[12px] leading-snug text-ink-muted">{sub}</span>}
+      </span>
+      {(to || onClick) && <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-faint" />}
+    </>
+  )
+  const clase = cn('flex w-full items-center gap-2.5 p-3 text-left', (to || onClick) && 'transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue active:bg-surface-muted', className)
+  if (to) return <Link to={to} className={clase}>{cuerpo}</Link>
+  if (onClick) return <button type="button" onClick={onClick} className={clase}>{cuerpo}</button>
+  return <div className={clase}>{cuerpo}</div>
 }
 
 /** Lo que va arriba de la hoja en el visor (aviso, Tabs, franja), alineado a sus bordes de 210 mm. */
@@ -162,6 +213,16 @@ export function Item({ lead, nombre, pill, detalle, accion }: { lead: ReactNode;
 
 /** Un documento como tarjeta: el Overview y la lista de Documents en el celular, donde la tabla no entra. */
 export function TarjetaDocumento({ d, onAbrir, verVencido }: { d: Documento; onAbrir: () => void; verVencido?: boolean }) {
+  const celular = useEsCelular()
+  const abre = d.estado !== 'Expired' || verVencido
+  /* Celular: la fila compacta, menos datos de una (portal.md, "Celular (8)"). */
+  if (celular) return (
+    <InnerCard className="overflow-hidden">
+      <FilaToque icon={FileText} titulo={d.nombre} onClick={abre ? onAbrir : undefined}
+        sub={d.estado === 'Signed' && d.firmado ? `Signed ${fecha(d.firmado)}` : `Sent ${fecha(d.creado)}`}
+        pill={<Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>} />
+    </InnerCard>
+  )
   return (
     <Item
       lead={<span className={cn(CAJA_ICONO, 'size-8')}><FileText className="size-4" /></span>}

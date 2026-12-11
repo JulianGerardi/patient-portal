@@ -6,9 +6,12 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { SearchInput } from '@/components/ui/search-input'
 import { EmptyState } from '@/components/ui/empty-state'
-import { NOMBRE_ESTADO_DOC, Resumen, SectionHeader, TONO_DOCUMENTO, TarjetaDocumento } from '@/components/portal/piezas'
+import { Card, FilaToque, NOMBRE_ESTADO_DOC, SectionHeader, TONO_DOCUMENTO } from '@/components/portal/piezas'
+import { Globo } from '@/components/ui/globo'
 import { usePortal } from '@/data/store'
 import { fecha, type Documento } from '@/data/portal'
+
+const GRUPOS: [string, Documento['estado'][]][] = [['To sign', ['Pending']], ['Signed', ['Signed']], ['Expired and rejected', ['Expired', 'Rejected']]]
 
 /* La tabla estándar de red-clone (ui/data-table), como Patient Profile › Documents: sin íconos en las filas. */
 const COLUMNAS: DataTableColumn<Documento>[] = [
@@ -32,13 +35,29 @@ export default function Documents() {
   return (
     <div className="flex flex-col gap-5">
       <SectionHeader title="Documents" />
-      <Resumen titulo="Waiting for your signature" n={documentos.filter((d) => d.estado === 'Pending').length} texto={['document to sign', 'documents to sign']} listo="Nothing to sign. You're up to date." />
-      {/* En el celular la tabla no entra: las tarjetas del Overview (design-reference/portal.md, "Celular"). */}
-      <div className="flex flex-col gap-3 sm:hidden">
+      {/* Celular: buscador y los documentos por estado, en listas compactas que se tocan enteras (portal.md, "Celular (8)"). */}
+      <div className="flex flex-col gap-5 sm:hidden">
         <SearchInput value={q} onChange={setQ} size="lg" clearable placeholder="Search documents" />
-        {enCelular.length
-          ? enCelular.map((d) => <TarjetaDocumento key={d.id} d={d} verVencido onAbrir={() => abrir(d)} />)
-          : <EmptyState icon={FileText} title="No documents found" detail="Try a different document name." />}
+        {enCelular.length === 0 ? <EmptyState icon={FileText} title="No documents found" detail="Try a different document name." /> : GRUPOS.map(([titulo, estados]) => {
+          const del = enCelular.filter((d) => estados.includes(d.estado))
+          return del.length > 0 && (
+            <section key={titulo} aria-label={titulo} className="flex flex-col gap-2">
+              <h2 className="flex items-center gap-2 px-1 text-[15px] font-bold text-ink">{titulo} <Globo n={del.length} texto={['document', 'documents']} /></h2>
+              <Card className="overflow-hidden">
+                <ul className="divide-y divide-line-soft">
+                  {del.map((d) => (
+                    <li key={d.id}>
+                      <FilaToque icon={d.estado === 'Pending' ? Signature : FileText} titulo={d.nombre} onClick={() => abrir(d)}
+                        tonoIcono={d.estado === 'Pending' ? 'bg-warn-bg text-attn-fg' : undefined}
+                        sub={d.estado === 'Signed' && d.firmado ? `Signed ${fecha(d.firmado)} · ${d.profesional}` : `Sent ${fecha(d.creado)} · ${d.profesional}`}
+                        pill={d.estado !== 'Pending' && d.estado !== 'Signed' && <Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>} />
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </section>
+          )
+        })}
       </div>
       <div className="max-sm:hidden">
       <DataTable

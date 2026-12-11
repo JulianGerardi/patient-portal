@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, ChevronRight, ChevronsUpDown, CircleCheck, LoaderCircle, Play, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronRight, ChevronsUpDown, CircleCheck, LoaderCircle, Play, X } from 'lucide-react'
 import { BotonExpandirTodo } from '@/components/patients/ledger/LedgerRowDetail'
 import { Deslizador, useHoverFluido } from '@/lib/movimiento'
 import { cn } from '@/lib/utils'
@@ -12,7 +12,7 @@ import { Chip } from '@/components/ui/chip'
 import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
 import { EmptyState } from '@/components/ui/empty-state'
 import { aviso } from '@/components/ui/toaster'
-import { BarraAvance, Card, Resumen, SectionHeader } from '@/components/portal/piezas'
+import { BarraAvance, Card, Resumen, SectionHeader, useEsCelular } from '@/components/portal/piezas'
 import { usePortal, type Respuestas } from '@/data/store'
 import { type Cuestionario, type Pregunta } from '@/data/portal'
 
@@ -41,7 +41,7 @@ function Dientes({ valor, onChange, soloLectura }: { valor: string[]; onChange: 
 
 /* La pregunta como QuestionBlock de red-clone (Clinical mode › Workflows): card con barra (azul si está contestada), la
    pregunta y su tipo; las opciones, la escala y Yes / No son chips de la app (tocar el elegido lo saca). */
-function PreguntaCampo({ p, valor, onChange, error, soloLectura }: { p: Pregunta; valor: string | string[] | undefined; onChange: (v: string | string[]) => void; error: boolean; soloLectura?: boolean }) {
+function PreguntaCampo({ p, valor, onChange, error, soloLectura, grande }: { p: Pregunta; valor: string | string[] | undefined; onChange: (v: string | string[]) => void; error: boolean; soloLectura?: boolean; grande?: boolean }) {
   const lista = Array.isArray(valor) ? valor : []
   const uno = typeof valor === 'string' ? valor : ''
   const contestada = Array.isArray(valor) ? valor.length > 0 : !!uno
@@ -50,20 +50,20 @@ function PreguntaCampo({ p, valor, onChange, error, soloLectura }: { p: Pregunta
       : p.opciones ?? []
   const elegir = (o: string) => (p.tipo === 'multiple' ? onChange(lista.includes(o) ? lista.filter((x) => x !== o) : [...lista, o]) : onChange(uno === o ? '' : o))
   return (
-    <div className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-2 px-3 py-2.5', error ? 'border-l-dash-bad-fg' : !contestada ? 'border-l-line-strong' : soloLectura ? 'border-l-dash-ok-fg' : 'border-l-dash-blue')}>
+    <div className={cn(TARJETA_CON_BARRA, 'flex flex-col gap-2 px-3 py-2.5', grande && 'max-sm:gap-3 max-sm:px-4 max-sm:py-4', error ? 'border-l-dash-bad-fg' : !contestada ? 'border-l-line-strong' : soloLectura ? 'border-l-dash-ok-fg' : 'border-l-dash-blue')}>
       <div>
-        <p className="text-[12px] font-semibold text-ink">{p.texto}{!p.requerida && <span className="font-normal text-ink-muted"> (optional)</span>}</p>
+        <p className={cn('text-[12px] font-semibold text-ink', grande && 'max-sm:text-[16px] max-sm:leading-snug')}>{p.texto}{!p.requerida && <span className="font-normal text-ink-muted"> (optional)</span>}</p>
         <p className="text-[10px] font-semibold tracking-wide text-ink-muted uppercase">{TIPO[p.tipo]}</p>
         {p.ayuda && !soloLectura && <p className="mt-1 text-[11px] text-ink-muted">{p.ayuda}</p>}
       </div>
       {p.tipo === 'text' && <textarea value={uno} onChange={(e) => onChange(e.target.value)} readOnly={soloLectura} rows={3} placeholder={soloLectura ? 'Not answered' : 'Enter text here...'} aria-label={p.texto} className={cn(control(), 'resize-none px-3 py-2')} />}
       {p.tipo === 'teeth' && <Dientes valor={lista} onChange={onChange} soloLectura={soloLectura} />}
       {opciones.length > 0 && (
-        <div role="group" aria-label={p.texto} className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label={p.texto} className={cn('flex flex-wrap gap-1.5', grande && p.tipo !== 'number' && 'flex-col gap-2')}>
           {opciones.map((o) => {
             const on = p.tipo === 'multiple' ? lista.includes(o) : uno === o
             return (
-              <button key={o} type="button" aria-pressed={on} disabled={soloLectura} onClick={() => elegir(o)} className={cn(CHIP_OPCION, 'max-sm:h-9 max-sm:text-[13px]', p.tipo === 'number' && 'min-w-8 px-0 tabular-nums max-sm:min-w-9', on ? SELECCIONADO : CHIP_OPCION_LIBRE, soloLectura && 'pointer-events-none')}>
+              <button key={o} type="button" aria-pressed={on} disabled={soloLectura} onClick={() => elegir(o)} className={cn(CHIP_OPCION, 'max-sm:h-9 max-sm:text-[13px]', p.tipo === 'number' && 'min-w-8 px-0 tabular-nums max-sm:min-w-9', grande && p.tipo !== 'number' && 'max-sm:h-12 w-full justify-start px-4 max-sm:text-[15px]', grande && p.tipo === 'number' && 'max-sm:size-11', on ? SELECCIONADO : CHIP_OPCION_LIBRE, soloLectura && 'pointer-events-none')}>
                 {o}
               </button>
             )
@@ -108,19 +108,27 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   const raiz = useRef<HTMLDivElement>(null)
   const todas = q.pasos.flatMap((x) => x.preguntas)
   const contestadas = todas.filter((x) => !vacia(resp[x.id])).length
-  /* Celular: al elegir una opción única, si la siguiente pregunta quedó abajo, se baja sola a ella (portal.md, "Celular (4)"). */
-  const siguiente = (id: string) => window.setTimeout(() => {
-    if (!window.matchMedia('(max-width: 767px)').matches) return
-    const els = [...(raiz.current?.querySelectorAll<HTMLElement>('[data-pregunta]') ?? [])]
-    const sig = els[els.findIndex((e) => e.dataset.pregunta === id) + 1]
-    if (sig && sig.getBoundingClientRect().top > window.innerHeight * 0.55) {
-      sig.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-    }
-  }, 250)
+  /* Celular: una pregunta por pantalla, con Back y Next; arranca en la primera sin contestar (portal.md, "Celular (8)"). */
+  const unaPorVez = useEsCelular() && !enviado
+  const [actual, setActual] = useState(() => Math.max(0, todas.findIndex((x) => vacia(resp[x.id]))))
+  const [sentido, setSentido] = useState<1 | -1>(1)
+  const [errorActual, setErrorActual] = useState(false)
+  const pregunta = todas[actual]
+  const pasoActual = q.pasos.find((x) => x.preguntas.includes(pregunta))
+  const ir = (n: number, conError = false) => {
+    setSentido(n >= actual ? 1 : -1); setActual(n); setErrorActual(conError)
+    raiz.current?.scrollIntoView({ block: 'start' })
+  }
+  const siguiente = () => {
+    if (falta(pregunta)) return setErrorActual(true)
+    if (actual < todas.length - 1) ir(actual + 1)
+    else enviar()
+  }
 
   const enviar = () => {
     setIntento(true)
     const conFalta = q.pasos.filter((p) => p.preguntas.some(falta)).map((p) => p.nombre)
+    if (conFalta.length && unaPorVez) return ir(todas.findIndex(falta), true)
     if (conFalta.length) {
       setAbiertos((a) => [...new Set([...a, ...conFalta])])
       window.setTimeout(() => raiz.current?.querySelector('[role="alert"]')?.closest('[data-pregunta]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50)
@@ -137,7 +145,7 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   return (
     <div ref={raiz} className="flex min-h-[460px] scroll-mt-3 flex-col">
       {/* Hasta xl la lista se esconde al abrir uno: la vuelta, arriba. */}
-      <Button variant="ghost" size="sm" onClick={onSalir} className="-ml-2 mb-3 self-start xl:hidden"><ArrowLeft /> All questionnaires</Button>
+      <Button variant="ghost" size="sm" onClick={onSalir} className="-ml-2 mb-3 self-start max-md:hidden xl:hidden"><ArrowLeft /> All questionnaires</Button>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-line-soft pb-5">
         <div className="min-w-0">
           <h2 className="text-[17px] leading-6 font-bold text-ink">{q.nombre}</h2>
@@ -150,6 +158,14 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
           </span>
         )}
       </div>
+      {unaPorVez ? (
+        <div className="mt-5 flex flex-1 flex-col gap-3 overflow-x-clip">
+          <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{pasoActual?.nombre}</p>
+          <div key={pregunta.id} data-pregunta={pregunta.id} className={sentido === 1 ? 'motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]' : 'motion-safe:animate-[paso-vuelve_var(--duracion-lenta)_var(--ease-fluido)]'}>
+            <PreguntaCampo p={pregunta} valor={resp[pregunta.id]} grande onChange={(v) => { responder(pregunta.id, v); setErrorActual(false) }} error={errorActual && falta(pregunta)} />
+          </div>
+        </div>
+      ) : (
       <div className="mt-6 flex-1 self-stretch">
         {/* Colapsar / expandir todo, el botón del Ledger de la app; con todo cerrado queda sólo Expand all. */}
         {q.pasos.length > 1 && (
@@ -174,7 +190,7 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
                   <div id={id} className="flex flex-col gap-2 py-3 pr-3 pl-3 sm:pl-9">
                     {paso.preguntas.map((p) => (
                       <div key={p.id} data-pregunta={p.id}>
-                        <PreguntaCampo p={p} valor={resp[p.id]} onChange={(v) => { responder(p.id, v); if (typeof v === 'string' && v && ['single', 'yesno', 'number'].includes(p.tipo)) siguiente(p.id) }} error={!enviado && intento && falta(p)} soloLectura={enviado} />
+                        <PreguntaCampo p={p} valor={resp[p.id]} onChange={(v) => responder(p.id, v)} error={!enviado && intento && falta(p)} soloLectura={enviado} />
                       </div>
                     ))}
                   </div>
@@ -184,16 +200,26 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
           })}
         </div>
       </div>
+      )}
       {/* Celular: mientras se contesta, el pie queda fijo arriba de la barra de abajo, con cuánto falta (portal.md, "Celular (4)"). */}
       <div className={cn('mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-5 [&>button]:flex-1 sm:[&>button]:flex-none', !enviado && 'max-md:sticky max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:z-10 max-md:-mx-6 max-md:bg-surface max-md:px-6 max-md:pt-3 max-md:pb-3 max-md:shadow-[0_-8px_12px_-10px_rgb(0_0_0/0.25)]')}>
-        {!enviado && (
-          <div className="flex w-full items-center gap-3 md:hidden">
-            <span className="min-w-0 flex-1"><BarraAvance valor={Math.round((contestadas / todas.length) * 100)} label={`${q.nombre} answers`} /></span>
-            <span className="shrink-0 text-[12px] text-ink-muted tabular-nums">{contestadas} of {todas.length} answered</span>
-          </div>
+        {unaPorVez ? (
+          <>
+            <div className="flex w-full items-center gap-3">
+              <span className="min-w-0 flex-1"><BarraAvance valor={Math.round(((actual + 1) / todas.length) * 100)} label={`${q.nombre} progress`} /></span>
+              <span className="shrink-0 text-[12px] text-ink-muted tabular-nums">Question {actual + 1} of {todas.length} · {contestadas} answered</span>
+            </div>
+            <Button variant="secondary" className="h-11" disabled={actual === 0} onClick={() => ir(actual - 1)}><ArrowLeft /> Back</Button>
+            {actual < todas.length - 1
+              ? <Button className="h-11" onClick={siguiente}>Next <ArrowRight /></Button>
+              : <Button className="h-11" loading={guardando} onClick={siguiente}><Check /> Submit</Button>}
+          </>
+        ) : (
+          <>
+            <Button variant="secondary" onClick={onSalir}><X /> Close</Button>
+            {!enviado && <Button loading={guardando} onClick={enviar}><Check /> Submit</Button>}
+          </>
         )}
-        <Button variant="secondary" onClick={onSalir}><X /> Close</Button>
-        {!enviado && <Button loading={guardando} onClick={enviar}><Check /> Submit</Button>}
       </div>
     </div>
   )
@@ -258,7 +284,7 @@ export default function Questionnaires() {
 
   return (
     <div className="flex flex-col gap-5">
-      <SectionHeader title="Questionnaire" />
+      <SectionHeader title="Questionnaire" onBack={elegido ? () => elegir(null) : undefined} />
       {!elegido && <Resumen titulo="To complete" n={cuestionarios.filter((q) => !avance(q.id).enviado).length} texto={['questionnaire to complete', 'questionnaires to complete']} listo="Nothing to complete right now." />}
       <div className="grid gap-5 xl:grid-cols-[288px_minmax(0,1fr)]">
         {/* Una sola card con los dos grupos y el resalte que se desliza entre filas (lib/movimiento), como los menús de la app. */}

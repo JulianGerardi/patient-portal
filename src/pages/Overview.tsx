@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, ChevronDown, ChevronRight } from 'lucide-react'
+import { ArrowRight, ChevronDown, ClipboardList } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
@@ -11,10 +11,10 @@ import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, LlamarClinica, TONO_TURNO } from '@/components/portal/piezas'
+import { BarraAvance, Card, FilaPlegable, FilaToque, InnerCard, ListaScroll, useEsCelular, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, LlamarClinica, TONO_TURNO } from '@/components/portal/piezas'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { usePortal } from '@/data/store'
-import { PacienteDrawer, SaludoPaciente } from '@/components/portal/paciente'
+import { SaludoPaciente } from '@/components/portal/paciente'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { DERIVACIONES, HOY, fecha, type Turno } from '@/data/portal'
 
@@ -46,6 +46,9 @@ const opciones = (vals: string[]) => [...new Set(vals)].map((value) => ({ value,
 const pasa = (elegidos: string[], v: string) => elegidos.length === 0 || elegidos.includes(v)
 const SIN_RESULTADOS = <EmptyState title="No results match your filters" className="py-6" />
 
+/* Needs your attention reemplaza al banner de tareas en el celular: lleva su amarillo (portal.md, "Celular (8)"). */
+const AMARILLO = 'bg-warn-bg text-attn-fg'
+
 /** Celular: lo pendiente primero, filas que se tocan enteras; el turno propuesto se confirma ahí mismo y los
    cuestionarios van juntos en una fila (portal.md, "Celular (2)"). */
 function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
@@ -60,7 +63,7 @@ function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
   const proximo = p.turnos.filter((x) => x.fecha >= HOY && x.estado === 'Booked').sort((a, b) => a.fecha.localeCompare(b.fecha))[0]
   const cabeza = (t: (typeof filas)[number]) => (
     <>
-      <span className={cn(CAJA_ICONO, 'size-8')}><t.icon className="size-4" /></span>
+      <span className={cn(CAJA_ICONO, AMARILLO, 'size-8')}><t.icon className="size-4" /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] leading-5 font-semibold text-ink">{t.titulo}</span>
         <span className="line-clamp-2 text-[12px] leading-snug text-ink-muted">{t.detalle}</span>
@@ -68,7 +71,8 @@ function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
     </>
   )
   return (
-    <Panel title={<>Needs your attention <Globo n={filas.length} texto={['thing to do', 'things to do']} /></>} className={cn(TITULO_PEGADO, 'md:hidden')} bodyClassName="gap-2 pt-0">
+    <Panel title={<span className={cn('flex items-center gap-2', vista.length > 0 && 'text-attn-fg')}>Needs your attention <Globo n={filas.length} texto={['thing to do', 'things to do']} /></span>}
+      className={cn(TITULO_PEGADO, 'md:hidden', vista.length > 0 && 'border border-warn-fg/25 bg-warn-bg')} bodyClassName="gap-2 pt-0">
       {vista.length === 0 ? (
         <div role="status" className="flex flex-col items-center gap-2 py-6 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-dash-ok-bg text-dash-ok-fg motion-safe:animate-[paso-check_var(--duracion-lenta)_cubic-bezier(0.34,1.56,0.64,1)_both]">
@@ -97,10 +101,7 @@ function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
                     </div>
                   </div>
                 ) : (
-                  <Link to={t.to} className="flex items-center gap-2.5 p-3 transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue active:bg-surface-muted">
-                    {cabeza(t)}
-                    <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-faint" />
-                  </Link>
+                  <FilaToque icon={t.icon} titulo={t.titulo} sub={t.detalle} to={t.to} tonoIcono={AMARILLO} />
                 )}
               </InnerCard>
               </Saliente>
@@ -115,9 +116,9 @@ function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
 export default function Overview() {
   const navigate = useNavigate()
   const p = usePortal()
+  const celular = useEsCelular()
   const [open, setOpen] = useState<{ label: Categoria; rect: DOMRect } | null>(null)
   const [cancelar, setCancelar] = useState<Turno | null>(null)
-  const [verPaciente, setVerPaciente] = useState(false)
 
   // Sólo turnos de hoy en adelante y sin Waitlist (CON-3491).
   const turnos = p.turnos.filter((t) => t.fecha >= HOY && t.estado !== 'Waitlist').sort((a, b) => a.fecha.localeCompare(b.fecha))
@@ -135,12 +136,11 @@ export default function Overview() {
   return (
     <div className="flex flex-col gap-5">
       <h1 className="sr-only">Overview</h1>
-      <SaludoPaciente onVer={() => setVerPaciente(true)} />
-      <PacienteDrawer open={verPaciente} onClose={() => setVerPaciente(false)} />
+      <SaludoPaciente />
       <Pendientes onCancelar={setCancelar} />
 
-      {/* Celular: Needs your attention, Appointments, Documents, Questionnaire, Referral y la historia clínica al final. */}
-      <div className="grid gap-4 max-md:order-3 lg:grid-cols-2">
+      {/* La historia clínica: en el celular vive en More (portal.md, "Celular (8)"). */}
+      <div className="grid gap-4 max-md:hidden lg:grid-cols-2">
         {CLINICAL.map((label) => {
           const Icon = ICONO_CATEGORIA[label]
           const activa = open?.label === label
@@ -175,7 +175,22 @@ export default function Overview() {
               return (
               <section key={grupo} className="flex flex-col gap-2">
                 <h3 className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{grupo}</h3>
-                {items.length === 0 ? <p className="text-[12px] text-ink-faint">{vacio}</p> : (
+                {items.length === 0 ? <p className="text-[12px] text-ink-faint">{vacio}</p> : celular ? (
+                  /* Celular: filas compactas como Needs your attention, sin descripción ni botón (portal.md, "Celular (8)"). */
+                  <div className="flex flex-col gap-2">
+                    {items.map((q) => {
+                      const estado = estadoDe(q.id)
+                      const hechos = estado === 'Completed' ? q.pasos.length : p.avance(q.id).pasosHechos
+                      return (
+                        <InnerCard key={q.id} className="overflow-hidden">
+                          <FilaToque icon={ClipboardList} titulo={q.nombre} to={`/questionnaires?q=${q.id}`}
+                            sub={estado === 'Completed' ? 'Submitted' : estado === 'Pending' ? `${q.minutos} min to complete` : `${hechos} of ${q.pasos.length} steps completed`}
+                            pill={<Pill tone={TONO_CUESTIONARIO[estado]} size="sm" className="shrink-0">{estado}</Pill>} />
+                        </InnerCard>
+                      )
+                    })}
+                  </div>
+                ) : (
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((q) => {
               const estado = estadoDe(q.id)
