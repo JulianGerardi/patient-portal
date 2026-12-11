@@ -1,7 +1,14 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Calendar, ChevronRight, Languages, Mail, MapPin, Phone, PersonStanding, type LucideIcon } from 'lucide-react'
+import { Calendar, ChevronDown, ChevronRight, Languages, Mail, MapPin, Phone, PersonStanding, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ICONO_DATO, ROTULO_DATO } from '@/lib/estilos'
+import { CAJA_ICONO, ICONO_DATO, ROTULO_DATO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { Avatar, inicialesDe } from '@/components/ui/avatar'
+import { Pill } from '@/components/ui/pill'
+import { Globo } from '@/components/ui/globo'
+import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
+import { Card } from '@/components/portal/piezas'
+import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { usePortal } from '@/data/store'
 import { CLINICA, CUENTA } from '@/data/portal'
 
@@ -36,6 +43,54 @@ export const datosDe = (paciente: ReturnType<typeof usePortal>['paciente']) => (
     { icon: MapPin, label: 'Address', value: paciente.direccion },
   ],
 })
+
+/* Patient information: el paciente al medio con el avatar redondo, como el perfil de OSDE (portal.md, "Celular (9)"). */
+export function CabeceraPaciente() {
+  const { paciente } = usePortal()
+  return (
+    <div className="flex flex-col items-center gap-1.5 text-center">
+      <Avatar initials={inicialesDe(paciente.nombre)} size={72} className="rounded-full" />
+      <p className="mt-1 text-lg font-bold break-words text-ink">{paciente.nombre}</p>
+      <Pill tone="success">Active</Pill>
+      <p className="text-[11px] text-ink-muted">{paciente.edad} years · {paciente.numero}</p>
+    </div>
+  )
+}
+
+const CLINICAL: Categoria[] = ['Medication', 'Past surgery and hospitalization', 'Medical conditions', 'Allergies']
+
+/** La historia clínica de siempre: cuatro cards que cuelgan el ClinicalPopover; la misma en el Overview y en More. */
+export function HistoriaClinica({ className }: { className?: string }) {
+  const { historia } = usePortal()
+  const [open, setOpen] = useState<{ label: Categoria; rect: DOMRect } | null>(null)
+  return (
+    <div className={cn('grid gap-4 lg:grid-cols-2', className)}>
+      {CLINICAL.map((label) => {
+        const Icon = ICONO_CATEGORIA[label]
+        const activa = open?.label === label
+        return (
+          <Card key={label} className={cn('min-w-0', activa && TARJETA_SELECCIONADA)}>
+            <button
+              type="button"
+              onClick={(e) => {
+                const rect = (e.currentTarget.closest('div') as HTMLElement).getBoundingClientRect()
+                setOpen((o) => (o?.label === label ? null : { label, rect }))
+              }}
+              aria-expanded={activa}
+              className="flex min-h-12 w-full items-center gap-2.5 px-4 py-2"
+            >
+              <span className={cn(CAJA_ICONO, 'size-8')}><Icon className="size-4" /></span>
+              <span className="truncate text-[13px] font-semibold text-ink">{label}</span>
+              <Globo n={historia[label].length} texto={['item on record', 'items on record']} sinTooltip className="-ml-1.5 text-[13px]" />
+              <ChevronDown className={cn('ml-auto size-4 shrink-0 text-ink-muted transition-transform', activa && 'rotate-180')} />
+            </button>
+          </Card>
+        )
+      })}
+      {open && <ClinicalPopover title={open.label} anchor={open.rect} items={historia[open.label]} onClose={() => setOpen(null)} />}
+    </div>
+  )
+}
 
 /** Celular, arriba del Home: saludo a quien entró y la tarjeta del paciente montada sobre la banda (portal.md, "Celular (5)"). */
 export function SaludoPaciente() {

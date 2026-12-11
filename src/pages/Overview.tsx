@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, ChevronDown, ClipboardList } from 'lucide-react'
+import { ArrowRight, ClipboardList } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { CAJA_ICONO } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
 import { Pill, type PillTone } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
@@ -10,12 +10,10 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
-import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { BarraAvance, Card, FilaPlegable, FilaToque, InnerCard, ListaScroll, useEsCelular, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, LlamarClinica, TONO_TURNO } from '@/components/portal/piezas'
+import { BarraAvance, FilaPlegable, FilaToque, InnerCard, ListaScroll, useEsCelular, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, LlamarClinica, TONO_TURNO } from '@/components/portal/piezas'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { usePortal } from '@/data/store'
-import { SaludoPaciente } from '@/components/portal/paciente'
-import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
+import { HistoriaClinica, SaludoPaciente } from '@/components/portal/paciente'
 import { DERIVACIONES, HOY, fecha, type Turno } from '@/data/portal'
 
 type EstadoCuestionario = 'Pending' | 'In Progress' | 'Completed'
@@ -23,7 +21,6 @@ type EstadoCuestionario = 'Pending' | 'In Progress' | 'Completed'
 /* Home de Figma Platform Design (Patient Portal 3908:62011 y variantes) con las piezas del Patient Dashboard de red-clone
    (design-reference/portal.md, "Overview" y 4d). */
 
-const CLINICAL: Categoria[] = ['Medication', 'Past surgery and hospitalization', 'Medical conditions', 'Allergies']
 
 /** "View all" a la derecha del título del Panel, como "View all notifications" de la campana de red-clone. */
 function VerTodo({ to, label }: { to: string; label: string }) {
@@ -117,7 +114,6 @@ export default function Overview() {
   const navigate = useNavigate()
   const p = usePortal()
   const celular = useEsCelular()
-  const [open, setOpen] = useState<{ label: Categoria; rect: DOMRect } | null>(null)
   const [cancelar, setCancelar] = useState<Turno | null>(null)
 
   // Sólo turnos de hoy en adelante y sin Waitlist (CON-3491).
@@ -140,30 +136,7 @@ export default function Overview() {
       <Pendientes onCancelar={setCancelar} />
 
       {/* La historia clínica: en el celular vive en More (portal.md, "Celular (8)"). */}
-      <div className="grid gap-4 max-md:hidden lg:grid-cols-2">
-        {CLINICAL.map((label) => {
-          const Icon = ICONO_CATEGORIA[label]
-          const activa = open?.label === label
-          return (
-            <Card key={label} className={cn('min-w-0', activa && TARJETA_SELECCIONADA)}>
-              <button
-                type="button"
-                onClick={(e) => {
-                  const rect = (e.currentTarget.closest('div') as HTMLElement).getBoundingClientRect()
-                  setOpen((o) => (o?.label === label ? null : { label, rect }))
-                }}
-                aria-expanded={activa}
-                className="flex w-full items-center gap-2.5 px-4 py-2"
-              >
-                <span className={cn(CAJA_ICONO, 'size-8')}><Icon className="size-4" /></span>
-                <span className="truncate text-[13px] font-semibold text-ink">{label}</span>
-                <Globo n={p.historia[label].length} texto={['item on record', 'items on record']} sinTooltip className="-ml-1.5 text-[13px]" />
-                <ChevronDown className={cn('ml-auto size-4 shrink-0 text-ink-muted transition-transform', activa && 'rotate-180')} />
-              </button>
-            </Card>
-          )
-        })}
-      </div>
+      <HistoriaClinica className="max-md:hidden" />
 
       <Panel title="Questionnaire" controls={<VerTodo to="/questionnaires" label="questionnaires" />} className={cn(TITULO_PEGADO, 'max-md:order-1')} bodyClassName="pt-0">
         {cuestionarios.length === 0 ? (
@@ -294,12 +267,6 @@ export default function Overview() {
         </Panel>
       </div>
 
-      {open && (
-        <ClinicalPopover
-          title={open.label} anchor={open.rect} items={p.historia[open.label]}
-          onClose={() => setOpen(null)}
-        />
-      )}
       <CancelarTurno t={cancelar} onClose={() => setCancelar(null)} />
     </div>
   )

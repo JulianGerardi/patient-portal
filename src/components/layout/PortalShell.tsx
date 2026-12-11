@@ -219,7 +219,8 @@ function PatientPanel() {
       <div className={cn('flex items-center gap-3 lg:flex-col lg:gap-1.5', colapsado && 'lg:gap-0')}>
         {/* Colapsado, el "Active" pasa a un punto verde sobre el avatar, con el nombre y la edad en el tooltip. */}
         <div className="relative">
-          <Avatar initials={inicialesDe(paciente.nombre)} size={62} className={cn(colapsado && 'lg:size-9 lg:text-[13px]')} />
+          {/* El avatar redondo de Patient information (portal.md, "Celular (9)"). */}
+          <Avatar initials={inicialesDe(paciente.nombre)} size={62} className={cn('rounded-full', colapsado && 'lg:size-9 lg:text-[13px]')} />
           {colapsado && conTooltip(`${paciente.nombre} · Active · ${paciente.edad} years`, (
             <span tabIndex={0} role="img" aria-label={`${paciente.nombre}, Active, ${paciente.edad} years`} className="absolute right-0 bottom-0 hidden size-3 rounded-full border-2 border-surface bg-green lg:block" />
           ))}
@@ -227,7 +228,7 @@ function PatientPanel() {
         <div className={cn('aparecer flex min-w-0 flex-col items-start gap-1.5 lg:items-center', colapsado && 'lg:hidden')}>
           <p className="truncate text-lg font-bold text-ink">{paciente.nombre}</p>
           <Pill tone="success">Active</Pill>
-          <p className="text-[11px] text-ink-muted">{paciente.edad} years</p>
+          <p className="text-[11px] text-ink-muted">{paciente.edad} years · {paciente.numero}</p>
         </div>
       </div>
 
