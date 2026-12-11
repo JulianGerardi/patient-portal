@@ -106,6 +106,17 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   }, [resp]) // eslint-disable-line react-hooks/exhaustive-deps
   const responder = (id: string, v: string | string[]) => { tocado.current = true; setResp((r) => ({ ...r, [id]: v })) }
   const raiz = useRef<HTMLDivElement>(null)
+  const todas = q.pasos.flatMap((x) => x.preguntas)
+  const contestadas = todas.filter((x) => !vacia(resp[x.id])).length
+  /* Celular: al elegir una opción única, si la siguiente pregunta quedó abajo, se baja sola a ella (portal.md, "Celular (4)"). */
+  const siguiente = (id: string) => window.setTimeout(() => {
+    if (!window.matchMedia('(max-width: 767px)').matches) return
+    const els = [...(raiz.current?.querySelectorAll<HTMLElement>('[data-pregunta]') ?? [])]
+    const sig = els[els.findIndex((e) => e.dataset.pregunta === id) + 1]
+    if (sig && sig.getBoundingClientRect().top > window.innerHeight * 0.55) {
+      sig.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    }
+  }, 250)
 
   const enviar = () => {
     setIntento(true)
@@ -162,8 +173,8 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
                 {on && (
                   <div id={id} className="flex flex-col gap-2 py-3 pr-3 pl-3 sm:pl-9">
                     {paso.preguntas.map((p) => (
-                      <div key={p.id} data-pregunta="">
-                        <PreguntaCampo p={p} valor={resp[p.id]} onChange={(v) => responder(p.id, v)} error={!enviado && intento && falta(p)} soloLectura={enviado} />
+                      <div key={p.id} data-pregunta={p.id}>
+                        <PreguntaCampo p={p} valor={resp[p.id]} onChange={(v) => { responder(p.id, v); if (typeof v === 'string' && v && ['single', 'yesno', 'number'].includes(p.tipo)) siguiente(p.id) }} error={!enviado && intento && falta(p)} soloLectura={enviado} />
                       </div>
                     ))}
                   </div>
@@ -173,7 +184,14 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
           })}
         </div>
       </div>
-      <div className="mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-5 [&>button]:flex-1 sm:[&>button]:flex-none">
+      {/* Celular: mientras se contesta, el pie queda fijo arriba de la barra de abajo, con cuánto falta (portal.md, "Celular (4)"). */}
+      <div className={cn('mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-5 [&>button]:flex-1 sm:[&>button]:flex-none', !enviado && 'max-md:sticky max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:z-10 max-md:-mx-6 max-md:bg-surface max-md:px-6 max-md:pt-3 max-md:pb-3 max-md:shadow-[0_-8px_12px_-10px_rgb(0_0_0/0.25)]')}>
+        {!enviado && (
+          <div className="flex w-full items-center gap-3 md:hidden">
+            <span className="min-w-0 flex-1"><BarraAvance valor={Math.round((contestadas / todas.length) * 100)} label={`${q.nombre} answers`} /></span>
+            <span className="shrink-0 text-[12px] text-ink-muted tabular-nums">{contestadas} of {todas.length} answered</span>
+          </div>
+        )}
         <Button variant="secondary" onClick={onSalir}><X /> Close</Button>
         {!enviado && <Button loading={guardando} onClick={enviar}><Check /> Submit</Button>}
       </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, CalendarCheck, ChevronDown, ChevronRight } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { Button } from '@/components/ui/button'
@@ -12,7 +12,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, AccionesTurno } from '@/components/portal/piezas'
+import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, AccionesTurno } from '@/components/portal/piezas'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { usePortal } from '@/data/store'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
@@ -56,6 +56,9 @@ function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
   const filas = [...de('turno-'), ...de('doc-'), ...de('plan-'), ...(qs.length > 1 ? [{
     ...qs[0], id: 'q-todos', titulo: `${qs.length} questionnaires to complete`, detalle: qs.map((q) => q.detalle.split(' — ')[0]).join(', '), to: '/questionnaires',
   }] : qs)]
+  const vista = useConSalida(filas)
+  /* Sin nada pendiente: un tilde que se dibuja y el próximo turno. */
+  const proximo = p.turnos.filter((x) => x.fecha >= HOY && x.estado === 'Booked').sort((a, b) => a.fecha.localeCompare(b.fecha))[0]
   const cabeza = (t: (typeof filas)[number]) => (
     <>
       <span className={cn(CAJA_ICONO, 'size-8')}><t.icon className="size-4" /></span>
@@ -67,14 +70,25 @@ function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
   )
   return (
     <Panel title={<>Needs your attention <Globo n={filas.length} texto={['thing to do', 'things to do']} /></>} className={cn(TITULO_PEGADO, 'md:hidden')} bodyClassName="gap-2 pt-0">
-      {filas.length === 0 ? (
-        <EmptyState icon={CalendarCheck} title="You're all set" detail="Nothing to do right now. We'll let you know when something comes up." className="py-6" />
+      {vista.length === 0 ? (
+        <div role="status" className="flex flex-col items-center gap-2 py-6 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-dash-ok-bg text-dash-ok-fg motion-safe:animate-[paso-check_var(--duracion-lenta)_cubic-bezier(0.34,1.56,0.64,1)_both]">
+            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M20 6 9 17l-5-5" pathLength={1} className="[stroke-dasharray:1] motion-safe:animate-[tilde-dibuja_var(--duracion-lenta)_var(--ease-fluido)_120ms_both]" />
+            </svg>
+          </span>
+          <p className="text-[15px] font-bold text-ink">You&apos;re all set</p>
+          <p className="max-w-[260px] text-[12px] text-ink-muted">
+            {proximo ? <>Your next visit: <span className="font-semibold text-ink">{proximo.motivo}</span>, {fecha(proximo.fecha)} · {proximo.hora}.</> : 'Nothing to do right now. We\'ll let you know when something comes up.'}
+          </p>
+        </div>
       ) : (
         <ListaScroll label="Things to do">
-          {filas.map((t) => {
+          {vista.map(({ x: t, saliendo }) => {
             const turno = p.turnos.find((x) => `turno-${x.id}` === t.id)
             return (
-              <InnerCard key={t.id} className="overflow-hidden">
+              <Saliente key={t.id} saliendo={saliendo}>
+              <InnerCard className="overflow-hidden">
                 {turno ? (
                   <div className="flex flex-col gap-2.5 p-3">
                     <div className="flex items-start gap-2.5">{cabeza(t)}</div>
@@ -90,6 +104,7 @@ function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
                   </Link>
                 )}
               </InnerCard>
+              </Saliente>
             )
           })}
         </ListaScroll>

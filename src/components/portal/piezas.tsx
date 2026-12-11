@@ -1,4 +1,4 @@
-import { Children, useId, useState, type ReactNode } from 'react'
+import { Children, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, ChevronDown, Clock, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -13,6 +13,35 @@ import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
 import { CLINICA, fecha, type Documento, type EstadoDocumento, type Turno } from '@/data/portal'
 
 export { InnerCard } from '@/components/dashboard/primitives'
+
+/** Lo que se va de una lista (una tarea hecha) se queda un momento para salir con animación, en su lugar (portal.md, "Celular (4)"). */
+export function useConSalida<T extends { id: string }>(lista: T[], ms = 360) {
+  const [salientes, setSalientes] = useState<{ x: T; i: number }[]>([])
+  const previa = useRef(lista)
+  const clave = lista.map((x) => x.id).join('|')
+  useEffect(() => {
+    const ids = new Set(lista.map((x) => x.id))
+    const idos = previa.current.map((x, i) => ({ x, i })).filter(({ x }) => !ids.has(x.id))
+    previa.current = lista
+    if (!idos.length) return
+    setSalientes((s) => [...s, ...idos])
+    window.setTimeout(() => setSalientes((s) => s.filter((e) => !idos.some((d) => d.x.id === e.x.id))), ms)
+  }, [clave]) // eslint-disable-line react-hooks/exhaustive-deps
+  const todo = lista.map((x) => ({ x, saliendo: false }))
+  salientes.forEach(({ x, i }) => { if (!todo.some((e) => e.x.id === x.id)) todo.splice(Math.min(i, todo.length), 0, { x, saliendo: true }) })
+  return todo
+}
+
+/** La fila que sale: se corre a la derecha, se apaga y se cierra su lugar. */
+export function Saliente({ saliendo, children }: { saliendo: boolean; children: ReactNode }) {
+  const [ya, setYa] = useState(false)
+  useEffect(() => { if (saliendo) requestAnimationFrame(() => setYa(true)) }, [saliendo])
+  return (
+    <div aria-hidden={saliendo || undefined} inert={saliendo || undefined} className={cn('grid motion-safe:transition-[grid-template-rows,opacity,translate] motion-safe:duration-(--duracion-lenta) motion-safe:ease-fluido', ya ? 'translate-x-8 grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr]')}>
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  )
+}
 
 const MAS = 'flex h-10 items-center justify-center gap-1 rounded-lg border border-line text-[13px] font-semibold text-dash-blue hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue md:hidden'
 
