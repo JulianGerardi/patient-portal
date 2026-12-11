@@ -1,6 +1,6 @@
 import { Children, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, CircleCheck, ChevronDown, Clock, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
+import { ArrowRight, CalendarDays, ChevronRight, CircleCheck, ChevronDown, Phone, Clock, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_PANEL } from '@/lib/estilos'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -284,5 +284,17 @@ export function Resumen({ titulo, n, texto, listo, className }: { titulo: string
           : <><CircleCheck className="size-4 shrink-0 text-dash-ok-fg" aria-hidden /> {listo}</>}
       </p>
     </section>
+  )
+}
+
+/** Celular: el vacío trae su acción, como "Buscar en la cartilla" de OSDE; turnos se piden por teléfono (portal.md, "Celular (7)"). */
+export function LlamarClinica({ className }: { className?: string }) {
+  return (
+    <a href={`tel:${CLINICA.telefono.replace(/\D/g, '')}`}
+      className={cn('flex min-h-12 items-center gap-3 rounded-lg bg-dash-count-bg px-4 py-2.5 text-[13px] font-semibold text-dash-blue transition-colors hover:bg-brand-tint focus-visible:outline-2 focus-visible:outline-dash-blue md:hidden', className)}>
+      <Phone className="size-4 shrink-0" aria-hidden />
+      <span className="flex min-w-0 flex-1 flex-col">Call {CLINICA.nombre} to book<span className="text-[12px] font-normal text-ink-muted">{CLINICA.telefono}</span></span>
+      <ChevronRight className="size-4 shrink-0" aria-hidden />
+    </a>
   )
 }

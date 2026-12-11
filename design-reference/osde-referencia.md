@@ -43,4 +43,4 @@ Recomendación: no hacerla, o hacerla sólo con lo que no está en la barra (lla
 
 1. H + I + J (cómo se entra y cómo se navega). **Hecho 2026-12-11** (portal.md, "Celular (5)").
 2. K + L (turnos y resúmenes). **Hecho 2026-12-11** (portal.md, "Celular (6)").
-3. M (y N sólo si Julián la quiere).
+3. M (y N sólo si Julián la quiere). M **hecho 2026-12-11** (portal.md, "Celular (7)"), sólo en turnos.

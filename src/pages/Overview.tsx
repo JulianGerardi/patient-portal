@@ -11,7 +11,7 @@ import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, TONO_TURNO } from '@/components/portal/piezas'
+import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, LlamarClinica, TONO_TURNO } from '@/components/portal/piezas'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { usePortal } from '@/data/store'
 import { PacienteDrawer, SaludoPaciente } from '@/components/portal/paciente'
@@ -219,7 +219,10 @@ export default function Overview() {
           ]} />}</>}
           className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {turnos.length === 0 ? (
-            <EmptyState title="No scheduled appointments." className="py-6" />
+            <>
+              <EmptyState title="No scheduled appointments." className="py-6" />
+              <LlamarClinica />
+            </>
           ) : turnosVista.length === 0 ? SIN_RESULTADOS : (
             <ListaScroll label="Appointments" verTodo="/appointments">
               {turnosVista.map((t) => (
