@@ -12,7 +12,7 @@ import { Chip } from '@/components/ui/chip'
 import { ArcadaAnatomica } from '@/components/clinical/dental/ArcadaAnatomica'
 import { EmptyState } from '@/components/ui/empty-state'
 import { aviso } from '@/components/ui/toaster'
-import { BarraAvance, Card, SectionHeader } from '@/components/portal/piezas'
+import { BarraAvance, Card, Resumen, SectionHeader } from '@/components/portal/piezas'
 import { usePortal, type Respuestas } from '@/data/store'
 import { type Cuestionario, type Pregunta } from '@/data/portal'
 
@@ -231,7 +231,7 @@ function FilaCuestionario({ q, activo, onElegir }: { q: Cuestionario; activo: bo
 }
 
 export default function Questionnaires() {
-  const { cuestionarios } = usePortal()
+  const { cuestionarios, avance } = usePortal()
   const [params, setParams] = useSearchParams()
   const elegido = cuestionarios.find((q) => q.id === params.get('q'))
   const elegir = (id: string | null) => setParams(id ? { q: id } : {})
@@ -259,6 +259,7 @@ export default function Questionnaires() {
   return (
     <div className="flex flex-col gap-5">
       <SectionHeader title="Questionnaire" />
+      {!elegido && <Resumen titulo="To complete" n={cuestionarios.filter((q) => !avance(q.id).enviado).length} texto={['questionnaire to complete', 'questionnaires to complete']} listo="Nothing to complete right now." />}
       <div className="grid gap-5 xl:grid-cols-[288px_minmax(0,1fr)]">
         {/* Una sola card con los dos grupos y el resalte que se desliza entre filas (lib/movimiento), como los menús de la app. */}
         <Card className={cn('self-start p-3', elegido && 'max-xl:hidden')}>

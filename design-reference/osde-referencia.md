@@ -42,5 +42,5 @@ Recomendación: no hacerla, o hacerla sólo con lo que no está en la barra (lla
 ## Orden sugerido
 
 1. H + I + J (cómo se entra y cómo se navega). **Hecho 2026-12-11** (portal.md, "Celular (5)").
-2. K + L (turnos y resúmenes).
+2. K + L (turnos y resúmenes). **Hecho 2026-12-11** (portal.md, "Celular (6)").
 3. M (y N sólo si Julián la quiere).

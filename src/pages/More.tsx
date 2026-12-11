@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, ChevronRight, ExternalLink, Mail, MapPin, Phone, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { Bell, CalendarDays, ChevronRight, ExternalLink, Mail, MapPin, Phone, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO } from '@/lib/estilos'
 import { Card } from '@/components/portal/piezas'
@@ -48,6 +48,7 @@ export default function More() {
       <h1 className="text-[24px] font-bold text-ink">More</h1>
       <Grupo titulo="My account">
         <li><Fila icon={UserRound} detalle={`${paciente.nombre} · ${paciente.numero}`} onClick={() => setVer(true)}>Patient information</Fila></li>
+        <li><Fila icon={CalendarDays} detalle="Upcoming and past visits" to="/appointments">Appointments</Fila></li>
         {pacientes.length > 1 && <li><Fila icon={Users} detalle={`${pacientes.length} patients on this account`} to="/select-patient">Switch patient</Fila></li>}
         <li>
           <Fila icon={Bell} to="/notifications" fin={<><Globo n={sinLeer} texto={['unread', 'unread']} aviso sinTooltip /><ChevronRight className="size-4 text-ink-muted" aria-hidden /></>}>Notifications</Fila>

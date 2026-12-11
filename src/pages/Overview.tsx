@@ -8,16 +8,15 @@ import { Pill, type PillTone } from '@/components/ui/pill'
 import { Globo } from '@/components/ui/globo'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, AccionesTurno } from '@/components/portal/piezas'
+import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, TONO_TURNO } from '@/components/portal/piezas'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { usePortal } from '@/data/store'
 import { PacienteDrawer, SaludoPaciente } from '@/components/portal/paciente'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
-import { DERIVACIONES, HOY, fecha, type EstadoTurno, type Turno } from '@/data/portal'
+import { DERIVACIONES, HOY, fecha, type Turno } from '@/data/portal'
 
 type EstadoCuestionario = 'Pending' | 'In Progress' | 'Completed'
 
@@ -25,7 +24,6 @@ type EstadoCuestionario = 'Pending' | 'In Progress' | 'Completed'
    (design-reference/portal.md, "Overview" y 4d). */
 
 const CLINICAL: Categoria[] = ['Medication', 'Past surgery and hospitalization', 'Medical conditions', 'Allergies']
-const TONO_TURNO: Record<EstadoTurno, PillTone> = { Proposed: 'warning', Booked: 'info', Cancelled: 'danger', Fulfilled: 'success', Waitlist: 'neutral' }
 
 /** "View all" a la derecha del título del Panel, como "View all notifications" de la campana de red-clone. */
 function VerTodo({ to, label }: { to: string; label: string }) {
@@ -215,29 +213,19 @@ export default function Overview() {
 
       <div className="grid gap-5 max-md:contents lg:grid-cols-3">
         <Panel title={<>Appointments <Globo n={turnosVista.length} texto={['appointment', 'appointments']} /></>}
-          controls={turnos.length > 0 && <FilterMenu label="Filter appointments" size="sm" groups={[
+          controls={<>{/* Celular: los turnos a pantalla completa, con los pasados (portal.md, "Celular (6)"). */}<span className="md:hidden"><VerTodo to="/appointments" label="appointments" /></span>{turnos.length > 0 && <FilterMenu label="Filter appointments" size="sm" groups={[
             { title: 'Status', options: opciones(turnos.map((t) => t.estado)), value: fTurno, onChange: setFTurno },
             { title: 'Provider', options: opciones(turnos.map((t) => t.profesional)), value: fProf, onChange: setFProf },
-          ]} />}
+          ]} />}</>}
           className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {turnos.length === 0 ? (
             <EmptyState title="No scheduled appointments." className="py-6" />
           ) : turnosVista.length === 0 ? SIN_RESULTADOS : (
-            <ListaScroll label="Appointments">
+            <ListaScroll label="Appointments" verTodo="/appointments">
               {turnosVista.map((t) => (
                 <TurnoAgenda
                   key={t.id} t={t} tono={TONO_TURNO[t.estado]}
-                  acciones={(t.estado === 'Proposed' || t.estado === 'Booked') && (
-                    <>
-                      <AccionesTurno t={t} />
-                      <Button variant="secondary" size="sm" onClick={() => setCancelar(t)}>Cancel</Button>
-                      {t.estado === 'Proposed' && (
-                        <Button size="sm" onClick={() => { p.cambiarTurno(t.id, 'Booked'); aviso.ok('The appointment has been successfully confirmed.') }}>
-                          Confirm
-                        </Button>
-                      )}
-                    </>
-                  )}
+                  acciones={<BotonesTurno t={t} onCancelar={setCancelar} />}
                 />
               ))}
             </ListaScroll>
@@ -294,15 +282,7 @@ export default function Overview() {
           onClose={() => setOpen(null)}
         />
       )}
-      {cancelar && (
-        <ConfirmDialog
-          title="Cancel appointment?" tone="danger" confirmLabel="Yes, cancel" cancelLabel="Keep appointment"
-          onCancel={() => setCancelar(null)}
-          onConfirm={() => { p.cambiarTurno(cancelar.id, 'Cancelled'); aviso.ok('Your appointment has been cancelled.'); setCancelar(null) }}
-        >
-          {cancelar.motivo} on {fecha(cancelar.fecha)} · {cancelar.hora} will be cancelled.
-        </ConfirmDialog>
-      )}
+      <CancelarTurno t={cancelar} onClose={() => setCancelar(null)} />
     </div>
   )
 }

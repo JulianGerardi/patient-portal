@@ -318,7 +318,7 @@ export function PortalShell() {
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   if (!sesion) return <Navigate to="/login" replace />
   /* El detalle de un documento ocupa la pantalla entera, sin el panel (como el visor del original). */
-  const completa = /^\/(documents|treatments)\/.+/.test(pathname)
+  const completa = /^\/(documents|treatments)\/.+|^\/appointments/.test(pathname)
   return (
     <div className="flex min-h-svh flex-col bg-page-background">
       <a href="#contenido" className="sr-only z-[70] rounded-md bg-dash-blue px-4 py-2.5 text-[13px] font-semibold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-3">Skip to main content</a>

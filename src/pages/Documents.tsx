@@ -6,7 +6,7 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { DataTable, TextCell, type DataTableColumn } from '@/components/ui/data-table'
 import { SearchInput } from '@/components/ui/search-input'
 import { EmptyState } from '@/components/ui/empty-state'
-import { NOMBRE_ESTADO_DOC, SectionHeader, TONO_DOCUMENTO, TarjetaDocumento } from '@/components/portal/piezas'
+import { NOMBRE_ESTADO_DOC, Resumen, SectionHeader, TONO_DOCUMENTO, TarjetaDocumento } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
 import { fecha, type Documento } from '@/data/portal'
 
@@ -32,6 +32,7 @@ export default function Documents() {
   return (
     <div className="flex flex-col gap-5">
       <SectionHeader title="Documents" />
+      <Resumen titulo="Waiting for your signature" n={documentos.filter((d) => d.estado === 'Pending').length} texto={['document to sign', 'documents to sign']} listo="Nothing to sign. You're up to date." />
       {/* En el celular la tabla no entra: las tarjetas del Overview (design-reference/portal.md, "Celular"). */}
       <div className="flex flex-col gap-3 sm:hidden">
         <SearchInput value={q} onChange={setQ} size="lg" clearable placeholder="Search documents" />

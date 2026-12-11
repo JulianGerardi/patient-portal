@@ -1,6 +1,6 @@
 import { Children, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, ChevronDown, Clock, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
+import { ArrowRight, CalendarDays, CircleCheck, ChevronDown, Clock, CalendarPlus, Download, FileText, Map as MapIcon, MapPin, Navigation, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO, TARJETA_PANEL } from '@/lib/estilos'
 import { Pill, type PillTone } from '@/components/ui/pill'
@@ -10,7 +10,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { InnerCard } from '@/components/dashboard/primitives'
 import { PageTitle } from '@/components/ui/page-title'
 import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
-import { CLINICA, fecha, type Documento, type EstadoDocumento, type Turno } from '@/data/portal'
+import { CLINICA, fecha, type Documento, type EstadoDocumento, type EstadoTurno, type Turno } from '@/data/portal'
+import { usePortal } from '@/data/store'
+import { aviso } from '@/components/ui/toaster'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 export { InnerCard } from '@/components/dashboard/primitives'
 
@@ -236,5 +239,50 @@ export function AccionesTurno({ t }: { t: Turno }) {
         </MenuTurno>
       </span>
     </TooltipProvider>
+  )
+}
+
+export const TONO_TURNO: Record<EstadoTurno, PillTone> = { Proposed: 'warning', Booked: 'info', Cancelled: 'danger', Fulfilled: 'success', Waitlist: 'neutral' }
+
+/** Calendario y mapa, Cancel y Confirm de un turno que sigue en pie (Overview y Appointments). */
+export function BotonesTurno({ t, onCancelar }: { t: Turno; onCancelar: (t: Turno) => void }) {
+  const { cambiarTurno } = usePortal()
+  if (t.estado !== 'Proposed' && t.estado !== 'Booked') return null
+  return (
+    <>
+      <AccionesTurno t={t} />
+      <Button variant="secondary" size="sm" onClick={() => onCancelar(t)}>Cancel</Button>
+      {t.estado === 'Proposed' && (
+        <Button size="sm" onClick={() => { cambiarTurno(t.id, 'Booked'); aviso.ok('The appointment has been successfully confirmed.') }}>Confirm</Button>
+      )}
+    </>
+  )
+}
+
+/** La confirmación sí/no de cancelar un turno. */
+export function CancelarTurno({ t, onClose }: { t: Turno | null; onClose: () => void }) {
+  const { cambiarTurno } = usePortal()
+  if (!t) return null
+  return (
+    <ConfirmDialog
+      title="Cancel appointment?" tone="danger" confirmLabel="Yes, cancel" cancelLabel="Keep appointment"
+      onCancel={onClose}
+      onConfirm={() => { cambiarTurno(t.id, 'Cancelled'); aviso.ok('Your appointment has been cancelled.'); onClose() }}
+    >
+      {t.motivo} on {fecha(t.fecha)} · {t.hora} will be cancelled.
+    </ConfirmDialog>
+  )
+}
+
+/** Celular: lo que importa de la sección antes de la lista, como el "Talones disponibles" de OSDE (portal.md, "Celular (6)"). */
+export function Resumen({ titulo, n, texto, listo, className }: { titulo: string; n: number; texto: [string, string]; listo: string; className?: string }) {
+  return (
+    <section aria-label={titulo} className={cn('rounded-xl bg-dash-count-bg p-3 md:hidden', className)}>
+      <h2 className="px-1 text-[14px] font-bold text-ink">{titulo}</h2>
+      <p className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-surface px-3 py-2.5 text-center text-[13px] text-ink">
+        {n > 0 ? <><span className="text-[18px] font-bold text-dash-blue tabular-nums">{n}</span> {texto[n === 1 ? 0 : 1]}</>
+          : <><CircleCheck className="size-4 shrink-0 text-dash-ok-fg" aria-hidden /> {listo}</>}
+      </p>
+    </section>
   )
 }

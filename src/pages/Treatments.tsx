@@ -13,7 +13,7 @@ import { DocumentHtml } from '@/components/ui/document-html'
 import { DocumentViewer } from '@/components/ui/document-viewer'
 import { hojaCaso } from '@/components/portal/hojas'
 import { aviso } from '@/components/ui/toaster'
-import { BarraAvance, Card, InnerCard, SOBRE_HOJA, SectionHeader } from '@/components/portal/piezas'
+import { BarraAvance, Card, InnerCard, Resumen, SOBRE_HOJA, SectionHeader } from '@/components/portal/piezas'
 import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
 import { Alert } from '@/components/ui/alert'
 import { usePortal } from '@/data/store'
@@ -132,6 +132,7 @@ export function TreatmentsList() {
   return (
     <div className="flex flex-col gap-4">
       <SectionHeader title="Treatment plans" />
+      <Resumen titulo="Waiting for your decision" n={planes.filter((pl) => pl.casos.some((c) => c.estado === 'Pending')).length} texto={['plan to review', 'plans to review']} listo="No plans waiting for a decision." />
       {orden.length === 0 ? (
         <Card><EmptyState icon={Archive} title="No treatment plans yet" detail="When your dentist presents a plan, you'll review it here." className="py-16" /></Card>
       ) : (
