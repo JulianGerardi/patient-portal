@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Archive, ArrowRight, BellDot, Calendar, CheckCheck, ChevronDown, ClipboardList, FileText, House, Languages, LogOut, Mail, MapPin,
-  IdCard, PanelLeftClose, PanelLeftOpen, PanelTop, Phone, PersonStanding, type LucideIcon,
+  Archive, ArrowRight, BellDot, CheckCheck, ChevronDown, ClipboardList, FileText, House, LogOut,
+  IdCard, Menu, PanelLeftClose, PanelLeftOpen, PanelTop, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ANCHO_PAGINA, CAJA_ICONO, CONTENEDOR_PAGINA, ICONO_DATO, ROTULO_DATO, TARJETA_PANEL } from '@/lib/estilos'
+import { ANCHO_PAGINA, CAJA_ICONO, CONTENEDOR_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
 import { Deslizador, ResalteDeMenu, useHoverFluido, useIndicador } from '@/lib/movimiento'
 import { Button } from '@/components/ui/button'
-import { Drawer } from '@/components/ui/drawer'
 import { haceCuanto } from '@/data/notificaciones'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { Pill } from '@/components/ui/pill'
@@ -22,6 +21,7 @@ import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
 import { aviso } from '@/components/ui/toaster'
 import { NotificationBanner } from './NotificationBanner'
+import { InfoBlock, datosDe } from '@/components/portal/paciente'
 
 const BOTON_BARRA = 'relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink'
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
@@ -95,7 +95,6 @@ function Topbar() {
         <TooltipProvider delayDuration={150}>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <Campana />
-            <PerfilCelular />
             <Tooltip>
               <TooltipTrigger asChild>
                 <button type="button" aria-label="Log out" onClick={() => { salir(); navigate('/login') }} className={cn(BOTON_BARRA, 'max-md:hidden')}>
@@ -115,25 +114,6 @@ function Topbar() {
         </TooltipProvider>
       </div>
     </header>
-  )
-}
-
-/** General y Contact: el InfoBlock del PatientSidePanel de red-clone, sin lápiz (el paciente sólo consulta). */
-function InfoBlock({ title, items }: { title: string; items: { icon: LucideIcon; label: string; value: string }[] }) {
-  return (
-    <div className="mt-5">
-      <div className="flex items-center justify-between border-b border-line pb-1.5">
-        <span className="text-[13px] font-semibold text-ink">{title}</span>
-      </div>
-      <dl className="mt-3 flex flex-col gap-3">
-        {items.map(({ icon: Icon, label, value }) => (
-          <div key={label}>
-            <dt className={cn(ROTULO_DATO, 'flex items-center gap-2')}><Icon className={ICONO_DATO} /> {label}</dt>
-            <dd className="mt-0.5 text-[13px] break-words text-ink">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
   )
 }
 
@@ -160,55 +140,13 @@ function useColapso() {
   return [colapsadoGlobal, alternar] as const
 }
 
-/** El panel izquierdo del paciente de red-clone (PatientSidePanel): activo y hover se deslizan y colapsa a un riel de íconos. */
-const datosDe = (paciente: ReturnType<typeof usePortal>['paciente']) => ({
-  general: [
-    { icon: PersonStanding, label: 'Gender', value: paciente.genero },
-    { icon: Calendar, label: 'DOB', value: paciente.nacimiento },
-    { icon: Languages, label: 'Language', value: paciente.idioma },
-  ],
-  contacto: [
-    { icon: Phone, label: 'Phone', value: paciente.telefono },
-    { icon: Mail, label: 'Email address', value: paciente.email },
-    { icon: MapPin, label: 'Address', value: paciente.direccion },
-  ],
-})
-
-/** Celular: el avatar abre el paciente (lo del panel izquierdo) y Log out, lejos de la campana (portal.md, "Celular (2)"). */
-function PerfilCelular() {
-  const navigate = useNavigate()
-  const { paciente, salir } = usePortal()
-  const [abierto, setAbierto] = useState(false)
-  const { general, contacto } = datosDe(paciente)
-  return (
-    <>
-      <button type="button" onClick={() => setAbierto(true)} className={cn('ml-1 rounded-full md:hidden', FOCO)}>
-        <Avatar initials={inicialesDe(paciente.nombre)} size={32} />
-        <span className="sr-only">Patient information</span>
-      </button>
-      <Drawer open={abierto} onClose={() => setAbierto(false)} title="Patient information"
-        footer={<Button variant="secondary" onClick={() => { salir(); navigate('/login') }}><LogOut /> Log out</Button>}>
-        <div className="flex items-center gap-3">
-          <Avatar initials={inicialesDe(paciente.nombre)} size={56} />
-          <div className="flex min-w-0 flex-col items-start gap-1">
-            <p className="truncate text-lg font-bold text-ink">{paciente.nombre}</p>
-            <Pill tone="success">Active</Pill>
-            <p className="text-[11px] text-ink-muted">{paciente.edad} years · {paciente.numero}</p>
-          </div>
-        </div>
-        <InfoBlock title="General" items={general} />
-        <InfoBlock title="Contact" items={contacto} />
-      </Drawer>
-    </>
-  )
-}
-
 /* Celular: el menú pasa a una barra abajo, al alcance del pulgar, con lo pendiente de cada sección (portal.md, "Celular (2)"). */
 const NAV_CELULAR: { label: string; icon: LucideIcon; to: string }[] = [
   { label: 'Home', icon: House, to: '/' },
   { label: 'Documents', icon: FileText, to: '/documents' },
   { label: 'Questionnaires', icon: ClipboardList, to: '/questionnaires' },
   { label: 'Plans', icon: Archive, to: '/treatments' },
+  { label: 'More', icon: Menu, to: '/more' },
 ]
 
 function BarraInferior() {
@@ -221,19 +159,20 @@ function BarraInferior() {
   }
   return (
     <nav aria-label="Patient portal" className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur md:hidden">
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {NAV_CELULAR.map(({ label, icon: Icon, to }) => {
           const activo = to === '/' ? pathname === '/' : pathname.startsWith(to)
           const n = pendientes[to] ?? 0
           return (
             <li key={to}>
               <Link to={to} aria-current={activo ? 'page' : undefined}
-                className={cn('flex h-16 flex-col-reverse items-center justify-center gap-1 text-[11px] font-medium transition-colors', FOCO, activo ? 'text-dash-blue' : 'text-ink-muted')}>
-                {/* El nombre va primero en el DOM (se ve abajo) para que se lea "Documents 2 pending" (WCAG 2.5.3). */}
+                className={cn('flex h-16 flex-col-reverse items-center justify-center gap-0.5 text-[10.5px] tracking-tight whitespace-nowrap transition-colors', FOCO, activo ? 'font-bold text-dash-blue' : 'font-medium text-ink-muted')}>
+                {/* La activa: negrita y un punto abajo (portal.md, "Celular (5)"). El nombre va antes del ícono en el DOM para que se lea "Documents 2 pending" (WCAG 2.5.3). */}
+                <span aria-hidden className={cn('size-1 rounded-full bg-current transition-opacity', !activo && 'opacity-0')} />
                 {label}
-                <span className={cn('relative flex h-7 w-14 items-center justify-center rounded-full transition-colors duration-(--duracion-media)', activo && 'bg-dash-count-bg')}>
-                  <Icon className="size-5" />
-                  <Globo n={n} texto={['pending', 'pending']} aviso sinTooltip className="absolute -top-1 right-1" />
+                <span className="relative mb-0.5 flex h-7 w-10 items-center justify-center">
+                  <Icon className="size-5" strokeWidth={activo ? 2.25 : 2} />
+                  <Globo n={n} texto={['pending', 'pending']} aviso sinTooltip className="absolute -top-1 -right-1" />
                 </span>
               </Link>
             </li>
@@ -244,6 +183,7 @@ function BarraInferior() {
   )
 }
 
+/** El panel izquierdo del paciente de red-clone (PatientSidePanel): activo y hover se deslizan y colapsa a un riel de íconos. */
 function PatientPanel() {
   const { paciente } = usePortal()
   const { pathname } = useLocation()

@@ -6,7 +6,7 @@ const TITULOS: [RegExp, string][] = [
   [/^\/documents\/.+/, 'Document'], [/^\/documents/, 'Documents'], [/^\/questionnaires/, 'Questionnaires'],
   [/^\/treatments\/.+/, 'Treatment plan'], [/^\/treatments/, 'Treatment plans'], [/^\/notifications/, 'Notifications'],
   [/^\/login/, 'Log in'], [/^\/forgot-password/, 'Reset your password'], [/^\/sign-up/, 'Create your account'],
-  [/^\/select-patient/, 'Select patient'], [/^\/appointment-link-expired/, 'Link expired'], [/^\/$/, 'Overview'],
+  [/^\/select-patient/, 'Select patient'], [/^\/appointment-link-expired/, 'Link expired'], [/^\/$/, 'Overview'], [/^\/more/, 'More'],
 ]
 
 export function TituloPagina() {

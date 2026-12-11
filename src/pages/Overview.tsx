@@ -15,6 +15,7 @@ import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
 import { BarraAvance, Card, FilaPlegable, InnerCard, ListaScroll, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, AccionesTurno } from '@/components/portal/piezas'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { usePortal } from '@/data/store'
+import { PacienteDrawer, SaludoPaciente } from '@/components/portal/paciente'
 import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { DERIVACIONES, HOY, fecha, type EstadoTurno, type Turno } from '@/data/portal'
 
@@ -118,6 +119,7 @@ export default function Overview() {
   const p = usePortal()
   const [open, setOpen] = useState<{ label: Categoria; rect: DOMRect } | null>(null)
   const [cancelar, setCancelar] = useState<Turno | null>(null)
+  const [verPaciente, setVerPaciente] = useState(false)
 
   // Sólo turnos de hoy en adelante y sin Waitlist (CON-3491).
   const turnos = p.turnos.filter((t) => t.fecha >= HOY && t.estado !== 'Waitlist').sort((a, b) => a.fecha.localeCompare(b.fecha))
@@ -135,6 +137,8 @@ export default function Overview() {
   return (
     <div className="flex flex-col gap-5">
       <h1 className="sr-only">Overview</h1>
+      <SaludoPaciente onVer={() => setVerPaciente(true)} />
+      <PacienteDrawer open={verPaciente} onClose={() => setVerPaciente(false)} />
       <Pendientes onCancelar={setCancelar} />
 
       {/* Celular: Needs your attention, Appointments, Documents, Questionnaire, Referral y la historia clínica al final. */}
