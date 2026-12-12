@@ -58,9 +58,9 @@ export function ListaScroll({ label, children, verTodo }: { label: string; child
       <div role="region" aria-label={label} tabIndex={0} className={cn('-m-1 grid content-start gap-2 rounded-lg p-1 focus-visible:outline-2 focus-visible:outline-dash-blue md:max-h-[26rem] md:overflow-y-auto md:overscroll-contain md:[scrollbar-width:thin]', !todos && 'max-md:[&>*:nth-child(n+4)]:hidden')}>
         {children}
       </div>
-      {n > 3 && (verTodo
-        ? <Link to={verTodo} className={MAS}>See all {n} {label.toLowerCase()} <ArrowRight className="size-3.5" /></Link>
-        : <button type="button" aria-expanded={todos} onClick={() => setTodos((v) => !v)} className={MAS}>{todos ? 'Show less' : `Show all ${n} ${label.toLowerCase()}`}</button>)}
+      {/* Con su pantalla, el link va siempre: es el único camino a ella desde el Home (portal.md, "Celular (21)"). */}
+      {verTodo ? <Link to={verTodo} className={MAS}>See all {n > 3 && `${n} `}{label.toLowerCase()} <ArrowRight className="size-3.5" /></Link>
+        : n > 3 && <button type="button" aria-expanded={todos} onClick={() => setTodos((v) => !v)} className={MAS}>{todos ? 'Show less' : `Show all ${n} ${label.toLowerCase()}`}</button>}
     </>
   )
 }
@@ -172,8 +172,8 @@ export function FilaToque({ icon: Icon, titulo, sub, pill, to, onClick, tonoIcon
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] leading-5 font-semibold text-ink">{titulo}</span>
         {pill ? (
-          /* El estado abajo, al lado de la línea: el nombre usa todo el ancho. */
-          <span className="mt-1 flex min-w-0 items-center gap-2">{pill}{sub && <span className="truncate text-[12px] text-ink-muted">{sub}</span>}</span>
+          /* El estado abajo, al lado de la línea: el nombre usa todo el ancho; si no entra, la línea baja entera (portal.md, "Celular (21)"). */
+          <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">{pill}{sub && <span className="text-[12px] text-ink-muted">{sub}</span>}</span>
         ) : sub && <span className="line-clamp-2 text-[12px] leading-snug text-ink-muted">{sub}</span>}
       </span>
       {(to || onClick) && <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-faint" />}

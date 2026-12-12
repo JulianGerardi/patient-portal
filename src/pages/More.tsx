@@ -58,7 +58,8 @@ export default function More() {
             <Fila icon={ICONO_CATEGORIA[c]} to={`/more/history/${slugDe(c)}`}
               detalle={historia[c].length ? historia[c].map((it) => it.name).join(', ') : 'Nothing recorded'}
 >
-              {c}<Globo n={historia[c].length} texto={['item on record', 'items on record']} sinTooltip className="ml-0.5" />
+              {/* La cantidad no baja sola de renglón: va pegada a la última palabra (portal.md, "Celular (21)"). */}
+              {c.slice(0, c.lastIndexOf(' ') + 1)}<span className="whitespace-nowrap">{c.slice(c.lastIndexOf(' ') + 1)} <Globo n={historia[c].length} texto={['item on record', 'items on record']} sinTooltip /></span>
             </Fila>
           </li>
         ))}

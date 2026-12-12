@@ -215,7 +215,7 @@ export default function Overview() {
 
       <div className="grid gap-5 max-md:contents lg:grid-cols-3">
         <Panel title={<>Appointments <Globo n={turnosVista.length} texto={['appointment', 'appointments']} /></>}
-          controls={<>{/* Celular: los turnos a pantalla completa, con los pasados (portal.md, "Celular (6)"). */}<span className="md:hidden"><VerTodo to="/appointments" label="appointments" /></span>{turnos.length > 0 && <span className="max-md:hidden"><FilterMenu label="Filter appointments" size="sm" groups={fTurnos} /></span>}</>}
+          controls={<>{turnos.length > 0 && <span className="max-md:hidden"><FilterMenu label="Filter appointments" size="sm" groups={fTurnos} /></span>}</>}
           className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {turnos.length > 0 && <ChipsFiltro label="Filter appointments" groups={fTurnos} />}
           {turnos.length === 0 ? (

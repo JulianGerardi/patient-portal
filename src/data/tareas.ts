@@ -15,7 +15,7 @@ export function tareasDe({ documentos, turnos, planes, cuestionarios, empezado }
       ...base, id: `doc-${d.id}`, icon: FileSignature, titulo: 'Document awaiting your signature', detalle: d.nombre, accion: 'Review and sign', to: `/documents/${d.id}`,
     })),
     ...turnos.filter((t) => t.estado === 'Proposed').map((t) => ({
-      ...base, id: `turno-${t.id}`, icon: CalendarPlus, titulo: 'New appointment proposed', detalle: `${t.motivo} on ${fecha(t.fecha)}, ${t.hora} with ${t.profesional}.`, accion: 'Confirm', to: '/',
+      ...base, id: `turno-${t.id}`, icon: CalendarPlus, titulo: 'New appointment proposed', detalle: `${t.motivo} on ${fecha(t.fecha)}, ${t.hora.replaceAll(' ', '\u00a0').replace('-', '-\u2060')} with ${t.profesional}.`, accion: 'Confirm', to: '/',
     })),
     ...planes.filter((p) => p.casos.some((c) => c.estado === 'Pending')).map((p) => ({
       ...base, id: `plan-${p.id}`, icon: ListChecks, titulo: 'Treatment plan ready to review', detalle: `${p.nombre} — ${p.casos.length} ${p.casos.length === 1 ? 'option' : 'options'} presented by ${p.profesional}.`, accion: 'Review', to: `/treatments/${p.id}`,

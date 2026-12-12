@@ -40,7 +40,8 @@ function Dientes({ valor, onChange, soloLectura }: { valor: string[]; onChange: 
 }
 
 /* La pregunta como QuestionBlock de red-clone (Clinical mode › Workflows): card con barra (azul si está contestada), la
-   pregunta y su tipo; las opciones, la escala y Yes / No son chips de la app (tocar el elegido lo saca). */
+   pregunta y su tipo; las opciones, la escala y Yes / No son chips de la app (tocar el elegido lo saca). En el celular la escala
+   va en una grilla de 6 (portal.md, "Celular (21)"). */
 function PreguntaCampo({ p, valor, onChange, error, soloLectura, grande }: { p: Pregunta; valor: string | string[] | undefined; onChange: (v: string | string[]) => void; error: boolean; soloLectura?: boolean; grande?: boolean }) {
   const lista = Array.isArray(valor) ? valor : []
   const uno = typeof valor === 'string' ? valor : ''
@@ -59,11 +60,11 @@ function PreguntaCampo({ p, valor, onChange, error, soloLectura, grande }: { p: 
       {p.tipo === 'text' && <textarea value={uno} onChange={(e) => onChange(e.target.value)} readOnly={soloLectura} rows={3} placeholder={soloLectura ? 'Not answered' : 'Enter text here...'} aria-label={p.texto} className={cn(control(), 'resize-none px-3 py-2')} />}
       {p.tipo === 'teeth' && <Dientes valor={lista} onChange={onChange} soloLectura={soloLectura} />}
       {opciones.length > 0 && (
-        <div role="group" aria-label={p.texto} className={cn('flex flex-wrap gap-1.5', grande && p.tipo !== 'number' && 'flex-col gap-2')}>
+        <div role="group" aria-label={p.texto} className={cn('flex flex-wrap gap-1.5', grande && p.tipo !== 'number' && 'flex-col gap-2', grande && p.tipo === 'number' && 'max-sm:grid max-sm:grid-cols-6')}>
           {opciones.map((o) => {
             const on = p.tipo === 'multiple' ? lista.includes(o) : uno === o
             return (
-              <button key={o} type="button" aria-pressed={on} disabled={soloLectura} onClick={() => elegir(o)} className={cn(CHIP_OPCION, 'max-sm:h-9 max-sm:text-[13px]', p.tipo === 'number' && 'min-w-8 px-0 tabular-nums max-sm:min-w-9', grande && p.tipo !== 'number' && 'max-sm:h-12 w-full justify-start px-4 max-sm:text-[15px]', grande && p.tipo === 'number' && 'max-sm:size-11', on ? SELECCIONADO : CHIP_OPCION_LIBRE, soloLectura && 'pointer-events-none')}>
+              <button key={o} type="button" aria-pressed={on} disabled={soloLectura} onClick={() => elegir(o)} className={cn(CHIP_OPCION, 'max-sm:h-9 max-sm:text-[13px]', p.tipo === 'number' && 'min-w-8 px-0 tabular-nums max-sm:min-w-9', grande && p.tipo !== 'number' && 'max-sm:h-12 w-full justify-start px-4 max-sm:text-[15px]', grande && p.tipo === 'number' && 'max-sm:h-11 max-sm:w-full', on ? SELECCIONADO : CHIP_OPCION_LIBRE, soloLectura && 'pointer-events-none')}>
                 {o}
               </button>
             )
