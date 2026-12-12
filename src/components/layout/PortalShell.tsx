@@ -22,6 +22,7 @@ import { CLINICA } from '@/data/portal'
 import { aviso } from '@/components/ui/toaster'
 import { NotificationBanner } from './NotificationBanner'
 import { InfoBlock, datosDe } from '@/components/portal/paciente'
+import { useEsCelular } from '@/components/portal/piezas'
 
 const BOTON_BARRA = 'relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink'
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
@@ -34,11 +35,15 @@ function Campana({ className }: { className?: string }) {
   const { notificaciones, marcarNotis } = usePortal()
   const sinLeer = notificaciones.filter((n) => n.estado === 'unread')
   const ultimas = [...notificaciones].sort((a, b) => a.hace - b.hace).slice(0, EN_CAMPANA)
+  const celular = useEsCelular()
+  const etiqueta = sinLeer.length ? `Notifications ${sinLeer.length} unread` : 'Notifications'
+  const icono = <><BellDot className="size-5" /><Globo n={sinLeer.length} texto={['unread notification', 'unread notifications']} aviso sinTooltip className="absolute -top-0.5 -right-0.5" /></>
+  /* Celular: como en las apps, la campana abre directo la pantalla de Notifications (portal.md, "Celular (22)"). */
+  if (celular) return <Link to="/notifications" aria-label={etiqueta} className={cn(BOTON_BARRA, className)}>{icono}</Link>
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={sinLeer.length ? `Notifications ${sinLeer.length} unread` : 'Notifications'} className={cn(BOTON_BARRA, className)}>
-        <BellDot className="size-5" />
-        <Globo n={sinLeer.length} texto={['unread notification', 'unread notifications']} aviso sinTooltip className="absolute -top-0.5 -right-0.5" />
+      <DropdownMenuTrigger aria-label={etiqueta} className={cn(BOTON_BARRA, className)}>
+        {icono}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" collisionPadding={8} className="w-[360px] max-w-[calc(100vw-16px)] p-0">
         <div className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-2">
