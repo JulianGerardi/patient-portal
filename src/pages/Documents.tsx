@@ -49,8 +49,8 @@ export default function Documents() {
                     <li key={d.id}>
                       <FilaToque icon={d.estado === 'Pending' ? Signature : FileText} titulo={d.nombre} onClick={() => abrir(d)}
                         tonoIcono={d.estado === 'Pending' ? 'bg-warn-bg text-attn-fg' : undefined}
-                        sub={d.estado === 'Signed' && d.firmado ? `Signed ${fecha(d.firmado)} · ${d.profesional}` : `Sent ${fecha(d.creado)} · ${d.profesional}`}
-                        pill={d.estado !== 'Pending' && d.estado !== 'Signed' && <Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>} />
+                        sub={<><span className="whitespace-nowrap">{d.estado === 'Signed' && d.firmado ? `Signed ${fecha(d.firmado)}` : `Sent ${fecha(d.creado)}`}</span> · <span className="whitespace-nowrap">{d.profesional}</span></>}
+                        pill={d.estado !== 'Pending' && d.estado !== 'Signed' && <Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>} pillAlLado />
                     </li>
                   ))}
                 </ul>

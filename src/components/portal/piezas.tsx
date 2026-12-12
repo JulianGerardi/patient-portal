@@ -174,9 +174,9 @@ export function FilaToque({ icon: Icon, titulo, sub, pill, pillAlLado, to, onCli
         {pill && !pillAlLado ? (
           /* El estado abajo, al lado de la línea: el nombre usa todo el ancho; si no entra, la línea baja entera (portal.md, "Celular (21)"). */
           <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">{pill}{sub && <span className="text-[12px] text-ink-muted">{sub}</span>}</span>
-        ) : sub && <span className={cn('text-[12px] leading-snug text-ink-muted', pillAlLado ? 'block whitespace-nowrap' : 'line-clamp-2')}>{sub}</span>}
+        ) : sub && <span className={cn('text-[12px] leading-snug text-ink-muted', pillAlLado ? 'block' : 'line-clamp-2')}>{sub}</span>}
       </span>
-      {/* El estado a la derecha, como Referral (portal.md, "Celular (23)" y "(24)"). */}
+      {/* El estado a la derecha, como Referral (portal.md, "Celular (23)" a "(25)"). */}
       {pillAlLado && pill}
       {(to || onClick) && <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-faint" />}
     </>
@@ -227,7 +227,7 @@ export function TarjetaDocumento({ d, onAbrir, verVencido }: { d: Documento; onA
   if (celular) return (
     <InnerCard className="overflow-hidden">
       <FilaToque icon={FileText} titulo={d.nombre} onClick={abre ? onAbrir : undefined}
-        sub={d.estado === 'Signed' && d.firmado ? `Signed ${fecha(d.firmado)}` : `Sent ${fecha(d.creado)}`}
+        sub={<span className="whitespace-nowrap">{d.estado === 'Signed' && d.firmado ? `Signed ${fecha(d.firmado)}` : `Sent ${fecha(d.creado)}`}</span>}
         pill={<Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>} pillAlLado />
     </InnerCard>
   )
