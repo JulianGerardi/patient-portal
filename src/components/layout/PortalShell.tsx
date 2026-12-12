@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Archive, ArrowRight, BellDot, CheckCheck, ChevronDown, ClipboardList, FileText, House, LogOut,
-  IdCard, Menu, PanelLeftClose, PanelLeftOpen, PanelTop, type LucideIcon,
+  IdCard, PanelLeftClose, PanelLeftOpen, PanelTop, type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ANCHO_PAGINA, CAJA_ICONO, CONTENEDOR_PAGINA, TARJETA_PANEL } from '@/lib/estilos'
@@ -140,13 +140,14 @@ function useColapso() {
   return [colapsadoGlobal, alternar] as const
 }
 
-/* Celular: el menú pasa a una barra abajo, al alcance del pulgar, con lo pendiente de cada sección (portal.md, "Celular (2)"). */
-const NAV_CELULAR: { label: string; icon: LucideIcon; to: string }[] = [
+/* Celular: el menú pasa a una barra abajo, al alcance del pulgar, con lo pendiente de cada sección (portal.md, "Celular (2)").
+   Patient information va al medio en un círculo elevado, como la Credencial de OSDE (portal.md, "Celular (11)"). */
+const NAV_CELULAR: { label: string; icon: LucideIcon; to: string; centro?: boolean }[] = [
   { label: 'Home', icon: House, to: '/' },
   { label: 'Documents', icon: FileText, to: '/documents' },
+  { label: 'Patient', icon: IdCard, to: '/more', centro: true },
   { label: 'Questionnaires', icon: ClipboardList, to: '/questionnaires' },
   { label: 'Plans', icon: Archive, to: '/treatments' },
-  { label: 'More', icon: Menu, to: '/more' },
 ]
 
 function BarraInferior() {
@@ -160,7 +161,7 @@ function BarraInferior() {
   return (
     <nav aria-label="Patient portal" className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur md:hidden">
       <ul className="grid grid-cols-5">
-        {NAV_CELULAR.map(({ label, icon: Icon, to }) => {
+        {NAV_CELULAR.map(({ label, icon: Icon, to, centro }) => {
           const activo = to === '/' ? pathname === '/' : pathname.startsWith(to)
           const n = pendientes[to] ?? 0
           return (
@@ -170,10 +171,16 @@ function BarraInferior() {
                 {/* La activa: negrita y un punto abajo (portal.md, "Celular (5)"). El nombre va antes del ícono en el DOM para que se lea "Documents 2 pending" (WCAG 2.5.3). */}
                 <span aria-hidden className={cn('size-1 rounded-full bg-current transition-opacity', !activo && 'opacity-0')} />
                 {label}
-                <span className="relative mb-0.5 flex h-7 w-10 items-center justify-center">
-                  <Icon className="size-5" strokeWidth={activo ? 2.25 : 2} />
-                  <Globo n={n} texto={['pending', 'pending']} aviso sinTooltip className="absolute -top-1 -right-1" />
-                </span>
+                {centro ? (
+                  <span className="relative -mt-7 mb-0.5 flex size-14 items-center justify-center rounded-full border-4 border-surface bg-dash-blue text-white shadow-[0_4px_12px_rgb(0_0_0/0.18)]">
+                    <Icon className="size-6" />
+                  </span>
+                ) : (
+                  <span className="relative mb-0.5 flex h-7 w-10 items-center justify-center">
+                    <Icon className="size-5" strokeWidth={activo ? 2.25 : 2} />
+                    <Globo n={n} texto={['pending', 'pending']} aviso sinTooltip className="absolute -top-1 -right-1" />
+                  </span>
+                )}
               </Link>
             </li>
           )
@@ -219,8 +226,7 @@ function PatientPanel() {
       <div className={cn('flex items-center gap-3 lg:flex-col lg:gap-1.5', colapsado && 'lg:gap-0')}>
         {/* Colapsado, el "Active" pasa a un punto verde sobre el avatar, con el nombre y la edad en el tooltip. */}
         <div className="relative">
-          {/* El avatar redondo de Patient information (portal.md, "Celular (9)"). */}
-          <Avatar initials={inicialesDe(paciente.nombre)} size={62} className={cn('rounded-full', colapsado && 'lg:size-9 lg:text-[13px]')} />
+          <Avatar initials={inicialesDe(paciente.nombre)} size={62} className={cn(colapsado && 'lg:size-9 lg:text-[13px]')} />
           {colapsado && conTooltip(`${paciente.nombre} · Active · ${paciente.edad} years`, (
             <span tabIndex={0} role="img" aria-label={`${paciente.nombre}, Active, ${paciente.edad} years`} className="absolute right-0 bottom-0 hidden size-3 rounded-full border-2 border-surface bg-green lg:block" />
           ))}

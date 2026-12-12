@@ -5,7 +5,7 @@ import { Card, SectionHeader } from '@/components/portal/piezas'
 import { CabeceraPaciente, HistoriaClinica, InfoBlock, datosDe } from '@/components/portal/paciente'
 import { usePortal } from '@/data/store'
 
-/* Celular: More es la información del paciente con la historia clínica de siempre (portal.md, "Celular (9)"). */
+/* Celular: Patient information, el círculo del medio de la barra (portal.md, "Celular (11)"). */
 export default function More() {
   const navigate = useNavigate()
   const { paciente, salir } = usePortal()

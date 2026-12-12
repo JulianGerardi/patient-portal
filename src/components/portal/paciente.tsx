@@ -44,13 +44,13 @@ export const datosDe = (paciente: ReturnType<typeof usePortal>['paciente']) => (
   ],
 })
 
-/* Patient information: el paciente al medio con el avatar redondo, como el perfil de OSDE (portal.md, "Celular (9)"). */
+/* Patient information: la misma cabecera que el panel del paciente de escritorio (portal.md, "Celular (11)"). */
 export function CabeceraPaciente() {
   const { paciente } = usePortal()
   return (
     <div className="flex flex-col items-center gap-1.5 text-center">
-      <Avatar initials={inicialesDe(paciente.nombre)} size={72} className="rounded-full" />
-      <p className="mt-1 text-lg font-bold break-words text-ink">{paciente.nombre}</p>
+      <Avatar initials={inicialesDe(paciente.nombre)} size={62} />
+      <p className="text-lg font-bold break-words text-ink">{paciente.nombre}</p>
       <Pill tone="success">Active</Pill>
       <p className="text-[11px] text-ink-muted">{paciente.edad} years · {paciente.numero}</p>
     </div>

@@ -44,11 +44,11 @@ resetean al recargar.
 | `/appointment-link-expired` | `pages/LinkExpired.tsx` |
 | `/` Overview | `pages/Overview.tsx` |
 | `/documents`, `/documents/:id` | `pages/Documents.tsx`, `pages/DocumentDetail.tsx` (firma: `components/portal/FirmaFacil.tsx`; hojas: `components/portal/hojas.ts` con las plantillas de `src/pdfs`, copia de red-clone) |
-| `/more` (sólo celular: Patient information con su Medical history y Log out) | `pages/More.tsx`; saludo y tarjeta del paciente del Home en `components/portal/paciente.tsx` |
+| `/more` (sólo celular, botón redondo Patient del medio: Patient information con su Medical history y Log out) | `pages/More.tsx`; saludo y tarjeta del paciente del Home en `components/portal/paciente.tsx` |
 | `/appointments` (sólo celular: Upcoming / Past) | `pages/Appointments.tsx` |
 | `/notifications` | `pages/Notifications.tsx` (copia de red-clone), datos en `data/notificaciones.ts` |
 | `/questionnaires?q=` | `pages/Questionnaires.tsx` |
 | `/treatments`, `/treatments/:id` | `pages/Treatments.tsx` |
-| Shell (topbar, campana, banner de tareas, panel del paciente colapsable; en el celular barra de abajo de 5 pestañas con More) | `components/layout/PortalShell.tsx`, `NotificationBanner.tsx` (copia de red-clone), tareas en `data/tareas.ts` |
+| Shell (topbar, campana, banner de tareas, panel del paciente colapsable; en el celular barra de abajo de 5 pestañas con Patient al medio en un círculo) | `components/layout/PortalShell.tsx`, `NotificationBanner.tsx` (copia de red-clone), tareas en `data/tareas.ts` |
 | Accesibilidad (WCAG 2.2) | Alto contraste del dispositivo con `@media (prefers-contrast: more)` en `index.css`, títulos en `lib/titulo.tsx`. Ver portal.md §4f |
 | Estado (sesión, turnos, documentos, planes, cuestionarios) | `data/store.tsx`, mock en `data/portal.ts` |
