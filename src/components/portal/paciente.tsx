@@ -111,7 +111,7 @@ export function SaludoPaciente() {
           <span className="shrink-0 text-right text-[11px] leading-tight font-semibold opacity-90">{CLINICA.nombre}</span>
         </div>
         <div className="mt-3 flex items-center gap-4 text-[12px] font-semibold">
-          <button type="button" onClick={() => navigate('/more')} className="inline-flex min-h-6 items-center gap-0.5 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-white">
+          <button type="button" onClick={() => navigate('/more/patient')} className="inline-flex min-h-6 items-center gap-0.5 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-white">
             View details<ChevronRight className="size-3.5" aria-hidden />
           </button>
           {pacientes.length > 1 && (
