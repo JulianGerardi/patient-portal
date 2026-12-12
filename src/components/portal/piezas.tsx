@@ -133,9 +133,9 @@ export function SectionHeader({ title, children, onBack }: { title: string; chil
 
 /** Celular: cada título lleva la flecha para volver; sin historia, al Home (portal.md, "Celular (8)"). */
 /** Volver a la pantalla anterior o, sin historia (entró por un link), al Home. */
-export function useVolver() {
+export function useVolver(sinHistoria = '/') {
   const navigate = useNavigate()
-  return () => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate('/'))
+  return () => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate(sinHistoria))
 }
 
 export function BotonAtras({ onBack, className }: { onBack?: () => void; className?: string }) {

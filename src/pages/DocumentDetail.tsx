@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { FirmaFacil } from '@/components/portal/FirmaFacil'
 import { aviso } from '@/components/ui/toaster'
-import { NOMBRE_ESTADO_DOC, SOBRE_HOJA, TONO_DOCUMENTO } from '@/components/portal/piezas'
+import { NOMBRE_ESTADO_DOC, SOBRE_HOJA, TONO_DOCUMENTO, useVolver } from '@/components/portal/piezas'
 import { Alert } from '@/components/ui/alert'
 import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
@@ -18,6 +18,7 @@ import { CLINICA } from '@/data/portal'
 export default function DocumentDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const volver = useVolver('/documents') // vuelve a donde estaba, sin apilar la lista (portal.md, "Celular (16)")
   const { documentos, paciente, resolverDocumento } = usePortal()
   const doc = documentos.find((d) => d.id === id)
   const [firmar, setFirmar] = useState(false)
@@ -41,7 +42,7 @@ export default function DocumentDetail() {
         subtitle={`${doc.tipo} · ${paciente.nombre}`}
         status={<Pill tone={TONO_DOCUMENTO[doc.estado]}>{NOMBRE_ESTADO_DOC[doc.estado]}</Pill>}
         backLabel="Back to documents"
-        onBack={() => navigate('/documents')}
+        onBack={volver}
         onPdf={() => window.print()}
         footer={doc.estado === 'Pending' ? (
           <div className="flex gap-3 max-sm:w-full max-sm:[&>button]:flex-1 sm:ml-auto">

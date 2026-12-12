@@ -13,7 +13,7 @@ import { DocumentHtml } from '@/components/ui/document-html'
 import { DocumentViewer } from '@/components/ui/document-viewer'
 import { hojaCaso } from '@/components/portal/hojas'
 import { aviso } from '@/components/ui/toaster'
-import { BarraAvance, Card, InnerCard, Resumen, SOBRE_HOJA, SectionHeader } from '@/components/portal/piezas'
+import { BarraAvance, Card, InnerCard, Resumen, SOBRE_HOJA, SectionHeader, useVolver } from '@/components/portal/piezas'
 import { BARRA_TONOS } from '@/components/scheduling/TarjetaTurno'
 import { Alert } from '@/components/ui/alert'
 import { usePortal } from '@/data/store'
@@ -147,6 +147,7 @@ export function TreatmentsList() {
 export function TreatmentDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const volver = useVolver('/treatments') // como el documento (portal.md, "Celular (16)")
   const { planes, decidirCaso, paciente } = usePortal()
   const plan = planes.find((p) => p.id === id)
   const [tab, setTab] = useState(() => plan?.casos.find((c) => c.estado === 'Pending')?.id ?? plan?.casos[0]?.id ?? '')
@@ -169,7 +170,7 @@ export function TreatmentDetail() {
         subtitle={`${plan.profesional} · Presented ${fecha(plan.presentado)}`}
         status={<Pill tone={TONO_CASO[caso.estado]}>{NOMBRE_CASO[caso.estado]}</Pill>}
         backLabel="Back to treatment plans"
-        onBack={() => navigate('/treatments')}
+        onBack={volver}
         onPdf={() => window.print()}
         footer={caso.estado === 'Pending' ? (
           <div className="flex flex-wrap gap-x-3 gap-y-2 max-sm:w-full max-sm:[&>button]:flex-1 sm:ml-auto">
