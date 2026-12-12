@@ -169,14 +169,14 @@ export function FilaToque({ icon: Icon, titulo, sub, pill, pillAlLado, to, onCli
   const cuerpo = (
     <>
       <span className={cn(CAJA_ICONO, 'size-8 shrink-0', tonoIcono)}><Icon className="size-4" aria-hidden /></span>
-      <span className="min-w-0 flex-1">
+      <span className={cn('flex-1', !pillAlLado && 'min-w-0')}>
         <span className="block text-[13px] leading-5 font-semibold text-ink">{titulo}</span>
         {pill && !pillAlLado ? (
           /* El estado abajo, al lado de la línea: el nombre usa todo el ancho; si no entra, la línea baja entera (portal.md, "Celular (21)"). */
           <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">{pill}{sub && <span className="text-[12px] text-ink-muted">{sub}</span>}</span>
-        ) : sub && <span className="line-clamp-2 text-[12px] leading-snug text-ink-muted">{sub}</span>}
+        ) : sub && <span className={cn('text-[12px] leading-snug text-ink-muted', pillAlLado ? 'block whitespace-nowrap' : 'line-clamp-2')}>{sub}</span>}
       </span>
-      {/* Nombres cortos: el estado a la derecha, como Referral (portal.md, "Celular (23)"). */}
+      {/* El estado a la derecha, como Referral (portal.md, "Celular (23)" y "(24)"). */}
       {pillAlLado && pill}
       {(to || onClick) && <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-faint" />}
     </>
@@ -228,7 +228,7 @@ export function TarjetaDocumento({ d, onAbrir, verVencido }: { d: Documento; onA
     <InnerCard className="overflow-hidden">
       <FilaToque icon={FileText} titulo={d.nombre} onClick={abre ? onAbrir : undefined}
         sub={d.estado === 'Signed' && d.firmado ? `Signed ${fecha(d.firmado)}` : `Sent ${fecha(d.creado)}`}
-        pill={<Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>} />
+        pill={<Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>} pillAlLado />
     </InnerCard>
   )
   return (
