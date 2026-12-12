@@ -79,29 +79,30 @@ function Campana({ className }: { className?: string }) {
   )
 }
 
-/* En el Home del celular el topbar es azul y sigue en la banda del saludo, sin corte (portal.md, "Celular (15)"). */
+/* En el celular el topbar va siempre azul; en el Home sigue en la banda del saludo (portal.md, "Celular (15)" y "Celular (19)"). */
 function Topbar() {
   const navigate = useNavigate()
   const { paciente, salir } = usePortal()
-  const azul = useLocation().pathname === '/'
   useEffect(() => {
-    const meta = document.querySelector('meta[name="theme-color"]')
-    const celular = window.matchMedia('(max-width: 767px)').matches
-    meta?.setAttribute('content', azul && celular ? getComputedStyle(document.documentElement).getPropertyValue('--color-dash-blue').trim() : '#ffffff')
-  }, [azul])
+    const mq = window.matchMedia('(max-width: 767px)')
+    const pintar = () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mq.matches ? getComputedStyle(document.documentElement).getPropertyValue('--color-dash-blue').trim() : '#ffffff')
+    pintar()
+    mq.addEventListener('change', pintar)
+    return () => mq.removeEventListener('change', pintar)
+  }, [])
   return (
-    <header className={cn('h-16 shrink-0 border-b border-line-soft bg-surface', azul && 'max-md:border-transparent max-md:bg-dash-blue')}>
+    <header className={'h-16 shrink-0 border-b border-line-soft bg-surface max-md:border-transparent max-md:bg-dash-blue'}>
       <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-3 px-4 sm:px-6')}>
         <Link to="/" className="flex min-w-0 items-center gap-2.5">
-          <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full bg-dash-blue text-[13px] font-semibold text-white', azul && 'max-md:bg-white max-md:text-dash-blue')}>{CLINICA.iniciales}</span>
+          <span className={'flex size-9 shrink-0 items-center justify-center rounded-full bg-dash-blue text-[13px] font-semibold text-white max-md:bg-white max-md:text-dash-blue'}>{CLINICA.iniciales}</span>
           <span className="flex min-w-0 flex-col leading-tight">
-            <span className={cn('truncate text-sm font-bold text-ink', azul && 'max-md:text-white')}>{CLINICA.nombre}</span>
-            <span className={cn('text-[11px] text-ink-muted', azul && 'max-md:text-white/80')}>Patient Portal</span>
+            <span className={'truncate text-sm font-bold text-ink max-md:text-white'}>{CLINICA.nombre}</span>
+            <span className={'text-[11px] text-ink-muted max-md:text-white/80'}>Patient Portal</span>
           </span>
         </Link>
         <TooltipProvider delayDuration={150}>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <Campana className={cn(azul && 'max-md:text-white max-md:hover:bg-white/15 max-md:hover:text-white max-md:focus-visible:outline-white')} />
+            <Campana className={'max-md:text-white max-md:hover:bg-white/15 max-md:hover:text-white max-md:focus-visible:outline-white'} />
             <Tooltip>
               <TooltipTrigger asChild>
                 <button type="button" aria-label="Log out" onClick={() => { salir(); navigate('/login') }} className={cn(BOTON_BARRA, 'max-md:hidden')}>
@@ -148,7 +149,7 @@ function useColapso() {
 }
 
 /* Celular: el menú pasa a una barra abajo, al alcance del pulgar, con lo pendiente de cada sección (portal.md, "Celular (2)").
-   Patient information va al medio en un círculo elevado, como la Credencial de OSDE (portal.md, "Celular (11)"). */
+   Patient information va al medio en un círculo elevado, como la Credencial de OSDE (portal.md, "Celular (11)" y "(19)"). */
 const NAV_CELULAR: { label: string; icon: LucideIcon; to: string; centro?: boolean }[] = [
   { label: 'Home', icon: House, to: '/' },
   { label: 'Documents', icon: FileText, to: '/documents' },
@@ -172,8 +173,8 @@ function BarraInferior() {
                 <span aria-hidden className={cn('size-1 rounded-full bg-current transition-opacity', !activo && 'opacity-0')} />
                 {label}
                 {centro ? (
-                  <span className="relative -mt-7 mb-0.5 flex size-14 items-center justify-center rounded-full border-4 border-surface bg-dash-blue text-white shadow-[0_4px_12px_rgb(0_0_0/0.18)]">
-                    <Icon className="size-6" />
+                  <span className="relative -mt-4 mb-0.5 flex size-11 items-center justify-center rounded-full border-[3px] border-surface bg-dash-blue text-white shadow-[0_3px_8px_rgb(0_0_0/0.16)]">
+                    <Icon className="size-5" />
                   </span>
                 ) : (
                   <span className="relative mb-0.5 flex h-7 w-10 items-center justify-center">
