@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
-import { BarraAvance, ChipsFiltro, FilaPlegable, FilaToque, InnerCard, ListaScroll, useEsCelular, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, LlamarClinica, TONO_TURNO } from '@/components/portal/piezas'
+import { BarraAvance, ChipsFiltro, FilaPlegable, FilaToque, InnerCard, ListaScroll, MAS, useEsCelular, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, LlamarClinica, TONO_TURNO } from '@/components/portal/piezas'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { usePortal } from '@/data/store'
 import { HistoriaClinica, SaludoPaciente } from '@/components/portal/paciente'
@@ -152,7 +152,7 @@ export default function Overview() {
       {/* La historia clínica: en el celular vive en More (portal.md, "Celular (8)"). */}
       <HistoriaClinica className="max-md:hidden" />
 
-      <Panel title="Questionnaire" controls={<VerTodo to="/questionnaires" label="questionnaires" />} className={cn(TITULO_PEGADO, 'max-md:order-1')} bodyClassName="pt-0">
+      <Panel title="Questionnaire" controls={<span className="max-md:hidden"><VerTodo to="/questionnaires" label="questionnaires" /></span>} className={cn(TITULO_PEGADO, 'max-md:order-1')} bodyClassName="pt-0">
         {cuestionarios.length === 0 ? (
           <EmptyState title="No questionnaires pending." className="py-6" />
         ) : (
@@ -172,7 +172,7 @@ export default function Overview() {
                         <InnerCard key={q.id} className="overflow-hidden">
                           <FilaToque icon={ClipboardList} titulo={q.nombre} to={`/questionnaires?q=${q.id}`}
                             sub={estado === 'Completed' ? 'Submitted' : estado === 'Pending' ? `${q.minutos} min to complete` : `${hechos} of ${q.pasos.length} steps completed`}
-                            pill={<Pill tone={TONO_CUESTIONARIO[estado]} size="sm" className="shrink-0">{estado}</Pill>} />
+                            pill={<Pill tone={TONO_CUESTIONARIO[estado]} size="sm" className="shrink-0">{estado}</Pill>} pillAlLado />
                         </InnerCard>
                       )
                     })}
@@ -211,6 +211,8 @@ export default function Overview() {
             })}
           </div>
         )}
+        {/* Celular: "See all" abajo a lo ancho, como Documents y Appointments (portal.md, "Celular (23)"). */}
+        <Link to="/questionnaires" className={cn(MAS, 'mt-2')}>See all {cuestionarios.length > 3 && `${cuestionarios.length} `}questionnaires <ArrowRight className="size-3.5" /></Link>
       </Panel>
 
       <div className="grid gap-5 max-md:contents lg:grid-cols-3">

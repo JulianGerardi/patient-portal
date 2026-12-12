@@ -46,7 +46,7 @@ export function Saliente({ saliendo, children }: { saliendo: boolean; children: 
   )
 }
 
-const MAS = 'flex h-10 items-center justify-center gap-1 rounded-lg border border-line text-[13px] font-semibold text-dash-blue hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue md:hidden'
+export const MAS = 'flex h-10 items-center justify-center gap-1 rounded-lg border border-line text-[13px] font-semibold text-dash-blue hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue md:hidden'
 
 /** La lista de un panel del Overview: scroll interno en vez de Show more; en el celular, sin scroll adentro, 3 y "See all"
    a su pestaña o, si no tiene, "Show all" ahí mismo (portal.md, "Overview" y "Celular (2)"). */
@@ -163,19 +163,21 @@ export function useEsCelular() {
 }
 
 /** Celular: una fila que se toca entera, como las de Needs your attention: ícono, nombre, una línea, estado y flecha. */
-export function FilaToque({ icon: Icon, titulo, sub, pill, to, onClick, tonoIcono, className }: {
-  icon: LucideIcon; titulo: ReactNode; sub?: ReactNode; pill?: ReactNode; to?: string; onClick?: () => void; tonoIcono?: string; className?: string
+export function FilaToque({ icon: Icon, titulo, sub, pill, pillAlLado, to, onClick, tonoIcono, className }: {
+  icon: LucideIcon; titulo: ReactNode; sub?: ReactNode; pill?: ReactNode; pillAlLado?: boolean; to?: string; onClick?: () => void; tonoIcono?: string; className?: string
 }) {
   const cuerpo = (
     <>
       <span className={cn(CAJA_ICONO, 'size-8 shrink-0', tonoIcono)}><Icon className="size-4" aria-hidden /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] leading-5 font-semibold text-ink">{titulo}</span>
-        {pill ? (
+        {pill && !pillAlLado ? (
           /* El estado abajo, al lado de la línea: el nombre usa todo el ancho; si no entra, la línea baja entera (portal.md, "Celular (21)"). */
           <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">{pill}{sub && <span className="text-[12px] text-ink-muted">{sub}</span>}</span>
         ) : sub && <span className="line-clamp-2 text-[12px] leading-snug text-ink-muted">{sub}</span>}
       </span>
+      {/* Nombres cortos: el estado a la derecha, como Referral (portal.md, "Celular (23)"). */}
+      {pillAlLado && pill}
       {(to || onClick) && <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-faint" />}
     </>
   )
