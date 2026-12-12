@@ -149,7 +149,7 @@ function useColapso() {
 }
 
 /* Celular: el menú pasa a una barra abajo, al alcance del pulgar, con lo pendiente de cada sección (portal.md, "Celular (2)").
-   Patient information va al medio en un círculo elevado, como la Credencial de OSDE (portal.md, "Celular (11)" y "(19)"). */
+   Patient information va al medio en un círculo elevado, como la Credencial de OSDE (portal.md, "Celular (11)"). */
 const NAV_CELULAR: { label: string; icon: LucideIcon; to: string; centro?: boolean }[] = [
   { label: 'Home', icon: House, to: '/' },
   { label: 'Documents', icon: FileText, to: '/documents' },
@@ -173,8 +173,8 @@ function BarraInferior() {
                 <span aria-hidden className={cn('size-1 rounded-full bg-current transition-opacity', !activo && 'opacity-0')} />
                 {label}
                 {centro ? (
-                  <span className="relative -mt-4 mb-0.5 flex size-11 items-center justify-center rounded-full border-[3px] border-surface bg-dash-blue text-white shadow-[0_3px_8px_rgb(0_0_0/0.16)]">
-                    <Icon className="size-5" />
+                  <span className="relative -mt-7 mb-0.5 flex size-14 items-center justify-center rounded-full border-4 border-surface bg-dash-blue text-white shadow-[0_4px_12px_rgb(0_0_0/0.18)]">
+                    <Icon className="size-6" />
                   </span>
                 ) : (
                   <span className="relative mb-0.5 flex h-7 w-10 items-center justify-center">

@@ -366,25 +366,25 @@ export function LlamarClinica({ className }: { className?: string }) {
   )
 }
 
-/* Celular: los filtros como fila de chips que se desliza, debajo del título, en vez del menú en hoja (portal.md, "Celular (18)").
+/* Celular: los filtros como fila de chips que se desliza, debajo del título, en vez del menú en hoja (portal.md, "Celular (18)" y "(20)").
    Mismos grupos que FilterMenu: tocar una opción la suma o la saca; All limpia todo. */
 type GrupoChips = { title?: string; options: { value: string; count?: number }[]; value: string[]; onChange: (v: string[]) => void }
-const CHIP = 'flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
+const CHIP = 'flex h-7 shrink-0 items-center gap-1 rounded-full border px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
 export function ChipsFiltro({ label, groups, className }: { label: string; groups: GrupoChips[]; className?: string }) {
   const ninguno = groups.every((g) => g.value.length === 0)
   const chip = (on: boolean) => cn(CHIP, on ? 'border-dash-blue bg-dash-blue text-white' : 'border-line bg-surface text-ink active:bg-surface-muted')
   return (
-    <div role="group" aria-label={label} className={cn('-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:hidden', className)}>
+    <div role="group" aria-label={label} className={cn('-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:hidden', className)}>
       <button type="button" aria-pressed={ninguno} onClick={() => groups.forEach((g) => g.onChange([]))} className={chip(ninguno)}>All</button>
       {groups.map((g, i) => (
         <span key={g.title ?? i} className="contents">
-          {i > 0 && <span aria-hidden className="my-1.5 w-px shrink-0 bg-line" />}
+          {i > 0 && <span aria-hidden className="my-1 w-px shrink-0 bg-line" />}
           {g.options.map((o) => {
             const on = g.value.includes(o.value)
             return (
               <button key={o.value} type="button" aria-pressed={on} onClick={() => g.onChange(on ? g.value.filter((v) => v !== o.value) : [...g.value, o.value])} className={chip(on)}>
                 {o.value}
-                {o.count !== undefined && <span className={cn('text-[12px] tabular-nums', on ? 'text-white/80' : 'text-ink-muted')}>{o.count}</span>}
+                {o.count !== undefined && <span className={cn('text-[11px] tabular-nums', on ? 'text-white/80' : 'text-ink-muted')}>{o.count}</span>}
               </button>
             )
           })}
