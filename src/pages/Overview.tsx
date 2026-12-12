@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
-import { BarraAvance, FilaPlegable, FilaToque, InnerCard, ListaScroll, useEsCelular, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, LlamarClinica, TONO_TURNO } from '@/components/portal/piezas'
+import { BarraAvance, ChipsFiltro, FilaPlegable, FilaToque, InnerCard, ListaScroll, useEsCelular, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, LlamarClinica, TONO_TURNO } from '@/components/portal/piezas'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { usePortal } from '@/data/store'
 import { HistoriaClinica, SaludoPaciente } from '@/components/portal/paciente'
@@ -129,6 +129,20 @@ export default function Overview() {
   const docsVista = docs.filter((d) => pasa(fDoc, NOMBRE_ESTADO_DOC[d.estado]) && pasa(fDe, d.profesional))
   const refsVista = derivaciones.filter((r) => pasa(fRef, r.estado) && pasa(fEsp, r.especialidad))
 
+  // Los mismos grupos para el menú de escritorio y los chips del celular (portal.md, "Celular (18)").
+  const fTurnos = [
+    { title: 'Status', options: opciones(turnos.map((t) => t.estado)), value: fTurno, onChange: setFTurno },
+    { title: 'Provider', options: opciones(turnos.map((t) => t.profesional)), value: fProf, onChange: setFProf },
+  ]
+  const fDocs = [
+    { title: 'Status', options: opciones(docs.map((d) => NOMBRE_ESTADO_DOC[d.estado])), value: fDoc, onChange: setFDoc },
+    { title: 'From', options: opciones(docs.map((d) => d.profesional)), value: fDe, onChange: setFDe },
+  ]
+  const fRefs = [
+    { title: 'Status', options: opciones(derivaciones.map((r) => r.estado)), value: fRef, onChange: setFRef },
+    { title: 'Specialty', options: opciones(derivaciones.map((r) => r.especialidad)), value: fEsp, onChange: setFEsp },
+  ]
+
   return (
     <div className="flex flex-col gap-5">
       <h1 className="sr-only">Overview</h1>
@@ -201,11 +215,9 @@ export default function Overview() {
 
       <div className="grid gap-5 max-md:contents lg:grid-cols-3">
         <Panel title={<>Appointments <Globo n={turnosVista.length} texto={['appointment', 'appointments']} /></>}
-          controls={<>{/* Celular: los turnos a pantalla completa, con los pasados (portal.md, "Celular (6)"). */}<span className="md:hidden"><VerTodo to="/appointments" label="appointments" /></span>{turnos.length > 0 && <FilterMenu label="Filter appointments" size="sm" groups={[
-            { title: 'Status', options: opciones(turnos.map((t) => t.estado)), value: fTurno, onChange: setFTurno },
-            { title: 'Provider', options: opciones(turnos.map((t) => t.profesional)), value: fProf, onChange: setFProf },
-          ]} />}</>}
+          controls={<>{/* Celular: los turnos a pantalla completa, con los pasados (portal.md, "Celular (6)"). */}<span className="md:hidden"><VerTodo to="/appointments" label="appointments" /></span>{turnos.length > 0 && <span className="max-md:hidden"><FilterMenu label="Filter appointments" size="sm" groups={fTurnos} /></span>}</>}
           className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
+          {turnos.length > 0 && <ChipsFiltro label="Filter appointments" groups={fTurnos} />}
           {turnos.length === 0 ? (
             <>
               <EmptyState title="No scheduled appointments." className="py-6" />
@@ -224,10 +236,8 @@ export default function Overview() {
         </Panel>
 
         <Panel title={<>Documents <Globo n={docsVista.length} texto={['document', 'documents']} /></>}
-          controls={docs.length > 0 && <FilterMenu label="Filter documents" size="sm" groups={[
-            { title: 'Status', options: opciones(docs.map((d) => NOMBRE_ESTADO_DOC[d.estado])), value: fDoc, onChange: setFDoc },
-            { title: 'From', options: opciones(docs.map((d) => d.profesional)), value: fDe, onChange: setFDe },
-          ]} />} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
+          controls={docs.length > 0 && <span className="max-md:hidden"><FilterMenu label="Filter documents" size="sm" groups={fDocs} /></span>} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
+          {docs.length > 0 && <ChipsFiltro label="Filter documents" groups={fDocs} />}
           {docs.length === 0 ? (
             <EmptyState title="No documents pending." className="py-6" />
           ) : docsVista.length === 0 ? SIN_RESULTADOS : (
@@ -238,11 +248,9 @@ export default function Overview() {
         </Panel>
 
         <Panel title={<>Referral <Globo n={refsVista.length} texto={['referral', 'referrals']} /></>}
-          controls={derivaciones.length > 0 && <FilterMenu label="Filter referrals" size="sm" groups={[
-            { title: 'Status', options: opciones(derivaciones.map((r) => r.estado)), value: fRef, onChange: setFRef },
-            { title: 'Specialty', options: opciones(derivaciones.map((r) => r.especialidad)), value: fEsp, onChange: setFEsp },
-          ]} />}
+          controls={derivaciones.length > 0 && <span className="max-md:hidden"><FilterMenu label="Filter referrals" size="sm" groups={fRefs} /></span>}
           className={cn(TITULO_PEGADO, 'min-w-0 max-md:order-2')} bodyClassName="gap-2 pt-0">
+          {derivaciones.length > 0 && <ChipsFiltro label="Filter referrals" groups={fRefs} />}
           {derivaciones.length === 0 ? (
             <EmptyState title="No referrals pending." className="py-6" />
           ) : refsVista.length === 0 ? SIN_RESULTADOS : (
