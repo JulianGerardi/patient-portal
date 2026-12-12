@@ -74,6 +74,41 @@ function PreguntaCampo({ p, valor, onChange, error, soloLectura, grande }: { p: 
     </div>
   )
 }
+/* Celular, ya enviado: un resumen de pregunta y respuesta por paso, en vez del formulario bloqueado (portal.md, "Celular (17)"). */
+function respuestaDe(p: Pregunta, v: string | string[] | undefined) {
+  const lista = Array.isArray(v) ? v : v ? [v] : []
+  if (!lista.length) return null
+  if (p.tipo === 'teeth') return `${lista.length > 1 ? 'Teeth' : 'Tooth'} ${[...lista].sort((a, b) => +a - +b).join(', ')}`
+  const tope = p.max ?? p.opciones?.at(-1)
+  if (p.tipo === 'number' && tope != null) return `${lista[0]} of ${tope}`
+  return lista.join(', ')
+}
+
+function ResumenRespuestas({ q, resp }: { q: Cuestionario; resp: Respuestas }) {
+  return (
+    <div className="mt-5 flex flex-col gap-5">
+      {q.pasos.map((paso) => (
+        <section key={paso.nombre} aria-label={paso.nombre} className="flex flex-col gap-2">
+          <h3 className="flex items-center gap-1.5 px-1 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
+            <CircleCheck className="size-3.5 text-dash-ok-fg" aria-hidden />{paso.nombre}
+          </h3>
+          <dl className="divide-y divide-line-soft rounded-lg border border-line">
+            {paso.preguntas.map((p) => {
+              const r = respuestaDe(p, resp[p.id])
+              return (
+                <div key={p.id} className="flex flex-col gap-1 px-4 py-3">
+                  <dt className="text-[13px] text-ink-muted">{p.texto}</dt>
+                  <dd className={cn('text-[15px] font-semibold break-words whitespace-pre-line', r ? 'text-ink' : 'font-normal text-ink-faint italic')}>{r ?? 'Not answered'}</dd>
+                </div>
+              )
+            })}
+          </dl>
+        </section>
+      ))}
+    </div>
+  )
+}
+
 /** Todos los pasos a la vista como en Records › Treatment de la app: cada uno plegable (abiertos al entrar) con sus
    preguntas; enviado, lo mismo en sólo lectura con lo elegido marcado (portal.md, "Questionnaire"). */
 function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
@@ -109,7 +144,8 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   const todas = q.pasos.flatMap((x) => x.preguntas)
   const contestadas = todas.filter((x) => !vacia(resp[x.id])).length
   /* Celular: una pregunta por pantalla, con Back y Next; arranca en la primera sin contestar (portal.md, "Celular (8)"). */
-  const unaPorVez = useEsCelular() && !enviado
+  const celular = useEsCelular()
+  const unaPorVez = celular && !enviado
   const [actual, setActual] = useState(() => Math.max(0, todas.findIndex((x) => vacia(resp[x.id]))))
   const [sentido, setSentido] = useState<1 | -1>(1)
   const [errorActual, setErrorActual] = useState(false)
@@ -169,7 +205,7 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
             <PreguntaCampo p={pregunta} valor={resp[pregunta.id]} grande onChange={(v) => { responder(pregunta.id, v); setErrorActual(false) }} error={errorActual && falta(pregunta)} />
           </div>
         </div>
-      ) : (
+      ) : celular ? <ResumenRespuestas q={q} resp={resp} /> : (
       <div className="mt-6 flex-1 self-stretch">
         {/* Colapsar / expandir todo, el botón del Ledger de la app; con todo cerrado queda sólo Expand all. */}
         {q.pasos.length > 1 && (
