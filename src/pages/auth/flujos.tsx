@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Check, ChevronRight, Hash, KeyRound, Lock, Mail, RefreshCw } from 'lucide-react'
+import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { ArrowLeft, Check, ChevronRight, Hash, KeyRound, Lock, Mail, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
-import { Deslizador, useHoverFluido } from '@/lib/movimiento'
+import { Pill } from '@/components/ui/pill'
+import { cn } from '@/lib/utils'
+import { TARJETA_SELECCIONADA } from '@/lib/estilos'
 import { aviso } from '@/components/ui/toaster'
 import { AuthField, AuthHeader, AuthLayout, BackToLogin } from '@/components/auth/AuthLayout'
 import { OjoClave } from './Login'
@@ -131,36 +133,54 @@ export function SignUp() {
   )
 }
 
+/* Elegir paciente: una card por paciente; al cambiar desde el portal, el actual va marcado y se vuelve con la flecha (portal.md, "Celular (15)"). */
 export function SelectPatient() {
   const navigate = useNavigate()
-  const { pacientes, elegirPaciente } = usePortal()
-  const lista = useRef<HTMLUListElement>(null)
-  const hover = useHoverFluido(lista, '[data-fluido]')
+  const cambiando = !!(useLocation().state as { cambiar?: boolean } | null)?.cambiar
+  const { paciente: actual, pacientes, elegirPaciente } = usePortal()
+  const elegir = (id: string, nombre: string) => {
+    elegirPaciente(id)
+    navigate('/', { replace: cambiando })
+    if (cambiando && id !== actual.id) aviso.info(`You're now viewing ${nombre.split(' ')[0]}'s portal.`)
+  }
   return (
-    <AuthLayout>
-      <AuthHeader title="Select a patient" detail="Your account manages more than one patient." />
-      {/* La lista de LocationSelector de red-clone: el resalte se desliza entre filas (lib/movimiento). */}
-      <ul ref={lista} {...hover.handlers} className="relative mt-7 -mx-2.5 flex flex-col gap-1">
-        <Deslizador estado={hover.estado} className="rounded-lg bg-surface-muted" />
-        {pacientes.map((p) => (
-          <li key={p.id} data-fluido="" className="relative">
-            <button
-              type="button"
-              onClick={() => { elegirPaciente(p.id); navigate('/') }}
-              className="flex w-full items-center gap-2.5 rounded-lg p-2.5 text-left focus-visible:outline-2 focus-visible:outline-dash-blue"
-            >
-              <Avatar initials={inicialesDe(p.nombre)} size={32} />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5">
-                  <span className="truncate text-[13px] leading-none font-semibold text-ink">{p.nombre}</span>
-                  <span className="truncate text-[13px] leading-none text-ink-muted">· {p.relacion === 'Self' ? 'You' : p.relacion}</span>
+    <AuthLayout arriba={cambiando}>
+      {cambiando ? (
+        <>
+          <Button variant="ghost" size="sm" aria-label="Back" onClick={() => navigate(-1)} className="-ml-2 size-10 self-start px-0"><ArrowLeft className="size-5" /></Button>
+          <h1 className="mt-3 text-[26px] leading-tight font-bold text-ink">Switch patient</h1>
+          <p className="mt-1 text-[13px] text-ink-muted">Choose whose portal you want to see.</p>
+        </>
+      ) : (
+        <AuthHeader title="Select a patient" detail="Your account manages more than one patient." />
+      )}
+      <ul className="mt-6 flex flex-col gap-3">
+        {pacientes.map((p) => {
+          const esActual = cambiando && p.id === actual.id
+          return (
+            <li key={p.id}>
+              <button
+                type="button"
+                aria-current={esActual || undefined}
+                onClick={() => elegir(p.id, p.nombre)}
+                className={cn('flex min-h-20 w-full items-center gap-3.5 rounded-xl border bg-surface p-4 text-left shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue',
+                  esActual ? cn('border-dash-blue', TARJETA_SELECCIONADA) : 'border-line hover:border-dash-blue/40 hover:bg-surface-muted active:bg-surface-muted')}
+              >
+                <Avatar initials={inicialesDe(p.nombre)} size={44} />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate text-[15px] font-semibold text-ink">{p.nombre}</span>
+                    <Pill tone={p.relacion === 'Self' ? 'info' : 'neutral'} size="sm" className="shrink-0">{p.relacion === 'Self' ? 'You' : p.relacion}</Pill>
+                  </span>
+                  <span className="truncate text-[12px] text-ink-muted tabular-nums">{p.numero} · {p.edad} years</span>
                 </span>
-                <span className="mt-1 block truncate text-[11px] leading-relaxed text-ink-faint">{p.numero} · {p.edad} years</span>
-              </span>
-              <ChevronRight className="size-4 text-ink-muted" />
-            </button>
-          </li>
-        ))}
+                {esActual
+                  ? <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-dash-blue text-white" role="img" aria-label="Current patient"><Check className="size-4" strokeWidth={3} /></span>
+                  : <ChevronRight className="size-5 shrink-0 text-ink-muted" aria-hidden />}
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </AuthLayout>
   )

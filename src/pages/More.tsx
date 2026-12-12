@@ -15,7 +15,7 @@ import { CLINICA } from '@/data/portal'
 const FILA = 'flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-ink transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue'
 
 function Fila({ icon: Icon, children, detalle, fin = <ChevronRight className="size-4 text-ink-muted" aria-hidden />, ...p }:
-  { icon: LucideIcon; children: ReactNode; detalle?: string; fin?: ReactNode } & ({ to: string } | { href: string; externo?: boolean } | { onClick: () => void })) {
+  { icon: LucideIcon; children: ReactNode; detalle?: string; fin?: ReactNode } & ({ to: string; state?: unknown } | { href: string; externo?: boolean } | { onClick: () => void })) {
   const cuerpo = (
     <>
       <span className={cn(CAJA_ICONO, 'size-9 shrink-0')}><Icon className="size-[18px]" aria-hidden /></span>
@@ -26,7 +26,7 @@ function Fila({ icon: Icon, children, detalle, fin = <ChevronRight className="si
       {fin}
     </>
   )
-  if ('to' in p) return <Link to={p.to} className={FILA}>{cuerpo}</Link>
+  if ('to' in p) return <Link to={p.to} state={p.state} className={FILA}>{cuerpo}</Link>
   if ('href' in p) return <a href={p.href} className={FILA} {...(p.externo && { target: '_blank', rel: 'noreferrer' })}>{cuerpo}</a>
   return <button type="button" onClick={p.onClick} className={FILA}>{cuerpo}</button>
 }
@@ -48,7 +48,7 @@ export default function More() {
       <h1 className="text-[24px] font-bold text-ink">Patient</h1>
       <Grupo titulo="My account">
         <li><Fila icon={UserRound} detalle={`${paciente.nombre} · ${paciente.numero}`} to="/more/patient">Patient information</Fila></li>
-        {pacientes.length > 1 && <li><Fila icon={Users} detalle={`${pacientes.length} patients on this account`} to="/select-patient">Switch patient</Fila></li>}
+        {pacientes.length > 1 && <li><Fila icon={Users} detalle={`${pacientes.length} patients on this account`} to="/select-patient" state={{ cambiar: true }}>Switch patient</Fila></li>}
         <li>
           <Fila icon={Bell} to="/notifications">Notifications</Fila>
         </li>

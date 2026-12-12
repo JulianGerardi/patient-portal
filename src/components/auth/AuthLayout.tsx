@@ -6,14 +6,15 @@ import { CLINICA } from '@/data/portal'
 import { Atencion } from './Atencion'
 
 /** La imagen del original, animada, a la izquierda (sólo desde lg) y el formulario a la derecha. */
-export function AuthLayout({ children }: { children: ReactNode }) {
+/** `arriba`: en el celular, contenido pegado arriba (tareas dentro del portal, como Switch patient). */
+export function AuthLayout({ children, arriba }: { children: ReactNode; arriba?: boolean }) {
   return (
     <div className="flex min-h-svh bg-surface">
       <div className="relative hidden w-[46%] shrink-0 overflow-hidden bg-[linear-gradient(160deg,var(--color-info-subtle)_0%,var(--color-info-strong-bg)_100%)] lg:block">
         <span aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-dash-blue-glow/15 blur-3xl motion-safe:animate-[login-deriva-lenta_16s_ease-in-out_infinite_alternate]" />
         <Atencion />
       </div>
-      <div className="flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10">
+      <div className={cn('flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10', arriba && 'max-md:items-start max-md:pt-4')}>
         <div className="flex w-full max-w-[392px] flex-col">
           {children}
           <p className="mt-12 text-center text-[11px] tracking-wide text-ink-faint uppercase">© 2026 All rights reserved | Confidentally</p>

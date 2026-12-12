@@ -98,7 +98,7 @@ export function SaludoPaciente() {
   const { paciente, pacientes } = usePortal()
   return (
     <div className="-mx-4 -mt-6 sm:-mx-6 md:hidden">
-      <div className="bg-dash-blue px-4 pt-5 pb-12 sm:px-6">
+      <div className="bg-dash-blue px-4 pt-3 pb-12 sm:px-6">
         <p className="text-[22px] leading-tight font-bold text-white">Hi, {CUENTA.nombre.split(' ')[0]}!</p>
         {paciente.relacion !== 'Self' && <p className="mt-1 text-[13px] text-white/85">You&apos;re viewing {paciente.nombre.split(' ')[0]}&apos;s portal.</p>}
       </div>
@@ -115,7 +115,7 @@ export function SaludoPaciente() {
             View details<ChevronRight className="size-3.5" aria-hidden />
           </button>
           {pacientes.length > 1 && (
-            <button type="button" onClick={() => navigate('/select-patient')} className="ml-auto inline-flex min-h-6 items-center underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-white">
+            <button type="button" onClick={() => navigate('/select-patient', { state: { cambiar: true } })} className="ml-auto inline-flex min-h-6 items-center underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-white">
               Switch patient
             </button>
           )}

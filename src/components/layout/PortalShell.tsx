@@ -29,14 +29,14 @@ const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visib
 const EN_CAMPANA = 5
 
 /** La campana de red-clone (layout/Topbar): las últimas, sin leer con punto y negrita, Mark all as read y "View all notifications". */
-function Campana() {
+function Campana({ className }: { className?: string }) {
   const navigate = useNavigate()
   const { notificaciones, marcarNotis } = usePortal()
   const sinLeer = notificaciones.filter((n) => n.estado === 'unread')
   const ultimas = [...notificaciones].sort((a, b) => a.hace - b.hace).slice(0, EN_CAMPANA)
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={sinLeer.length ? `Notifications ${sinLeer.length} unread` : 'Notifications'} className={BOTON_BARRA}>
+      <DropdownMenuTrigger aria-label={sinLeer.length ? `Notifications ${sinLeer.length} unread` : 'Notifications'} className={cn(BOTON_BARRA, className)}>
         <BellDot className="size-5" />
         <Globo n={sinLeer.length} texto={['unread notification', 'unread notifications']} aviso sinTooltip className="absolute -top-0.5 -right-0.5" />
       </DropdownMenuTrigger>
@@ -79,22 +79,29 @@ function Campana() {
   )
 }
 
+/* En el Home del celular el topbar es azul y sigue en la banda del saludo, sin corte (portal.md, "Celular (15)"). */
 function Topbar() {
   const navigate = useNavigate()
   const { paciente, salir } = usePortal()
+  const azul = useLocation().pathname === '/'
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]')
+    const celular = window.matchMedia('(max-width: 767px)').matches
+    meta?.setAttribute('content', azul && celular ? getComputedStyle(document.documentElement).getPropertyValue('--color-dash-blue').trim() : '#ffffff')
+  }, [azul])
   return (
-    <header className="h-16 shrink-0 border-b border-line-soft bg-surface">
+    <header className={cn('h-16 shrink-0 border-b border-line-soft bg-surface', azul && 'max-md:border-transparent max-md:bg-dash-blue')}>
       <div className={cn(ANCHO_PAGINA, 'flex h-full items-center gap-3 px-4 sm:px-6')}>
         <Link to="/" className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-dash-blue text-[13px] font-semibold text-white">{CLINICA.iniciales}</span>
+          <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full bg-dash-blue text-[13px] font-semibold text-white', azul && 'max-md:bg-white max-md:text-dash-blue')}>{CLINICA.iniciales}</span>
           <span className="flex min-w-0 flex-col leading-tight">
-            <span className="truncate text-sm font-bold text-ink">{CLINICA.nombre}</span>
-            <span className="text-[11px] text-ink-muted">Patient Portal</span>
+            <span className={cn('truncate text-sm font-bold text-ink', azul && 'max-md:text-white')}>{CLINICA.nombre}</span>
+            <span className={cn('text-[11px] text-ink-muted', azul && 'max-md:text-white/80')}>Patient Portal</span>
           </span>
         </Link>
         <TooltipProvider delayDuration={150}>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <Campana />
+            <Campana className={cn(azul && 'max-md:text-white max-md:hover:bg-white/15 max-md:hover:text-white max-md:focus-visible:outline-white')} />
             <Tooltip>
               <TooltipTrigger asChild>
                 <button type="button" aria-label="Log out" onClick={() => { salir(); navigate('/login') }} className={cn(BOTON_BARRA, 'max-md:hidden')}>
