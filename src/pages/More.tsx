@@ -1,10 +1,13 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bell, ChevronRight, ExternalLink, Mail, MapPin, Phone, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO } from '@/lib/estilos'
 import { Card } from '@/components/portal/piezas'
 import { Globo } from '@/components/ui/globo'
+import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
+import { CLINICAL } from '@/components/portal/paciente'
+import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
 import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
 
@@ -12,7 +15,7 @@ import { CLINICA } from '@/data/portal'
 const FILA = 'flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-ink transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue'
 
 function Fila({ icon: Icon, children, detalle, fin = <ChevronRight className="size-4 text-ink-muted" aria-hidden />, ...p }:
-  { icon: LucideIcon; children: ReactNode; detalle?: string; fin?: ReactNode } & ({ to: string } | { href: string; externo?: boolean } | { onClick: () => void })) {
+  { icon: LucideIcon; children: ReactNode; detalle?: string; fin?: ReactNode } & ({ to: string } | { href: string; externo?: boolean } | { onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; expandido?: boolean })) {
   const cuerpo = (
     <>
       <span className={cn(CAJA_ICONO, 'size-9 shrink-0')}><Icon className="size-[18px]" aria-hidden /></span>
@@ -25,7 +28,7 @@ function Fila({ icon: Icon, children, detalle, fin = <ChevronRight className="si
   )
   if ('to' in p) return <Link to={p.to} className={FILA}>{cuerpo}</Link>
   if ('href' in p) return <a href={p.href} className={FILA} {...(p.externo && { target: '_blank', rel: 'noreferrer' })}>{cuerpo}</a>
-  return <button type="button" onClick={p.onClick} className={FILA}>{cuerpo}</button>
+  return <button type="button" onClick={p.onClick} aria-expanded={p.expandido} className={FILA}>{cuerpo}</button>
 }
 
 function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
@@ -39,7 +42,8 @@ function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
 
 export default function More() {
   const navigate = useNavigate()
-  const { paciente, pacientes, notificaciones, salir } = usePortal()
+  const { paciente, pacientes, notificaciones, historia, salir } = usePortal()
+  const [abierta, setAbierta] = useState<{ c: Categoria; rect: DOMRect } | null>(null)
   const sinLeer = notificaciones.filter((n) => n.estado === 'unread').length
   return (
     <div className="flex flex-col gap-6">
@@ -50,6 +54,16 @@ export default function More() {
         <li>
           <Fila icon={Bell} to="/notifications" fin={<><Globo n={sinLeer} texto={['unread', 'unread']} aviso sinTooltip /><ChevronRight className="size-4 text-ink-muted" aria-hidden /></>}>Notifications</Fila>
         </li>
+        {/* La historia clínica como filas de My account, cada una con su ClinicalPopover (portal.md, "Celular (13)"). */}
+        {CLINICAL.map((c) => (
+          <li key={c} data-clinical-card>
+            <Fila icon={ICONO_CATEGORIA[c]} expandido={abierta?.c === c}
+              detalle={historia[c].length ? historia[c].map((it) => it.name).join(', ') : 'Nothing recorded'}
+              onClick={(e) => { const rect = e.currentTarget.getBoundingClientRect(); setAbierta((a) => (a?.c === c ? null : { c, rect })) }}>
+              {c}<Globo n={historia[c].length} texto={['item on record', 'items on record']} sinTooltip className="ml-0.5" />
+            </Fila>
+          </li>
+        ))}
       </Grupo>
       <Grupo titulo="Your clinic">
         <li><Fila icon={Phone} detalle={CLINICA.telefono} href={`tel:${CLINICA.telefono.replace(/\D/g, '')}`}>Call {CLINICA.nombre}</Fila></li>
@@ -63,6 +77,7 @@ export default function More() {
         <button type="button" onClick={() => { salir(); navigate('/login') }} className="min-h-6 text-[13px] font-semibold text-dash-blue underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-dash-blue">Log out</button>
         <p className="text-[11px] text-ink-muted">Patient Portal · Confidentally</p>
       </div>
+      {abierta && <ClinicalPopover title={abierta.c} anchor={abierta.rect} items={historia[abierta.c]} onClose={() => setAbierta(null)} />}
     </div>
   )
 }

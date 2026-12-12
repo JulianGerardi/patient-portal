@@ -57,7 +57,7 @@ export function CabeceraPaciente() {
   )
 }
 
-const CLINICAL: Categoria[] = ['Medication', 'Past surgery and hospitalization', 'Medical conditions', 'Allergies']
+export const CLINICAL: Categoria[] = ['Medication', 'Past surgery and hospitalization', 'Medical conditions', 'Allergies']
 
 /** La historia clínica de siempre: cuatro cards que cuelgan el ClinicalPopover; la misma en el Overview y en More. */
 export function HistoriaClinica({ className }: { className?: string }) {
