@@ -152,23 +152,16 @@ const NAV_CELULAR: { label: string; icon: LucideIcon; to: string; centro?: boole
 
 function BarraInferior() {
   const { pathname } = useLocation()
-  const p = usePortal()
-  const pendientes: Record<string, number> = {
-    '/documents': p.documentos.filter((d) => d.estado === 'Pending').length,
-    '/questionnaires': p.cuestionarios.filter((q) => !p.avance(q.id).enviado).length,
-    '/treatments': p.planes.filter((pl) => pl.casos.some((c) => c.estado === 'Pending')).length,
-  }
   return (
     <nav aria-label="Patient portal" className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur md:hidden">
       <ul className="grid grid-cols-5">
         {NAV_CELULAR.map(({ label, icon: Icon, to, centro }) => {
           const activo = to === '/' ? pathname === '/' : pathname.startsWith(to)
-          const n = pendientes[to] ?? 0
           return (
             <li key={to}>
               <Link to={to} aria-current={activo ? 'page' : undefined}
                 className={cn('flex h-16 flex-col-reverse items-center justify-center gap-0.5 text-[10.5px] tracking-tight whitespace-nowrap transition-colors', FOCO, activo ? 'font-bold text-dash-blue' : 'font-medium text-ink-muted')}>
-                {/* La activa: negrita y un punto abajo (portal.md, "Celular (5)"). El nombre va antes del ícono en el DOM para que se lea "Documents 2 pending" (WCAG 2.5.3). */}
+                {/* La activa: negrita y un punto abajo (portal.md, "Celular (5)"). Sin globos de pendientes (portal.md, "Celular (14)"). */}
                 <span aria-hidden className={cn('size-1 rounded-full bg-current transition-opacity', !activo && 'opacity-0')} />
                 {label}
                 {centro ? (
@@ -178,7 +171,6 @@ function BarraInferior() {
                 ) : (
                   <span className="relative mb-0.5 flex h-7 w-10 items-center justify-center">
                     <Icon className="size-5" strokeWidth={activo ? 2.25 : 2} />
-                    <Globo n={n} texto={['pending', 'pending']} aviso sinTooltip className="absolute -top-1 -right-1" />
                   </span>
                 )}
               </Link>
