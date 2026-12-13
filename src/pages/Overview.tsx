@@ -215,7 +215,8 @@ export default function Overview() {
         <Link to="/questionnaires" className={cn(MAS, 'mt-2')}>See all {cuestionarios.length > 3 && `${cuestionarios.length} `}questionnaires <ArrowRight className="size-3.5" /></Link>
       </Panel>
 
-      <div className="grid gap-5 max-md:contents lg:grid-cols-3">
+      {/* 3 columnas desde 1280; en tablet (1024) 2, y Referral abajo a lo ancho, para que nada se corte (portal.md, "Igualar (1)"). */}
+      <div className="grid gap-5 max-md:contents lg:grid-cols-2 xl:grid-cols-3">
         <Panel title={<>Appointments <Globo n={turnosVista.length} texto={['appointment', 'appointments']} /></>}
           controls={<>{turnos.length > 0 && <span className="max-md:hidden"><FilterMenu label="Filter appointments" size="sm" groups={fTurnos} /></span>}</>}
           className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
@@ -251,7 +252,7 @@ export default function Overview() {
 
         <Panel title={<>Referral <Globo n={refsVista.length} texto={['referral', 'referrals']} /></>}
           controls={derivaciones.length > 0 && <span className="max-md:hidden"><FilterMenu label="Filter referrals" size="sm" groups={fRefs} /></span>}
-          className={cn(TITULO_PEGADO, 'min-w-0 max-md:order-2')} bodyClassName="gap-2 pt-0">
+          className={cn(TITULO_PEGADO, 'min-w-0 max-md:order-2 lg:col-span-2 xl:col-span-1')} bodyClassName="gap-2 pt-0">
           {derivaciones.length > 0 && <ChipsFiltro label="Filter referrals" groups={fRefs} />}
           {derivaciones.length === 0 ? (
             <EmptyState title="No referrals pending." className="py-6" />

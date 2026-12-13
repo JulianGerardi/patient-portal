@@ -55,7 +55,7 @@ export function ListaScroll({ label, children, verTodo }: { label: string; child
   const n = Children.count(children)
   return (
     <>
-      <div role="region" aria-label={label} tabIndex={0} className={cn('-m-1 grid content-start gap-2 rounded-lg p-1 focus-visible:outline-2 focus-visible:outline-dash-blue md:max-h-[26rem] md:overflow-y-auto md:overscroll-contain md:[scrollbar-width:thin]', !todos && 'max-md:[&>*:nth-child(n+4)]:hidden')}>
+      <div role="region" aria-label={label} tabIndex={0} className={cn('-m-1 grid grid-cols-1 content-start gap-2 rounded-lg p-1 focus-visible:outline-2 focus-visible:outline-dash-blue md:max-h-[26rem] md:overflow-y-auto md:overscroll-contain md:[scrollbar-width:thin]', !todos && 'max-md:[&>*:nth-child(n+4)]:hidden')}>
         {children}
       </div>
       {/* Con su pantalla, el link va siempre: es el único camino a ella desde el Home (portal.md, "Celular (21)"). */}
@@ -73,16 +73,17 @@ export function FilaPlegable({ lead, titulo, sub, pill, tono, children }: { lead
   return (
     <InnerCard className={cn('border-l-[3px]', BARRA_TONOS[tono])}>
       <button type="button" aria-expanded={abierto} aria-controls={id} onClick={() => setAbierto((v) => !v)}
-        className="flex w-full items-center gap-2.5 rounded-lg p-2.5 text-left focus-visible:outline-2 focus-visible:outline-dash-blue">
+        className="flex w-full items-center gap-2.5 rounded-lg p-3 text-left focus-visible:outline-2 focus-visible:outline-dash-blue">
         {lead}
+        {/* Mismo tamaño que las filas de Documents y Questionnaire: 12/11 en escritorio, 13/12 en el celular (portal.md, "Igualar (1)"). */}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs font-semibold text-ink">{titulo}</span>
-          <span className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-muted">{sub}</span>
+          <span className="line-clamp-2 text-xs font-semibold text-ink max-md:text-[13px] max-md:leading-5">{titulo}</span>
+          <span className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-muted max-md:text-[12px]">{sub}</span>
         </span>
         {pill}
         <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-ink-muted transition-transform', abierto && 'rotate-180')} />
       </button>
-      {abierto && <div id={id} className="flex flex-col gap-1 border-t border-line-soft px-2.5 pt-2 pb-2.5 text-[11px] text-ink">{children}</div>}
+      {abierto && <div id={id} className="flex flex-col gap-1 border-t border-line-soft px-3 pt-2 pb-3 text-[11px] text-ink max-md:text-[12px]">{children}</div>}
     </InnerCard>
   )
 }
@@ -205,9 +206,9 @@ export function Item({ lead, nombre, pill, detalle, accion }: { lead: ReactNode;
     <InnerCard className="flex flex-col gap-3 p-3">
       <div className="flex flex-wrap items-start gap-x-2.5 gap-y-2">
         {lead}
-        <span className="min-w-28 flex-1">
+        <span className="min-w-20 flex-1">
           {nombre}
-          <span className="mt-1 block text-[11px] text-ink-muted">{detalle}</span>
+          <span className="mt-1 block text-[11px] whitespace-nowrap text-ink-muted">{detalle}</span>
         </span>
         {/* El estado arriba a la derecha, como Appointments y Referral; si la columna es angosta, baja (portal.md, "Escritorio (1)"). */}
         {pill}
@@ -235,7 +236,7 @@ export function TarjetaDocumento({ d, onAbrir, verVencido }: { d: Documento; onA
   return (
     <Item
       lead={<span className={cn(CAJA_ICONO, 'size-8')}><FileText className="size-4" /></span>}
-      nombre={<span className="line-clamp-2 text-[12px] leading-4 font-semibold text-ink">{d.nombre}</span>}
+      nombre={<span className="block text-[12px] leading-4 font-semibold text-ink">{d.nombre}</span>}
       pill={<Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>}
       detalle={cuando}
       accion={d.estado === 'Expired'
