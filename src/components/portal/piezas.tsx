@@ -222,11 +222,13 @@ export function Item({ lead, nombre, pill, detalle, accion }: { lead: ReactNode;
 export function TarjetaDocumento({ d, onAbrir, verVencido }: { d: Documento; onAbrir: () => void; verVencido?: boolean }) {
   const celular = useEsCelular()
   const abre = d.estado !== 'Expired' || verVencido
+  /* Igual en escritorio y celular: cuándo se envió o, si ya está firmado, cuándo se firmó (portal.md, "Escritorio (2)"). */
+  const cuando = d.estado === 'Signed' && d.firmado ? `Signed ${fecha(d.firmado)}` : `Sent ${fecha(d.creado)}`
   /* Celular: la fila compacta, menos datos de una (portal.md, "Celular (8)"). */
   if (celular) return (
     <InnerCard className="overflow-hidden">
       <FilaToque icon={FileText} titulo={d.nombre} onClick={abre ? onAbrir : undefined}
-        sub={<span className="whitespace-nowrap">{d.estado === 'Signed' && d.firmado ? `Signed ${fecha(d.firmado)}` : `Sent ${fecha(d.creado)}`}</span>}
+        sub={<span className="whitespace-nowrap">{cuando}</span>}
         pill={<Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>} pillAlLado />
     </InnerCard>
   )
@@ -235,7 +237,7 @@ export function TarjetaDocumento({ d, onAbrir, verVencido }: { d: Documento; onA
       lead={<span className={cn(CAJA_ICONO, 'size-8')}><FileText className="size-4" /></span>}
       nombre={<span className="line-clamp-2 text-[12px] leading-4 font-semibold text-ink">{d.nombre}</span>}
       pill={<Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>}
-      detalle={`Assigned: ${fecha(d.creado)}`}
+      detalle={cuando}
       accion={d.estado === 'Expired'
         ? verVencido && <Button size="sm" variant="secondary" onClick={onAbrir}>View</Button>
         : <Button size="sm" onClick={onAbrir}>{d.estado === 'Pending' ? 'Sign' : 'Review'}</Button>}
