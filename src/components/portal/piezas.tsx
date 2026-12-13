@@ -203,17 +203,16 @@ export function BarraAvance({ valor, label }: { valor: number; label: string }) 
 export function Item({ lead, nombre, pill, detalle, accion }: { lead: ReactNode; nombre: ReactNode; pill: ReactNode; detalle: ReactNode; accion?: ReactNode }) {
   return (
     <InnerCard className="flex flex-col gap-3 p-3">
-      <div className="flex items-start gap-2.5">
+      <div className="flex flex-wrap items-start gap-x-2.5 gap-y-2">
         {lead}
-        <span className="min-w-0 flex-1">
+        <span className="min-w-28 flex-1">
           {nombre}
           <span className="mt-1 block text-[11px] text-ink-muted">{detalle}</span>
         </span>
-      </div>
-      <div className="flex items-center justify-between gap-2">
+        {/* El estado arriba a la derecha, como Appointments y Referral; si la columna es angosta, baja (portal.md, "Escritorio (1)"). */}
         {pill}
-        {accion}
       </div>
+      {accion && <div className="flex justify-end">{accion}</div>}
     </InnerCard>
   )
 }
