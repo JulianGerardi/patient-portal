@@ -223,6 +223,15 @@ Relationships & Billing, el botón Clinical Mode y los lápices de General / Con
 
 Verificado con axe sobre las 8 pantallas y el login, a 1440 y 375 px: 0 violaciones de WCAG 2.2 A/AA. Antes de sacar Display settings también se probó con alto contraste, texto grande y español. `prefers-contrast: more` del sistema no se puede emular desde el Browser pane: hay que probarlo en un dispositivo con "Aumentar contraste".
 
+## 4g. Panel Accessibility (2026-12-13)
+
+**Julián, con una grabación del panel de asteroidtechs.com: "me gustaría sumarle a la app y al patient portal esto… siempre iconografía, respeta el diseño de Confidentally".** Cambia lo de 4f ("al paciente no le aparece ningún modo para elegir"): la base AA sigue siendo para todos y el panel suma ajustes de cada persona encima.
+
+- **Dónde:** botón con el ícono `Accessibility` al lado de la campana (`PortalShell`; blanco sobre la barra azul del celular) y arriba a la derecha de las pantallas de acceso (`AuthLayout`). Abre el drawer *Accessibility* (`components/accesibilidad/PanelAccesibilidad.tsx`), que en el celular sube como hoja.
+- **Es la misma pieza que red-clone** (`lib/accesibilidad.ts`, `lib/flechasRadio.ts`, `vite.escala-texto.ts`, bloque "Panel Accessibility" de `index.css`, `ui/switch` y `ui/tooltip` traídos de allá). El detalle de cada ajuste está en `red-clone/design-reference/accesibilidad.md`, regla 27: Text size (sólo la letra, 115 % y 130 %), High contrast, Grayscale, Underline links, Reduce motion, Text reader (voz del navegador) y Reset.
+- **Alto contraste:** el bloque que estaba en `@media (prefers-contrast: more)` pasó a la clase `.contraste` con los mismos valores. Sin elegir nada sigue al "Aumentar contraste" del dispositivo; el paciente lo puede prender o apagar desde el panel.
+- **Lo que no se trajo:** compatibilidad con lector de pantalla y con teclado (ya se cumple siempre), teclado virtual, control por voz y la declaración de accesibilidad (falta el texto).
+
 ## 5. Para validar
 
 - Firma: el original pide volver a loguearse para firmar ("Login to Sign Document"). El rediseño firma con la firma dibujada o escrita, sin contraseña (WCAG 3.3.8). Confirmar con legal que alcanza para la firma electrónica.

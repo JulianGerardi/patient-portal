@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { StepIndicator } from '@/components/ui/step-indicator'
 import { AgarreHoja } from '@/components/ui/agarre-hoja'
+import { sinMovimiento } from '@/lib/accesibilidad'
 
 /* Drawer: el panel que entra desde la derecha, de alto completo. Desde 2026-10-06 es la forma de todo lo que se abre
    encima de una pantalla -formularios, detalles, editores-. La organización es la de Confidentally 2.0 (Julián: "la
@@ -67,7 +68,7 @@ export function Drawer({
   const [saliendo, setSaliendo] = React.useState(false)
   React.useEffect(() => { if (!open) setSaliendo(false) }, [open])
   const salir = () => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onClose()
+    if (sinMovimiento()) return onClose()
     setSaliendo(true)
     window.setTimeout(onClose, 220)
   }

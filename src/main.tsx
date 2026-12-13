@@ -3,8 +3,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
 import { aplicarTema } from './lib/tema'
+import { aplicarAjustes } from './lib/accesibilidad'
 
 aplicarTema()
+aplicarAjustes()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

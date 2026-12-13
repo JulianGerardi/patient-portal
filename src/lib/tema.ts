@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { sinMovimiento } from '@/lib/accesibilidad'
 
 /* Tema de la app (Settings › Preferences › Appearance). Se guarda en el navegador hasta que haya backend y se aplica con
    la clase `dark` en <html>; los colores oscuros están en src/index.css (:root.dark). Ver modulos/preferences.md. */
@@ -20,7 +21,7 @@ export function guardarTema(tema: Tema) {
   actual = tema
   try { localStorage.setItem(CLAVE, tema) } catch { /* sin almacenamiento, vale para esta visita */ }
   /* Un fundido corto al cambiar, para que no sea un golpe de luz (preferences.md); sin él si se pide menos movimiento. */
-  const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const quieto = sinMovimiento()
   if (document.startViewTransition && !quieto) document.startViewTransition(() => aplicarTema(tema))
   else aplicarTema(tema)
   window.dispatchEvent(new Event(EVENTO))

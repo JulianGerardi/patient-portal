@@ -50,5 +50,5 @@ resetean al recargar.
 | `/questionnaires?q=` | `pages/Questionnaires.tsx` |
 | `/treatments`, `/treatments/:id` | `pages/Treatments.tsx` |
 | Shell (topbar, campana, banner de tareas, panel del paciente colapsable; en el celular barra de abajo de 5 pestañas con Patient al medio en un círculo) | `components/layout/PortalShell.tsx`, `NotificationBanner.tsx` (copia de red-clone), tareas en `data/tareas.ts` |
-| Accesibilidad (WCAG 2.2) | Alto contraste del dispositivo con `@media (prefers-contrast: more)` en `index.css`, títulos en `lib/titulo.tsx`. Ver portal.md §4f |
+| Accesibilidad (WCAG 2.2) | Panel *Accessibility* (botón junto a la campana y en el login): `components/accesibilidad/PanelAccesibilidad.tsx`, `lib/accesibilidad.ts`, misma pieza que red-clone. Alto contraste con la clase `.contraste` (sigue al dispositivo si no se eligió), títulos en `lib/titulo.tsx`. Ver portal.md §4f y §4g |
 | Estado (sesión, turnos, documentos, planes, cuestionarios) | `data/store.tsx`, mock en `data/portal.ts` |

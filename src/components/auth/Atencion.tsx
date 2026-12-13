@@ -5,11 +5,13 @@ import { CAJA_ICONO } from '@/lib/estilos'
 import { Globo } from '@/components/ui/globo'
 import { NOTIFICACIONES, haceCuanto } from '@/data/notificaciones'
 import { MarcaConfidentally } from '@/components/portal/MarcaConfidentally'
+import { useAjustes } from '@/lib/accesibilidad'
 
 /* La ilustración del login (Julián, 2026-12-02): en el medio, el perfil con la C de Confidentally; los avisos entran de arriba y de
    abajo y se guardan en él; cuando llegan todos, el perfil queda en verde con el tick. Ver design-reference/portal.md, "Login". */
 
 function useMovimiento() {
+  const { quieto } = useAjustes()
   const [ok, setOk] = useState(false)
   useEffect(() => {
     const m = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -18,7 +20,7 @@ function useMovimiento() {
     m.addEventListener('change', f)
     return () => m.removeEventListener('change', f)
   }, [])
-  return ok
+  return ok && !quieto
 }
 
 const MENSAJES = {

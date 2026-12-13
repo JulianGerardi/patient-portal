@@ -23,6 +23,7 @@ import { aviso } from '@/components/ui/toaster'
 import { NotificationBanner } from './NotificationBanner'
 import { InfoBlock, datosDe } from '@/components/portal/paciente'
 import { useEsCelular } from '@/components/portal/piezas'
+import { IconoAccesibilidad, PanelAccesibilidad } from '@/components/accesibilidad/PanelAccesibilidad'
 
 const BOTON_BARRA = 'relative shrink-0 rounded-md p-1 text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink'
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
@@ -88,6 +89,7 @@ function Campana({ className }: { className?: string }) {
 function Topbar() {
   const navigate = useNavigate()
   const { paciente, salir } = usePortal()
+  const [accesibilidad, setAccesibilidad] = useState(false)
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)')
     const pintar = () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mq.matches ? getComputedStyle(document.documentElement).getPropertyValue('--color-dash-blue').trim() : '#ffffff')
@@ -107,6 +109,15 @@ function Topbar() {
         </Link>
         <TooltipProvider delayDuration={150}>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            {/* Panel Accessibility, al lado de la campana (portal.md, 4g). */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button type="button" aria-label="Accessibility" aria-haspopup="dialog" onClick={() => setAccesibilidad(true)} className={cn(BOTON_BARRA, FOCO, 'max-md:text-white max-md:hover:bg-white/15 max-md:hover:text-white max-md:focus-visible:outline-white')}>
+                  <IconoAccesibilidad className="size-5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="bg-tooltip text-white">Accessibility</TooltipContent>
+            </Tooltip>
             <Campana className={'max-md:text-white max-md:hover:bg-white/15 max-md:hover:text-white max-md:focus-visible:outline-white'} />
             <Tooltip>
               <TooltipTrigger asChild>
@@ -125,6 +136,7 @@ function Topbar() {
             </div>
           </div>
         </TooltipProvider>
+        <PanelAccesibilidad open={accesibilidad} onClose={() => setAccesibilidad(false)} />
       </div>
     </header>
   )

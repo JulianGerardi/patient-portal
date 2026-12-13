@@ -1,20 +1,31 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CLINICA } from '@/data/portal'
 import { Atencion } from './Atencion'
+import { Button } from '@/components/ui/button'
+import { ConNombre } from '@/components/ui/tooltip'
+import { IconoAccesibilidad, PanelAccesibilidad } from '@/components/accesibilidad/PanelAccesibilidad'
 
 /** La imagen del original, animada, a la izquierda (sólo desde lg) y el formulario a la derecha. */
 /** `arriba`: en el celular, contenido pegado arriba (tareas dentro del portal, como Switch patient). */
 export function AuthLayout({ children, arriba }: { children: ReactNode; arriba?: boolean }) {
+  const [accesibilidad, setAccesibilidad] = useState(false)
   return (
     <div className="flex min-h-svh bg-surface">
       <div className="relative hidden w-[46%] shrink-0 overflow-hidden bg-[linear-gradient(160deg,var(--color-info-subtle)_0%,var(--color-info-strong-bg)_100%)] lg:block">
         <span aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-dash-blue-glow/15 blur-3xl motion-safe:animate-[login-deriva-lenta_16s_ease-in-out_infinite_alternate]" />
         <Atencion />
       </div>
-      <div className={cn('flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10', arriba && 'max-md:items-start max-md:pt-4')}>
+      <div className={cn('relative flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 py-10', arriba && 'max-md:items-start max-md:pt-4')}>
+        {/* Antes de entrar también: quien necesita la letra grande la necesita para escribir su mail (portal.md, 4g). */}
+        <span className="absolute top-4 right-4">
+          <ConNombre nombre="Accessibility" side="left">
+            <Button variant="secondary" size="lg" iconOnly aria-label="Accessibility" aria-haspopup="dialog" onClick={() => setAccesibilidad(true)}><IconoAccesibilidad /></Button>
+          </ConNombre>
+        </span>
+        <PanelAccesibilidad open={accesibilidad} onClose={() => setAccesibilidad(false)} />
         <div className="flex w-full max-w-[392px] flex-col">
           {children}
           <p className="mt-12 text-center text-[11px] tracking-wide text-ink-faint uppercase">© 2026 All rights reserved | Confidentally</p>

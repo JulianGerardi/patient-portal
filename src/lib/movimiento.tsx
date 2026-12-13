@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
+import { sinMovimiento } from '@/lib/accesibilidad'
 
 /* Fondo que se desliza entre los ítems de una lista en vez de prenderse y apagarse en cada uno (propuesta de
    microanimaciones, referencia fluidfunctionalism.com). */
@@ -122,7 +123,7 @@ export function Deslizador({ estado, velocidad = 'rapida', className, radio, via
   const span = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
     const el = span.current
-    if (!viaje || !el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!viaje || !el || sinMovimiento()) return
     const css = getComputedStyle(document.documentElement)
     const valor = css.getPropertyValue(velocidad === 'lenta' ? '--duracion-lenta' : velocidad === 'media' ? '--duracion-media' : '--duracion-rapida').trim()
     // El build minifica `320ms` a `.32s`.
@@ -269,7 +270,7 @@ export function NumeroAnimado({ valor }: { valor: string }) {
     const a = partir(previo.current)
     const b = partir(valor)
     previo.current = valor
-    if (!a || !b || a.prefijo !== b.prefijo || a.sufijo !== b.sufijo || a.n === b.n || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!a || !b || a.prefijo !== b.prefijo || a.sufijo !== b.sufijo || a.n === b.n || sinMovimiento()) {
       setMostrado(valor)
       return
     }
@@ -293,7 +294,7 @@ export function useSalida(onClose: () => void, ms = 160) {
   const reloj = useRef(0)
   useEffect(() => () => clearTimeout(reloj.current), [])
   const salir = useCallback(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onClose()
+    if (sinMovimiento()) return onClose()
     setSaliendo(true)
     clearTimeout(reloj.current)
     reloj.current = window.setTimeout(onClose, ms)
