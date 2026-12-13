@@ -4,6 +4,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Con la letra agrandada desde el panel Accessibility: para filas pensadas a un ancho fijo (portal.md, 4g). */
+@custom-variant letra-grande (&:is(.letra-grande *));
 
 /* ─────────────────────────────────────────────────────────────
    Design tokens extraídos de red.dev.confidentally.com

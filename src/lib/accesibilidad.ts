@@ -32,6 +32,7 @@ export function aplicarAjustes(a: Ajustes = leerAjustes()) {
   raiz.classList.toggle('gris', a.gris)
   raiz.classList.toggle('sin-movimiento', a.quieto)
   raiz.classList.toggle('subrayar-links', a.subrayado)
+  raiz.classList.toggle('letra-grande', a.texto !== 'Default')
   if (a.texto === 'Default') raiz.style.removeProperty('--escala-texto')
   else raiz.style.setProperty('--escala-texto', String(ESCALAS[a.texto]))
   prenderLector(a.lector && puedeLeer())

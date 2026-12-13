@@ -15,6 +15,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { InfoTip } from '@/components/ui/info-tip'
 import { TABLA_ENCABEZADO, TABLA_LINK, TABLA_TEXTO } from '@/lib/estilos'
 import { useMedia } from '@/lib/media'
+import { ESCALAS, useAjustes } from '@/lib/accesibilidad'
 
 /* Tabla estándar de la app: la misma anatomía que Patients, Team, Accounts y
    Documents -caja con borde, encabezado gris, filas con divisor, pie con
@@ -54,7 +55,7 @@ const GAP = 12
 const PADDING = 32
 
 export function DataTable<T>({
-  columns, rows, rowKey, rowLabel, selectable, rowActions, onRowClick, rowDetail, defaultExpanded, reorder,
+  columns: columnasBase, rows, rowKey, rowLabel, selectable, rowActions, onRowClick, rowDetail, defaultExpanded, reorder,
   search, filter, columnPicker, hiddenColumns, resizable, actions, toolbarStart,
   llenar, pageSize: pageSizeInicial = 10, pageSizeOptions = FILAS_POR_PAGINA,
   density = 'regular', selected, onSelectedChange, ariaLabel,
@@ -114,6 +115,10 @@ export function DataTable<T>({
   /** Filas que no se pueden elegir ni accionar: se ven atenuadas. */
   isRowDisabled?: (row: T) => boolean
 }) {
+  /* La letra agrandada ensancha las columnas en la misma proporción: si no, el texto pisa a la de al lado. En celular
+     no hay columnas, son cards (portal.md, 4g). */
+  const escala = useMedia('(max-width: 767px)') ? 1 : ESCALAS[useAjustes().texto]
+  const columns = useMemo(() => (escala === 1 ? columnasBase : columnasBase.map((c) => (c.width ? { ...c, width: Math.round(c.width * escala) } : c))), [columnasBase, escala])
   const [pageSize, setPageSize] = useState(pageSizeInicial)
   const [pagina, setPagina] = useState(() => {
     const i = defaultExpanded?.length ? rows.findIndex((r) => rowKey(r) === defaultExpanded[0]) : -1
