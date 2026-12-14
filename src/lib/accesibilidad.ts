@@ -94,6 +94,17 @@ function textoDe(el: Element): string {
   return `${nombre}${valor}${estado}`.replace(/\s+/g, ' ').trim().slice(0, 400)
 }
 
+/* Voz femenina más clara del dispositivo: primero las neurales/premium, después las comunes (portal.md §4g). */
+const MUJERES = /\b(Ava|Allison|Samantha|Zoe|Susan|Joelle|Nicky|Karen|Moira|Tessa|Serena|Fiona|Victoria|Aria|Jenny|Michelle|Emma|Libby|Sonia|Natasha|Zira|Hazel|Google US English|Female)\b/i
+const calidad = (v: SpeechSynthesisVoice) =>
+  /Natural|Neural|Premium/i.test(v.name) ? 3 : /Enhanced|Mejorad/i.test(v.name) ? 2 : /^Google/.test(v.name) ? 1 : 0
+
+function vozClara(lang: string): SpeechSynthesisVoice | undefined {
+  const idioma = lang.slice(0, 2).toLowerCase()
+  const candidatas = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(idioma) && MUJERES.test(v.name))
+  return candidatas.sort((a, b) => calidad(b) - calidad(a) || Number(b.lang === 'en-US') - Number(a.lang === 'en-US'))[0]
+}
+
 let leyendo: Element | null = null
 let espera = 0
 
@@ -107,6 +118,9 @@ function leer(desde: Element | null) {
   el.setAttribute('data-leyendo', '')
   const frase = new SpeechSynthesisUtterance(texto)
   frase.lang = document.documentElement.lang || 'en-US'
+  const voz = vozClara(frase.lang)
+  if (voz) { frase.voice = voz; frase.lang = voz.lang }
+  frase.rate = 0.95
   frase.onend = frase.onerror = () => { if (leyendo === el) callar() }
   window.speechSynthesis.speak(frase)
 }
@@ -134,5 +148,6 @@ function prenderLector(on: boolean) {
   escuchar.call(document, 'focusin', alEnfocar as EventListener)
   escuchar.call(document, 'pointerover', alSenalar as EventListener)
   escuchar.call(document, 'pointerdown', alTocar as EventListener)
+  if (on) window.speechSynthesis.getVoices() // Chrome carga las voces recién al pedirlas
   if (!on && puedeLeer()) callar()
 }
