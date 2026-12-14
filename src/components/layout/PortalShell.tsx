@@ -23,7 +23,7 @@ function Campana() {
   )
 }
 
-/* El menú del celular: barra de abajo; en escritorio, las mismas pestañas en la barra azul (portal.md, "Celular (2)", "(11)" e "Igualar (3)"). */
+/* El menú del celular: barra de abajo (también en tablet, donde arriba no entran); desde 1024 las mismas pestañas en la barra azul (portal.md, "Celular (2)", "(11)", "Igualar (3)" y "(4)"). */
 const NAV: { label: string; icon: LucideIcon; to: string; centro?: boolean }[] = [
   { label: 'Home', icon: House, to: '/' },
   { label: 'Documents', icon: FileText, to: '/documents' },
@@ -50,7 +50,7 @@ function Topbar() {
             <span className="text-[11px] text-white/80">Patient Portal</span>
           </span>
         </Link>
-        <nav aria-label="Patient portal" className="ml-6 flex h-full items-stretch gap-1 max-md:hidden">
+        <nav aria-label="Patient portal" className="ml-6 flex h-full items-stretch gap-1 max-lg:hidden">
           {NAV.map(({ label, icon: Icon, to }) => {
             const activo = esActivo(to, pathname)
             return (
@@ -86,7 +86,7 @@ function Topbar() {
 function BarraInferior() {
   const { pathname } = useLocation()
   return (
-    <nav aria-label="Patient portal" className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur md:hidden">
+    <nav aria-label="Patient portal" className="fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur lg:hidden">
       <ul className="grid grid-cols-5">
         {NAV.map(({ label, icon: Icon, to, centro }) => {
           const activo = esActivo(to, pathname)
@@ -126,7 +126,7 @@ export function PortalShell() {
     <div className="flex min-h-svh flex-col bg-page-background">
       <a href="#contenido" className="sr-only z-[70] rounded-md bg-dash-blue px-4 py-2.5 text-[13px] font-semibold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-3">Skip to main content</a>
       <Topbar />
-      <main id="contenido" tabIndex={-1} className={cn('revelar flex-1 outline-none', !completa && 'max-md:pb-[calc(5rem+env(safe-area-inset-bottom))]')}>
+      <main id="contenido" tabIndex={-1} className={cn('revelar flex-1 outline-none', !completa && 'max-lg:pb-[calc(5rem+env(safe-area-inset-bottom))]')}>
         {completa ? <Outlet /> : (
           /* Sin panel del paciente: sus datos viven en la pestaña Patient (portal.md, "Igualar (3)"). */
           <div className={CONTENEDOR_PAGINA}><Outlet /></div>

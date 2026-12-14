@@ -82,7 +82,7 @@ export type Documento = {
 export const DOCUMENTOS: Documento[] = [
   { id: 'd1', paciente: 'liseth', nombre: 'Clinical Note · Comprehensive exam', tipo: 'Clinical note', creado: '2026-11-14', estado: 'Pending', profesional: 'Dr. Elena Martinez' },
   { id: 'd2', paciente: 'liseth', nombre: 'Medical History Update', tipo: 'Form', creado: '2026-11-19', estado: 'Pending', profesional: 'Front desk' },
-  { id: 'd7', paciente: 'liseth', nombre: 'Informed Consent · Scaling and root planing', tipo: 'Consent', creado: '2026-08-10', estado: 'Signed', profesional: 'Dr. Emily Chen', firmado: '2026-08-11' },
+  { id: 'd7', paciente: 'liseth', nombre: 'Periodontal Consent', tipo: 'Consent', creado: '2026-08-10', estado: 'Signed', profesional: 'Dr. Emily Chen', firmado: '2026-08-11' },
   { id: 'd3', paciente: 'liseth', nombre: 'HIPAA Acknowledgement', tipo: 'Form', creado: '2026-08-03', estado: 'Signed', profesional: 'Front desk', firmado: '2026-08-03' },
   { id: 'd4', paciente: 'liseth', nombre: 'Financial Policy', tipo: 'Form', creado: '2026-08-03', estado: 'Signed', profesional: 'Front desk', firmado: '2026-08-04' },
   { id: 'd8', paciente: 'liseth', nombre: 'Informed Consent · Teeth whitening', tipo: 'Consent', creado: '2026-09-01', estado: 'Expired', profesional: 'Dr. Emily Chen' },

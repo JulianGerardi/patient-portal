@@ -31,7 +31,7 @@ export const NOTIFICACIONES: Notificacion[] = [
   { id: 'n5', paciente: 'liseth', titulo: 'Document awaiting your signature', detalle: 'Clinical Note · Comprehensive exam.', accion: 'Review and sign', to: '/documents/d1', icon: FileSignature, hace: 18 * DIA, estado: 'read', autor: 'Dr. Elena Martinez' },
   { id: 'n6', paciente: 'liseth', titulo: 'Referral sent', detalle: 'You were referred to Dr. Paul Navarro, oral surgeon.', accion: 'View', to: '/', icon: Send, hace: 12 * DIA, estado: 'read', autor: 'Dr. Elena Martinez' },
   { id: 'n7', paciente: 'liseth', titulo: 'Appointment confirmed', detalle: 'Routine cleaning on Jan 14, 9:30 AM with Dr. Emily Chen.', accion: 'View', to: '/', icon: CalendarCheck, hace: 25 * DIA, estado: 'read' },
-  { id: 'n8', paciente: 'liseth', titulo: 'Document signed', detalle: 'Informed Consent · Scaling and root planing.', accion: 'View', to: '/documents/d7', icon: FileCheck2, hace: 113 * DIA, estado: 'read' },
+  { id: 'n8', paciente: 'liseth', titulo: 'Document signed', detalle: 'Periodontal Consent.', accion: 'View', to: '/documents/d7', icon: FileCheck2, hace: 113 * DIA, estado: 'read' },
   { id: 'n9', paciente: 'mateo', titulo: 'Document awaiting your signature', detalle: 'Consent for treatment of a minor.', accion: 'Review and sign', to: '/documents/d6', icon: FileSignature, hace: 4 * DIA, estado: 'unread', autor: 'Front desk' },
   { id: 'n10', paciente: 'mateo', titulo: 'New appointment proposed', detalle: 'Pediatric check-up on Dec 18, 4:00 PM with Dr. Emily Chen.', accion: 'Confirm', to: '/', icon: CalendarPlus, hace: 2 * DIA, estado: 'unread', autor: 'Front desk' },
 ]

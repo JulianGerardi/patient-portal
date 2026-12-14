@@ -60,25 +60,26 @@ export function SaludoPaciente() {
   const navigate = useNavigate()
   const { paciente, pacientes } = usePortal()
   return (
-    <div className="-mx-4 -mt-6 sm:-mx-6">
-      <div className="bg-dash-blue px-4 pt-3 pb-12 [clip-path:inset(0_-100vmax)] shadow-[0_0_0_100vmax_var(--color-dash-blue)] sm:px-6 md:pt-6">
+    <div className="-mx-4 -mt-6 sm:-mx-6 md:bg-dash-blue md:pb-6 md:[clip-path:inset(0_-100vmax)] md:shadow-[0_0_0_100vmax_var(--color-dash-blue)]">
+      <div className="bg-dash-blue px-4 pt-3 pb-12 [clip-path:inset(0_-100vmax)] shadow-[0_0_0_100vmax_var(--color-dash-blue)] sm:px-6 md:pt-5 md:pb-4">
         <p className="text-[22px] leading-tight font-bold text-white">Hi, {CUENTA.nombre.split(' ')[0]}!</p>
         {paciente.relacion !== 'Self' && <p className="mt-1 text-[13px] text-white/85">You&apos;re viewing {paciente.nombre.split(' ')[0]}&apos;s portal.</p>}
       </div>
-      <section aria-label="Patient" className="mx-4 -mt-9 rounded-xl bg-dash-blue-active p-4 text-white shadow-[0_8px_20px_-8px_rgb(0_0_0/0.45)] sm:mx-6 md:max-w-md">
-        <div className="flex items-start justify-between gap-3">
+      <section aria-label="Patient" className="mx-4 -mt-9 rounded-xl bg-dash-blue-active p-4 text-white shadow-[0_8px_20px_-8px_rgb(0_0_0/0.45)] sm:mx-6 md:mt-0 md:flex md:items-center md:gap-6 md:px-5">
+        {/* Desde tablet, entera dentro de la banda y a lo ancho en una fila: el paciente a la izquierda y los accesos a la derecha; la clínica ya está en la barra (portal.md, "Igualar (4)"). */}
+        <div className="flex items-start justify-between gap-3 md:flex-1">
           <div className="min-w-0">
             <p className="truncate text-[11px] font-semibold tracking-wide uppercase opacity-85">{paciente.nombre}</p>
             <p className="mt-1 text-[20px] font-semibold tracking-[0.08em] tabular-nums">{paciente.numero}</p>
           </div>
-          <span className="shrink-0 text-right text-[11px] leading-tight font-semibold opacity-90">{CLINICA.nombre}</span>
+          <span className="shrink-0 text-right text-[11px] leading-tight font-semibold opacity-90 md:hidden">{CLINICA.nombre}</span>
         </div>
-        <div className="mt-3 flex items-center gap-4 text-[12px] font-semibold">
+        <div className="mt-3 flex items-center gap-4 text-[12px] font-semibold md:mt-0 md:gap-6 md:text-[13px]">
           <button type="button" onClick={() => navigate('/more/patient')} className="inline-flex min-h-6 items-center gap-0.5 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-white">
             View details<ChevronRight className="size-3.5" aria-hidden />
           </button>
           {pacientes.length > 1 && (
-            <button type="button" onClick={() => navigate('/select-patient', { state: { cambiar: true } })} className="ml-auto inline-flex min-h-6 items-center underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-white">
+            <button type="button" onClick={() => navigate('/select-patient', { state: { cambiar: true } })} className="ml-auto inline-flex min-h-6 items-center underline md:ml-0 underline-offset-2 focus-visible:outline-2 focus-visible:outline-white">
               Switch patient
             </button>
           )}

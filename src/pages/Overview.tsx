@@ -138,7 +138,8 @@ export default function Overview() {
       <Pendientes onCancelar={setCancelar} />
 
 
-      <Panel title="Questionnaire" className={cn(TITULO_PEGADO, 'order-1')} bodyClassName="pt-0">
+      {/* Questionnaire justo debajo de Needs your attention, en todos los anchos (portal.md, "Igualar (4)"). */}
+      <Panel title="Questionnaire" className={TITULO_PEGADO} bodyClassName="pt-0">
         {cuestionarios.length === 0 ? (
           <EmptyState title="No questionnaires pending." className="py-6" />
         ) : (
