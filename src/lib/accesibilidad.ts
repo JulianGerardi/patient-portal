@@ -107,6 +107,7 @@ function vozClara(lang: string): SpeechSynthesisVoice | undefined {
 
 let leyendo: Element | null = null
 let espera = 0
+let arranque = 0
 
 function leer(desde: Element | null) {
   const el = queLeer(desde)
@@ -120,13 +121,15 @@ function leer(desde: Element | null) {
   frase.lang = document.documentElement.lang || 'en-US'
   const voz = vozClara(frase.lang)
   if (voz) { frase.voice = voz; frase.lang = voz.lang }
-  frase.rate = 0.95
+  frase.rate = 0.85
   frase.onend = frase.onerror = () => { if (leyendo === el) callar() }
-  window.speechSynthesis.speak(frase)
+  // Pausa corta tras cancel(): si no, Chrome se come el comienzo de la frase.
+  arranque = window.setTimeout(() => { if (leyendo === el) window.speechSynthesis.speak(frase) }, 120)
 }
 
 function callar() {
   window.clearTimeout(espera)
+  window.clearTimeout(arranque)
   leyendo?.removeAttribute('data-leyendo')
   leyendo = null
   window.speechSynthesis.cancel()
