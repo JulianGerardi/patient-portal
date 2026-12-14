@@ -159,7 +159,7 @@ export const CUESTIONARIOS: Cuestionario[] = [
     ],
   },
   {
-    id: 'q2', paciente: 'liseth', grupo: 'Patient History', nombre: 'Family History', minutos: 2,
+    id: 'q2', paciente: 'liseth', grupo: 'Patient History', nombre: 'Family History', minutos: 5,
     descripcion: 'Conditions in your close family that can affect your care.',
     pasos: [
       {
@@ -167,13 +167,25 @@ export const CUESTIONARIOS: Cuestionario[] = [
         preguntas: [
           { id: 'mc1', texto: 'Has anyone in your family had a heart condition?', tipo: 'yesno', requerida: true },
           { id: 'mc2', texto: 'Does anyone in your family have high blood pressure?', tipo: 'yesno', requerida: true },
+          { id: 'mc4', texto: 'Has anyone in your family had a stroke?', tipo: 'yesno', requerida: true },
+          { id: 'mc5', texto: 'Who had the heart or blood pressure condition?', tipo: 'multiple', opciones: ['Mother', 'Father', 'Brother or sister', 'Grandparent', 'Nobody'] },
         ],
       },
       {
-        nombre: 'Other',
+        nombre: 'Other conditions',
         preguntas: [
           { id: 'mc3', texto: 'Do any of these run in your family?', tipo: 'multiple', opciones: ['Diabetes', 'Asthma', 'Thyroid disease', 'Bleeding disorder', 'None of these'] },
-                  ],
+          { id: 'mc6', texto: 'Has anyone in your family had cancer?', tipo: 'yesno', requerida: true },
+          { id: 'mc7', texto: 'Does anyone in your family have a reaction to anesthesia?', tipo: 'single', requerida: true, opciones: ['Yes', 'No', 'I don\'t know'] },
+        ],
+      },
+      {
+        nombre: 'Dental',
+        preguntas: [
+          { id: 'mc8', texto: 'Has anyone in your family lost teeth to gum disease?', tipo: 'yesno', requerida: true },
+          { id: 'mc9', texto: 'Did your parents need braces or jaw surgery?', tipo: 'single', opciones: ['Braces', 'Jaw surgery', 'Both', 'Neither', 'I don\'t know'] },
+          { id: 'mc10', texto: 'Anything else about your family\'s health your dentist should know?', tipo: 'text' },
+        ],
       },
     ],
   },

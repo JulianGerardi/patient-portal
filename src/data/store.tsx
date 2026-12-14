@@ -24,7 +24,11 @@ function usePortalState() {
   const [avances, setAvances] = useState<Record<string, Avance>>({
     q1: { respuestas: { cc1: 'Pain or discomfort', cc2: ['19'] }, pasosHechos: 1, enviado: false },
     q4: { respuestas: { tr1: ['19'], tr2: 'No' }, pasosHechos: 1, enviado: false },
-    q2: { respuestas: { mc1: 'No', mc2: 'Yes' }, pasosHechos: 1, enviado: false },
+    q2: {
+      respuestas: { mc1: 'No', mc2: 'Yes', mc4: 'No', mc5: ['Father', 'Grandparent'], mc3: ['Diabetes', 'Thyroid disease'], mc6: 'Yes', mc7: 'I don\'t know', mc8: 'Yes', mc9: 'Braces',
+        mc10: 'My father takes medication for blood pressure and type 2 diabetes. My grandmother had breast cancer in her sixties and lost most of her teeth to gum disease before she was 50, so I worry about my gums too.' },
+      pasosHechos: 3, enviado: true,
+    },
   })
   const [notis, setNotis] = useState(NOTIFICACIONES)
   const [ocultas, setOcultas] = useState<string[]>([])

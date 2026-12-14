@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, CircleCheck, ClipboardList, LoaderCircle, Play, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleCheck, ClipboardList, ListChecks, LoaderCircle, Pencil, Play, X } from 'lucide-react'
 import { Deslizador, useHoverFluido } from '@/lib/movimiento'
 import { cn } from '@/lib/utils'
 import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TARJETA_CON_BARRA } from '@/lib/estilos'
@@ -83,25 +83,42 @@ function respuestaDe(p: Pregunta, v: string | string[] | undefined) {
   return lista.join(', ')
 }
 
-function ResumenRespuestas({ q, resp }: { q: Cuestionario; resp: Respuestas }) {
+/* Cada respuesta del resumen es plegable (la pregunta y un renglón de la respuesta; abierta, la respuesta entera) y se
+   edita desde ahí con el lápiz (portal.md, "Resumen editable (1)"). */
+function FilaRespuesta({ p, r, falta, onEditar }: { p: Pregunta; r: string | null; falta: boolean; onEditar: () => void }) {
+  const [abierta, setAbierta] = useState(false)
+  const id = useId()
+  return (
+    <li>
+      <div className="flex items-center gap-1 pr-2">
+        <button type="button" aria-expanded={abierta} aria-controls={id} onClick={() => setAbierta((v) => !v)}
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-3 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue">
+          <span className="min-w-0 flex-1">
+            <span className={cn('block text-[13px] leading-5 font-semibold text-ink', !abierta && 'line-clamp-2')}>{p.texto}</span>
+            {!abierta && <span className={cn('mt-0.5 block truncate text-[12px]', falta ? 'text-dash-bad-fg' : r ? 'text-ink-muted' : 'text-ink-faint italic')}>{falta ? 'Required · not answered' : r ?? 'Not answered'}</span>}
+          </span>
+          <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-ink-muted transition-transform', abierta && 'rotate-180')} />
+        </button>
+        <Button variant="ghost" size="sm" aria-label={`Edit answer: ${p.texto}`} onClick={onEditar} className="h-10 shrink-0 gap-1.5 px-2.5 text-dash-blue">
+          <Pencil className="size-4" /><span className="max-sm:sr-only">Edit</span>
+        </Button>
+      </div>
+      {abierta && <p id={id} className={cn('px-4 pb-3 text-[14px] leading-6 font-medium break-words whitespace-pre-line', r ? 'text-ink' : 'font-normal text-ink-faint italic', falta && 'text-dash-bad-fg')}>{r ?? (falta ? 'Required · not answered' : 'Not answered')}</p>}
+    </li>
+  )
+}
+
+function ResumenRespuestas({ q, resp, falta, onEditar }: { q: Cuestionario; resp: Respuestas; falta: (p: Pregunta) => boolean; onEditar: (id: string) => void }) {
   return (
     <div className="mt-5 flex flex-col gap-5">
       {q.pasos.map((paso) => (
         <section key={paso.nombre} aria-label={paso.nombre} className="flex flex-col gap-2">
           <h3 className="flex items-center gap-1.5 px-1 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
-            <CircleCheck className="size-3.5 text-dash-ok-fg" aria-hidden />{paso.nombre}
+            <CircleCheck className={cn('size-3.5', paso.preguntas.some(falta) ? 'text-ink-faint' : 'text-dash-ok-fg')} aria-hidden />{paso.nombre}
           </h3>
-          <dl className="divide-y divide-line-soft rounded-lg border border-line">
-            {paso.preguntas.map((p) => {
-              const r = respuestaDe(p, resp[p.id])
-              return (
-                <div key={p.id} className="flex flex-col gap-1 px-4 py-3">
-                  <dt className="text-[13px] text-ink-muted">{p.texto}</dt>
-                  <dd className={cn('text-[15px] font-semibold break-words whitespace-pre-line', r ? 'text-ink' : 'font-normal text-ink-faint italic')}>{r ?? 'Not answered'}</dd>
-                </div>
-              )
-            })}
-          </dl>
+          <ul className="divide-y divide-line-soft rounded-lg border border-line">
+            {paso.preguntas.map((p) => <FilaRespuesta key={p.id} p={p} r={respuestaDe(p, resp[p.id])} falta={falta(p)} onEditar={() => onEditar(p.id)} />)}
+          </ul>
         </section>
       ))}
     </div>
@@ -116,6 +133,10 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   const [resp, setResp] = useState<Respuestas>(av.respuestas)
   const [borrador, setBorrador] = useState<'guardando' | 'guardado' | null>(null)
   const [guardando, setGuardando] = useState(false)
+  /* Al terminar, el resumen con todo lo contestado antes de enviar; enviado, se abre en el resumen y se puede editar (portal.md, "Resumen editable (1)"). */
+  const [revision, setRevision] = useState(enviado)
+  const [desdeResumen, setDesdeResumen] = useState(false)
+  const [cambios, setCambios] = useState(false)
   const vacia = (v: Respuestas[string] | undefined) => v === undefined || v === '' || (Array.isArray(v) && !v.length)
   const falta = (p: Pregunta) => !!p.requerida && vacia(resp[p.id])
   /* Un paso está listo con lo obligatorio contestado y algo escrito (o si ya se había guardado). */
@@ -123,7 +144,7 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   /* WCAG 3.3.7: medio segundo después de la última respuesta queda guardada, y los pasos listos del principio cuentan en la lista. */
   const tocado = useRef(false)
   useEffect(() => {
-    if (!tocado.current) return
+    if (!tocado.current || enviado) return
     setBorrador('guardando')
     const t = window.setTimeout(() => {
       guardarBorrador(q.id, resp)
@@ -134,7 +155,7 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
     }, 500)
     return () => window.clearTimeout(t)
   }, [resp]) // eslint-disable-line react-hooks/exhaustive-deps
-  const responder = (id: string, v: string | string[]) => { tocado.current = true; setResp((r) => ({ ...r, [id]: v })) }
+  const responder = (id: string, v: string | string[]) => { tocado.current = true; setCambios(true); setResp((r) => ({ ...r, [id]: v })) }
   const raiz = useRef<HTMLDivElement>(null)
   const todas = q.pasos.flatMap((x) => x.preguntas)
   const contestadas = todas.filter((x) => !vacia(resp[x.id])).length
@@ -145,23 +166,25 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   const pregunta = todas[actual]
   const pasoActual = q.pasos.find((x) => x.preguntas.includes(pregunta))
   const ir = (n: number, conError = false) => {
-    setSentido(n >= actual ? 1 : -1); setActual(n); setErrorActual(conError)
+    setSentido(n >= actual ? 1 : -1); setActual(n); setErrorActual(conError); setRevision(false)
     raiz.current?.scrollIntoView({ block: 'start' })
   }
   const siguiente = () => {
     if (falta(pregunta)) return setErrorActual(true)
-    if (actual < todas.length - 1) ir(actual + 1)
-    else enviar()
+    if (desdeResumen || actual === todas.length - 1) return verResumen()
+    ir(actual + 1)
   }
+  const verResumen = () => { setRevision(true); setDesdeResumen(false); setErrorActual(false); raiz.current?.scrollIntoView({ block: 'start' }) }
+  const editar = (id: string) => { ir(todas.findIndex((x) => x.id === id)); setDesdeResumen(true) }
 
   const enviar = () => {
     const conFalta = q.pasos.filter((p) => p.preguntas.some(falta)).map((p) => p.nombre)
-    if (conFalta.length) return ir(todas.findIndex(falta), true)
+    if (conFalta.length) { ir(todas.findIndex(falta), true); setDesdeResumen(true); return }
     setGuardando(true)
     window.setTimeout(() => {
       guardarPaso(q.id, resp, q.pasos.length - 1, q.pasos.length)
-      setGuardando(false)
-      aviso.ok(`${q.nombre} submitted. Thank you!`)
+      setGuardando(false); setCambios(false)
+      aviso.ok(enviado ? `${q.nombre} updated.` : `${q.nombre} submitted. Thank you!`)
     }, 350)
   }
 
@@ -176,37 +199,47 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
           </div>
           <p className="mt-1 text-[13px] text-ink-muted">{q.descripcion}</p>
         </div>
-        {enviado ? <Pill tone="success">Completed</Pill> : borrador && (
+        {enviado ? <Pill tone="success">Completed</Pill> : revision ? <Pill tone="info">Review your answers</Pill> : borrador && (
           <span role="status" className="flex items-center gap-1 text-[11px] text-ink-muted">
             {borrador === 'guardando' ? <LoaderCircle className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-dash-ok-fg" />}
             {borrador === 'guardando' ? 'Saving…' : 'Draft saved'}
           </span>
         )}
       </div>
-      {!enviado ? (
+      {!revision ? (
         <div className="mt-5 flex flex-1 flex-col gap-3 overflow-x-clip">
           <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{pasoActual?.nombre}</p>
           <div key={pregunta.id} data-pregunta={pregunta.id} className={sentido === 1 ? 'motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]' : 'motion-safe:animate-[paso-vuelve_var(--duracion-lenta)_var(--ease-fluido)]'}>
             <PreguntaCampo p={pregunta} valor={resp[pregunta.id]} grande onChange={(v) => { responder(pregunta.id, v); setErrorActual(false) }} error={errorActual && falta(pregunta)} />
           </div>
         </div>
-      ) : <ResumenRespuestas q={q} resp={resp} />}
+      ) : <ResumenRespuestas q={q} resp={resp} falta={falta} onEditar={editar} />}
       {/* Mientras se contesta, el pie queda fijo abajo (en el celular, arriba de la barra), con cuánto falta (portal.md, "Celular (4)"). */}
-      <div className={cn('mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-5 [&>button]:flex-1 sm:[&>button]:flex-none', !enviado && 'sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-6 bg-surface px-6 pt-3 pb-3 shadow-[0_-8px_12px_-10px_rgb(0_0_0/0.25)] lg:bottom-0')}>
-        {!enviado ? (
+      <div className={cn('mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-5 [&>button]:flex-1 sm:[&>button]:flex-none', (!revision || cambios || !enviado) && 'sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-6 bg-surface px-6 pt-3 pb-3 shadow-[0_-8px_12px_-10px_rgb(0_0_0/0.25)] lg:bottom-0')}>
+        {!revision ? (
           <>
             <div className="flex w-full items-center gap-3">
               <span className="min-w-0 flex-1"><BarraAvance valor={Math.round(((actual + 1) / todas.length) * 100)} label={`${q.nombre} progress`} /></span>
               <span className="shrink-0 text-[12px] text-ink-muted tabular-nums">Question {actual + 1} of {todas.length} · {contestadas} answered</span>
             </div>
-            {actual === 0
+            {desdeResumen ? null : actual === 0
               ? <Button variant="secondary" className="h-11" onClick={onSalir}><X /> Close</Button>
               : <Button variant="secondary" className="h-11" onClick={() => ir(actual - 1)}><ArrowLeft /> Back</Button>}
-            {actual < todas.length - 1
-              ? <Button className="h-11" onClick={siguiente}>Next <ArrowRight /></Button>
-              : <Button className="h-11" loading={guardando} onClick={siguiente}><Check /> Submit</Button>}
+            {desdeResumen || actual === todas.length - 1
+              ? <Button className="h-11" onClick={siguiente}><ListChecks /> Review answers</Button>
+              : <Button className="h-11" onClick={siguiente}>Next <ArrowRight /></Button>}
           </>
-        ) : <Button variant="secondary" onClick={onSalir}><X /> Close</Button>}
+        ) : enviado ? (
+          <>
+            <Button variant="secondary" className="h-11" onClick={onSalir}><X /> Close</Button>
+            {cambios && <Button className="h-11" loading={guardando} onClick={enviar}><Check /> Save changes</Button>}
+          </>
+        ) : (
+          <>
+            <Button variant="secondary" className="h-11" onClick={() => ir(todas.length - 1)}><ArrowLeft /> Back</Button>
+            <Button className="h-11" loading={guardando} onClick={enviar}><Check /> Submit</Button>
+          </>
+        )}
       </div>
     </div>
   )
