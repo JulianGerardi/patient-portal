@@ -1,31 +1,8 @@
 import { useNavigate } from 'react-router-dom'
-import { Calendar, ChevronRight, Languages, Mail, MapPin, Phone, PersonStanding, type LucideIcon } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { ICONO_DATO, ROTULO_DATO } from '@/lib/estilos'
-import { Avatar, inicialesDe } from '@/components/ui/avatar'
-import { Pill } from '@/components/ui/pill'
+import { Calendar, ChevronRight, Languages, Mail, MapPin, Phone, PersonStanding } from 'lucide-react'
 import { type Categoria } from '@/data/clinicalItems'
 import { usePortal } from '@/data/store'
 import { CLINICA, CUENTA } from '@/data/portal'
-
-/** General y Contact: el InfoBlock del PatientSidePanel de red-clone, sin lápiz (el paciente sólo consulta). */
-export function InfoBlock({ title, items }: { title: string; items: { icon: LucideIcon; label: string; value: string }[] }) {
-  return (
-    <div className="mt-5">
-      <div className="flex items-center justify-between border-b border-line pb-1.5">
-        <span className="text-[13px] font-semibold text-ink">{title}</span>
-      </div>
-      <dl className="mt-3 flex flex-col gap-3">
-        {items.map(({ icon: Icon, label, value }) => (
-          <div key={label}>
-            <dt className={cn(ROTULO_DATO, 'flex items-center gap-2')}><Icon className={ICONO_DATO} /> {label}</dt>
-            <dd className="mt-0.5 text-[13px] break-words text-ink">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  )
-}
 
 export const datosDe = (paciente: ReturnType<typeof usePortal>['paciente']) => ({
   general: [
@@ -39,19 +16,6 @@ export const datosDe = (paciente: ReturnType<typeof usePortal>['paciente']) => (
     { icon: MapPin, label: 'Address', value: paciente.direccion },
   ],
 })
-
-/* Patient information: la misma cabecera que el panel del paciente de escritorio (portal.md, "Celular (11)"). */
-export function CabeceraPaciente() {
-  const { paciente } = usePortal()
-  return (
-    <div className="flex flex-col items-center gap-1.5 text-center">
-      <Avatar initials={inicialesDe(paciente.nombre)} size={62} />
-      <p className="text-lg font-bold break-words text-ink">{paciente.nombre}</p>
-      <Pill tone="success">Active</Pill>
-      <p className="text-[11px] text-ink-muted">{paciente.edad} years · {paciente.numero}</p>
-    </div>
-  )
-}
 
 export const CLINICAL: Categoria[] = ['Medication', 'Past surgery and hospitalization', 'Medical conditions', 'Allergies']
 

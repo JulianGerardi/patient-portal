@@ -12,6 +12,8 @@ import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
 
 /* Celular: el círculo Patient del medio de la barra, el menú agrupado como el "Más" de OSDE (portal.md, "Celular (5)" y "Celular (12)"). */
+/** Las filas y grupos de My account; Patient information usa los mismos (portal.md, "Celular (12)" y "Paciente (1)"). */
+export const FILA_BASE = 'flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-ink'
 const FILA = 'flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-ink transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue'
 
 function Fila({ icon: Icon, children, detalle, fin = <ChevronRight className="size-4 text-ink-muted" aria-hidden />, ...p }:
@@ -31,7 +33,7 @@ function Fila({ icon: Icon, children, detalle, fin = <ChevronRight className="si
   return <button type="button" onClick={p.onClick} className={FILA}>{cuerpo}</button>
 }
 
-function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
+export function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section aria-label={titulo} className="flex flex-col gap-2">
       <h2 className="px-1 text-[15px] font-bold text-ink">{titulo}</h2>
