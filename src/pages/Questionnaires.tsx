@@ -136,7 +136,8 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   /* Al terminar, el resumen con todo lo contestado antes de enviar; enviado, se abre en el resumen y se puede editar (portal.md, "Resumen editable (1)"). */
   const [revision, setRevision] = useState(enviado)
   const [desdeResumen, setDesdeResumen] = useState(false)
-  const [cambios, setCambios] = useState(false)
+  /* La respuesta de antes de tocar Edit, para que Cancel la deje como estaba. */
+  const antes = useRef<Respuestas[string]>(undefined)
   const vacia = (v: Respuestas[string] | undefined) => v === undefined || v === '' || (Array.isArray(v) && !v.length)
   const falta = (p: Pregunta) => !!p.requerida && vacia(resp[p.id])
   /* Un paso está listo con lo obligatorio contestado y algo escrito (o si ya se había guardado). */
@@ -155,7 +156,7 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
     }, 500)
     return () => window.clearTimeout(t)
   }, [resp]) // eslint-disable-line react-hooks/exhaustive-deps
-  const responder = (id: string, v: string | string[]) => { tocado.current = true; setCambios(true); setResp((r) => ({ ...r, [id]: v })) }
+  const responder = (id: string, v: string | string[]) => { tocado.current = true; setResp((r) => ({ ...r, [id]: v })) }
   const raiz = useRef<HTMLDivElement>(null)
   const todas = q.pasos.flatMap((x) => x.preguntas)
   const contestadas = todas.filter((x) => !vacia(resp[x.id])).length
@@ -171,11 +172,18 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   }
   const siguiente = () => {
     if (falta(pregunta)) return setErrorActual(true)
-    if (desdeResumen || actual === todas.length - 1) return verResumen()
+    if (desdeResumen) return guardarEdicion()
+    if (actual === todas.length - 1) return verResumen()
     ir(actual + 1)
   }
   const verResumen = () => { setRevision(true); setDesdeResumen(false); setErrorActual(false); raiz.current?.scrollIntoView({ block: 'start' }) }
-  const editar = (id: string) => { ir(todas.findIndex((x) => x.id === id)); setDesdeResumen(true) }
+  const editar = (id: string) => { antes.current = resp[id]; ir(todas.findIndex((x) => x.id === id)); setDesdeResumen(true) }
+  /* Desde Edit el botón es Save: vuelve al resumen y, si ya estaba enviado, guarda en el momento (portal.md, "Resumen editable (2)"). */
+  const guardarEdicion = () => {
+    if (enviado) { guardarPaso(q.id, resp, q.pasos.length - 1, q.pasos.length); aviso.ok('Answer saved.') }
+    verResumen()
+  }
+  const cancelarEdicion = () => { setResp((r) => ({ ...r, [pregunta.id]: antes.current ?? '' })); verResumen() }
 
   const enviar = () => {
     const conFalta = q.pasos.filter((p) => p.preguntas.some(falta)).map((p) => p.nombre)
@@ -183,7 +191,7 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
     setGuardando(true)
     window.setTimeout(() => {
       guardarPaso(q.id, resp, q.pasos.length - 1, q.pasos.length)
-      setGuardando(false); setCambios(false)
+      setGuardando(false)
       aviso.ok(enviado ? `${q.nombre} updated.` : `${q.nombre} submitted. Thank you!`)
     }, 350)
   }
@@ -215,25 +223,22 @@ function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
         </div>
       ) : <ResumenRespuestas q={q} resp={resp} falta={falta} onEditar={editar} />}
       {/* Mientras se contesta, el pie queda fijo abajo (en el celular, arriba de la barra), con cuánto falta (portal.md, "Celular (4)"). */}
-      <div className={cn('mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-5 [&>button]:flex-1 sm:[&>button]:flex-none', (!revision || cambios || !enviado) && 'sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-6 bg-surface px-6 pt-3 pb-3 shadow-[0_-8px_12px_-10px_rgb(0_0_0/0.25)] lg:bottom-0')}>
+      <div className={cn('mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-5 [&>button]:flex-1 sm:[&>button]:flex-none', (!revision || !enviado) && 'sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-6 bg-surface px-6 pt-3 pb-3 shadow-[0_-8px_12px_-10px_rgb(0_0_0/0.25)] lg:bottom-0')}>
         {!revision ? (
           <>
             <div className="flex w-full items-center gap-3">
               <span className="min-w-0 flex-1"><BarraAvance valor={Math.round(((actual + 1) / todas.length) * 100)} label={`${q.nombre} progress`} /></span>
               <span className="shrink-0 text-[12px] text-ink-muted tabular-nums">Question {actual + 1} of {todas.length} · {contestadas} answered</span>
             </div>
-            {desdeResumen ? null : actual === 0
+            {desdeResumen ? <Button variant="secondary" className="h-11" onClick={cancelarEdicion}><X /> Cancel</Button> : actual === 0
               ? <Button variant="secondary" className="h-11" onClick={onSalir}><X /> Close</Button>
               : <Button variant="secondary" className="h-11" onClick={() => ir(actual - 1)}><ArrowLeft /> Back</Button>}
-            {desdeResumen || actual === todas.length - 1
-              ? <Button className="h-11" onClick={siguiente}><ListChecks /> Review answers</Button>
+            {desdeResumen ? <Button className="h-11" onClick={siguiente}><Check /> Save</Button>
+              : actual === todas.length - 1 ? <Button className="h-11" onClick={siguiente}><ListChecks /> Review answers</Button>
               : <Button className="h-11" onClick={siguiente}>Next <ArrowRight /></Button>}
           </>
         ) : enviado ? (
-          <>
-            <Button variant="secondary" className="h-11" onClick={onSalir}><X /> Close</Button>
-            {cambios && <Button className="h-11" loading={guardando} onClick={enviar}><Check /> Save changes</Button>}
-          </>
+          <Button variant="secondary" className="h-11" onClick={onSalir}><X /> Close</Button>
         ) : (
           <>
             <Button variant="secondary" className="h-11" onClick={() => ir(todas.length - 1)}><ArrowLeft /> Back</Button>
