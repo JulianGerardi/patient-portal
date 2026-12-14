@@ -10,8 +10,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
-import { BarraAvance, ChipsFiltro, FilaPlegable, FilaToque, InnerCard, ListaScroll, MAS, useEsCelular, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, LlamarClinica, TONO_TURNO } from '@/components/portal/piezas'
-import { FilterMenu } from '@/components/ui/filter-menu'
+import { ChipsFiltro, FilaPlegable, FilaToque, InnerCard, ListaScroll, MAS, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, LlamarClinica, TONO_TURNO } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
 import { HistoriaClinica, SaludoPaciente } from '@/components/portal/paciente'
 import { DERIVACIONES, HOY, fecha, type Turno } from '@/data/portal'
@@ -22,15 +21,6 @@ type EstadoCuestionario = 'Pending' | 'In Progress' | 'Completed'
    (design-reference/portal.md, "Overview" y 4d). */
 
 
-/** "View all" a la derecha del título del Panel, como "View all notifications" de la campana de red-clone. */
-function VerTodo({ to, label }: { to: string; label: string }) {
-  return (
-    <Link to={to} aria-label={`View all ${label}`} className="flex items-center gap-1 text-[13px] font-semibold text-dash-blue hover:underline">
-      View all <ArrowRight className="size-3.5" />
-    </Link>
-  )
-}
-
 const TONO_CUESTIONARIO: Record<EstadoCuestionario, PillTone> = { Pending: 'warning', 'In Progress': 'info', Completed: 'success' }
 
 const ORDEN_DOC = { Pending: 0, Signed: 1, Rejected: 2, Expired: 3 } as const
@@ -38,7 +28,7 @@ const ORDEN_DOC = { Pending: 0, Signed: 1, Rejected: 2, Expired: 3 } as const
 /* Questionnaire dividido como en su página (View all): Encounter y Patient History. */
 const GRUPOS = [['Encounter', 'Nothing to answer for your next visit.'], ['Patient History', 'Your health history is up to date.']] as const
 
-/* Filtros de los paneles (FilterMenu de la app, portal.md "Overview"): opciones con cuántas hay, sin elegir nada pasa todo. */
+/* Filtros de los paneles (chips, portal.md "Overview" e "Igualar (2)"): opciones con cuántas hay, sin elegir nada pasa todo. */
 const opciones = (vals: string[]) => [...new Set(vals)].map((value) => ({ value, count: vals.filter((v) => v === value).length }))
 const pasa = (elegidos: string[], v: string) => elegidos.length === 0 || elegidos.includes(v)
 const SIN_RESULTADOS = <EmptyState title="No results match your filters" className="py-6" />
@@ -113,7 +103,6 @@ function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
 export default function Overview() {
   const navigate = useNavigate()
   const p = usePortal()
-  const celular = useEsCelular()
   const [cancelar, setCancelar] = useState<Turno | null>(null)
 
   // Sólo turnos de hoy en adelante y sin Waitlist (CON-3491).
@@ -129,7 +118,6 @@ export default function Overview() {
   const docsVista = docs.filter((d) => pasa(fDoc, NOMBRE_ESTADO_DOC[d.estado]) && pasa(fDe, d.profesional))
   const refsVista = derivaciones.filter((r) => pasa(fRef, r.estado) && pasa(fEsp, r.especialidad))
 
-  // Los mismos grupos para el menú de escritorio y los chips del celular (portal.md, "Celular (18)").
   const fTurnos = [
     { title: 'Status', options: opciones(turnos.map((t) => t.estado)), value: fTurno, onChange: setFTurno },
     { title: 'Provider', options: opciones(turnos.map((t) => t.profesional)), value: fProf, onChange: setFProf },
@@ -152,7 +140,7 @@ export default function Overview() {
       {/* La historia clínica: en el celular vive en More (portal.md, "Celular (8)"). */}
       <HistoriaClinica className="max-md:hidden" />
 
-      <Panel title="Questionnaire" controls={<span className="max-md:hidden"><VerTodo to="/questionnaires" label="questionnaires" /></span>} className={cn(TITULO_PEGADO, 'max-md:order-1')} bodyClassName="pt-0">
+      <Panel title="Questionnaire" className={cn(TITULO_PEGADO, 'max-md:order-1')} bodyClassName="pt-0">
         {cuestionarios.length === 0 ? (
           <EmptyState title="No questionnaires pending." className="py-6" />
         ) : (
@@ -162,9 +150,9 @@ export default function Overview() {
               return (
               <section key={grupo} className="flex flex-col gap-2">
                 <h3 className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{grupo}</h3>
-                {items.length === 0 ? <p className="text-[12px] text-ink-faint">{vacio}</p> : celular ? (
-                  /* Celular: filas compactas como Needs your attention, sin descripción ni botón (portal.md, "Celular (8)"). */
-                  <div className="flex flex-col gap-2">
+                {items.length === 0 ? <p className="text-[12px] text-ink-faint">{vacio}</p> : (
+                  /* Filas compactas como Needs your attention, igual en escritorio; ahí van en columnas (portal.md, "Celular (8)" e "Igualar (2)"). */
+                  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                     {items.map((q) => {
                       const estado = estadoDe(q.id)
                       const hechos = estado === 'Completed' ? q.pasos.length : p.avance(q.id).pasosHechos
@@ -177,48 +165,19 @@ export default function Overview() {
                       )
                     })}
                   </div>
-                ) : (
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {items.map((q) => {
-              const estado = estadoDe(q.id)
-              const hechos = estado === 'Completed' ? q.pasos.length : p.avance(q.id).pasosHechos
-              return (
-                <InnerCard key={q.id} className="flex flex-col gap-2 p-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-[12px] leading-4 font-semibold text-ink">{q.nombre}</span>
-                    <Pill tone={TONO_CUESTIONARIO[estado]} size="sm" className="shrink-0">{estado}</Pill>
-                  </div>
-                  <p className="text-[11px] leading-snug text-ink-muted">{q.descripcion}</p>
-                  {/* El avance como Progress de los workflows de la app (WorkflowProgress): BarraAvance y "N of M steps completed". */}
-                  <div className="mt-auto flex items-end gap-4 pt-1">
-                    <span className="min-w-0 flex-1">
-                      <BarraAvance valor={Math.round((hechos / q.pasos.length) * 100)} label={`${q.nombre} progress`} />
-                      <span className="mt-1.5 block text-[11px] text-ink-faint">
-                        {hechos} of {q.pasos.length} steps completed{estado === 'Pending' && ` · ${q.minutos} min`}
-                      </span>
-                    </span>
-                    <Button size="sm" variant={estado === 'Completed' ? 'secondary' : 'primary'} onClick={() => navigate(`/questionnaires?q=${q.id}`)}>
-                      {estado === 'Pending' ? 'Start' : estado === 'In Progress' ? 'Continue' : 'View'}
-                    </Button>
-                  </div>
-                </InnerCard>
-              )
-            })}
-                </div>
                 )}
               </section>
               )
             })}
           </div>
         )}
-        {/* Celular: "See all" abajo a lo ancho, como Documents y Appointments (portal.md, "Celular (23)"). */}
+        {/* "See all" abajo a lo ancho, como Documents y Appointments (portal.md, "Celular (23)" e "Igualar (2)"). */}
         <Link to="/questionnaires" className={cn(MAS, 'mt-2')}>See all {cuestionarios.length > 3 && `${cuestionarios.length} `}questionnaires <ArrowRight className="size-3.5" /></Link>
       </Panel>
 
       {/* 3 columnas desde 1280; en tablet (1024) 2, y Referral abajo a lo ancho, para que nada se corte (portal.md, "Igualar (1)"). */}
       <div className="grid gap-5 max-md:contents lg:grid-cols-2 xl:grid-cols-3">
         <Panel title={<>Appointments <Globo n={turnosVista.length} texto={['appointment', 'appointments']} /></>}
-          controls={<>{turnos.length > 0 && <span className="max-md:hidden"><FilterMenu label="Filter appointments" size="sm" groups={fTurnos} /></span>}</>}
           className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {turnos.length > 0 && <ChipsFiltro label="Filter appointments" groups={fTurnos} />}
           {turnos.length === 0 ? (
@@ -239,7 +198,7 @@ export default function Overview() {
         </Panel>
 
         <Panel title={<>Documents <Globo n={docsVista.length} texto={['document', 'documents']} /></>}
-          controls={docs.length > 0 && <span className="max-md:hidden"><FilterMenu label="Filter documents" size="sm" groups={fDocs} /></span>} className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
+          className={cn(TITULO_PEGADO, 'min-w-0')} bodyClassName="gap-2 pt-0">
           {docs.length > 0 && <ChipsFiltro label="Filter documents" groups={fDocs} />}
           {docs.length === 0 ? (
             <EmptyState title="No documents pending." className="py-6" />
@@ -251,7 +210,6 @@ export default function Overview() {
         </Panel>
 
         <Panel title={<>Referral <Globo n={refsVista.length} texto={['referral', 'referrals']} /></>}
-          controls={derivaciones.length > 0 && <span className="max-md:hidden"><FilterMenu label="Filter referrals" size="sm" groups={fRefs} /></span>}
           className={cn(TITULO_PEGADO, 'min-w-0 max-md:order-2 lg:col-span-2 xl:col-span-1')} bodyClassName="gap-2 pt-0">
           {derivaciones.length > 0 && <ChipsFiltro label="Filter referrals" groups={fRefs} />}
           {derivaciones.length === 0 ? (

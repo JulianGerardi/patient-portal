@@ -46,16 +46,15 @@ export function Saliente({ saliendo, children }: { saliendo: boolean; children: 
   )
 }
 
-export const MAS = 'flex h-10 items-center justify-center gap-1 rounded-lg border border-line text-[13px] font-semibold text-dash-blue hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue md:hidden'
+export const MAS = 'flex h-10 items-center justify-center gap-1 rounded-lg border border-line text-[13px] font-semibold text-dash-blue hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue'
 
-/** La lista de un panel del Overview: scroll interno en vez de Show more; en el celular, sin scroll adentro, 3 y "See all"
-   a su pestaña o, si no tiene, "Show all" ahí mismo (portal.md, "Overview" y "Celular (2)"). */
+/** La lista de un panel del Overview: 3 y "See all" a su pantalla o, si no tiene, "Show all" ahí mismo; igual en escritorio (portal.md, "Igualar (2)"). */
 export function ListaScroll({ label, children, verTodo }: { label: string; children: ReactNode; verTodo?: string }) {
   const [todos, setTodos] = useState(false)
   const n = Children.count(children)
   return (
     <>
-      <div role="region" aria-label={label} tabIndex={0} className={cn('-m-1 grid grid-cols-1 content-start gap-2 rounded-lg p-1 focus-visible:outline-2 focus-visible:outline-dash-blue md:max-h-[26rem] md:overflow-y-auto md:overscroll-contain md:[scrollbar-width:thin]', !todos && 'max-md:[&>*:nth-child(n+4)]:hidden')}>
+      <div role="region" aria-label={label} tabIndex={0} className={cn('-m-1 grid grid-cols-1 content-start gap-2 rounded-lg p-1 focus-visible:outline-2 focus-visible:outline-dash-blue', !todos && '[&>*:nth-child(n+4)]:hidden')}>
         {children}
       </div>
       {/* Con su pantalla, el link va siempre: es el único camino a ella desde el Home (portal.md, "Celular (21)"). */}
@@ -67,8 +66,8 @@ export function ListaScroll({ label, children, verTodo }: { label: string; child
 
 /** Fila de la agenda plegable (turnos y derivaciones del Overview): arranca abierta y el paciente la cierra si quiere (portal.md, "Overview", 2026-12-03). */
 export function FilaPlegable({ lead, titulo, sub, pill, tono, children }: { lead: ReactNode; titulo: ReactNode; sub: ReactNode; pill: ReactNode; tono: PillTone; children: ReactNode }) {
-  /* En el celular arrancan cerradas, para no estirar el Home (portal.md, "Celular (2)"). */
-  const [abierto, setAbierto] = useState(() => !window.matchMedia('(max-width: 767px)').matches)
+  /* Arrancan cerradas, para no estirar el Home (portal.md, "Celular (2)" e "Igualar (2)"). */
+  const [abierto, setAbierto] = useState(false)
   const id = useId()
   return (
     <InnerCard className={cn('border-l-[3px]', BARRA_TONOS[tono])}>
@@ -176,13 +175,14 @@ export function FilaToque({ icon: Icon, titulo, sub, pill, pillAlLado, to, onCli
           /* El estado abajo, al lado de la línea: el nombre usa todo el ancho; si no entra, la línea baja entera (portal.md, "Celular (21)"). */
           <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">{pill}{sub && <span className="text-[12px] text-ink-muted">{sub}</span>}</span>
         ) : sub && <span className={cn('text-[12px] leading-snug text-ink-muted', pillAlLado ? 'block' : 'line-clamp-2')}>{sub}</span>}
+        {pillAlLado && pill && <span className="mt-1 flex @min-[17rem]:hidden">{pill}</span>}
       </span>
-      {/* El estado a la derecha, como Referral (portal.md, "Celular (23)" a "(25)"). */}
-      {pillAlLado && pill}
+      {/* El estado a la derecha, como Referral; si la fila es angosta, baja debajo del nombre (portal.md, "Celular (23)" a "(25)" e "Igualar (2)"). */}
+      {pillAlLado && pill && <span className="hidden shrink-0 @min-[17rem]:flex">{pill}</span>}
       {(to || onClick) && <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-faint" />}
     </>
   )
-  const clase = cn('flex w-full items-center gap-2.5 p-3 text-left', (to || onClick) && 'transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue active:bg-surface-muted', className)
+  const clase = cn('@container flex w-full items-center gap-2.5 p-3 text-left', (to || onClick) && 'transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue active:bg-surface-muted', className)
   if (to) return <Link to={to} className={clase}>{cuerpo}</Link>
   if (onClick) return <button type="button" onClick={onClick} className={clase}>{cuerpo}</button>
   return <div className={clase}>{cuerpo}</div>
@@ -200,49 +200,16 @@ export function BarraAvance({ valor, label }: { valor: number; label: string }) 
   )
 }
 
-/** La tarjeta de cada ítem de Documents y Referral (Figma Home 3908:62011): card interna con ícono o avatar, pill y acción. */
-export function Item({ lead, nombre, pill, detalle, accion }: { lead: ReactNode; nombre: ReactNode; pill: ReactNode; detalle: ReactNode; accion?: ReactNode }) {
-  return (
-    <InnerCard className="flex flex-col gap-3 p-3">
-      <div className="flex flex-wrap items-start gap-x-2.5 gap-y-2">
-        {lead}
-        <span className="min-w-20 flex-1">
-          {nombre}
-          <span className="mt-1 block text-[11px] whitespace-nowrap text-ink-muted">{detalle}</span>
-        </span>
-        {/* El estado arriba a la derecha, como Appointments y Referral; si la columna es angosta, baja (portal.md, "Escritorio (1)"). */}
-        {pill}
-      </div>
-      {accion && <div className="flex justify-end">{accion}</div>}
-    </InnerCard>
-  )
-}
-
-
 /** Un documento como tarjeta: el Overview y la lista de Documents en el celular, donde la tabla no entra. */
 export function TarjetaDocumento({ d, onAbrir, verVencido }: { d: Documento; onAbrir: () => void; verVencido?: boolean }) {
-  const celular = useEsCelular()
-  const abre = d.estado !== 'Expired' || verVencido
-  /* Igual en escritorio y celular: cuándo se envió o, si ya está firmado, cuándo se firmó (portal.md, "Escritorio (2)"). */
+  /* La fila que se toca entera, igual en escritorio y celular (portal.md, "Escritorio (2)" e "Igualar (2)"). */
   const cuando = d.estado === 'Signed' && d.firmado ? `Signed ${fecha(d.firmado)}` : `Sent ${fecha(d.creado)}`
-  /* Celular: la fila compacta, menos datos de una (portal.md, "Celular (8)"). */
-  if (celular) return (
+  return (
     <InnerCard className="overflow-hidden">
-      <FilaToque icon={FileText} titulo={d.nombre} onClick={abre ? onAbrir : undefined}
+      <FilaToque icon={FileText} titulo={d.nombre} onClick={d.estado !== 'Expired' || verVencido ? onAbrir : undefined}
         sub={<span className="whitespace-nowrap">{cuando}</span>}
         pill={<Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>} pillAlLado />
     </InnerCard>
-  )
-  return (
-    <Item
-      lead={<span className={cn(CAJA_ICONO, 'size-8')}><FileText className="size-4" /></span>}
-      nombre={<span className="block text-[12px] leading-4 font-semibold text-ink">{d.nombre}</span>}
-      pill={<Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>}
-      detalle={cuando}
-      accion={d.estado === 'Expired'
-        ? verVencido && <Button size="sm" variant="secondary" onClick={onAbrir}>View</Button>
-        : <Button size="sm" onClick={onAbrir}>{d.estado === 'Pending' ? 'Sign' : 'Review'}</Button>}
-    />
   )
 }
 
@@ -358,11 +325,11 @@ export function Resumen({ titulo, n, texto, listo, className }: { titulo: string
   )
 }
 
-/** Celular: el vacío trae su acción, como "Buscar en la cartilla" de OSDE; turnos se piden por teléfono (portal.md, "Celular (7)"). */
+/** El vacío trae su acción, como "Buscar en la cartilla" de OSDE; turnos se piden por teléfono (portal.md, "Celular (7)"). */
 export function LlamarClinica({ className }: { className?: string }) {
   return (
     <a href={`tel:${CLINICA.telefono.replace(/\D/g, '')}`}
-      className={cn('flex min-h-12 items-center gap-3 rounded-lg bg-dash-count-bg px-4 py-2.5 text-[13px] font-semibold text-dash-blue transition-colors hover:bg-brand-tint focus-visible:outline-2 focus-visible:outline-dash-blue md:hidden', className)}>
+      className={cn('flex min-h-12 items-center gap-3 rounded-lg bg-dash-count-bg px-4 py-2.5 text-[13px] font-semibold text-dash-blue transition-colors hover:bg-brand-tint focus-visible:outline-2 focus-visible:outline-dash-blue', className)}>
       <Phone className="size-4 shrink-0" aria-hidden />
       <span className="flex min-w-0 flex-1 flex-col">Call {CLINICA.nombre} to book<span className="text-[12px] font-normal text-ink-muted">{CLINICA.telefono}</span></span>
       <ChevronRight className="size-4 shrink-0" aria-hidden />
@@ -370,7 +337,7 @@ export function LlamarClinica({ className }: { className?: string }) {
   )
 }
 
-/* Celular: los filtros como fila de chips que se desliza, debajo del título, en vez del menú en hoja (portal.md, "Celular (18)" y "(20)").
+/* Los filtros como fila de chips que se desliza, debajo del título, también en escritorio (portal.md, "Celular (18)", "(20)" e "Igualar (2)").
    Mismos grupos que FilterMenu: tocar una opción la suma o la saca; All limpia todo. */
 type GrupoChips = { title?: string; options: { value: string; count?: number }[]; value: string[]; onChange: (v: string[]) => void }
 const CHIP = 'flex h-7 shrink-0 items-center gap-1 rounded-full border px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dash-blue'
@@ -378,7 +345,7 @@ export function ChipsFiltro({ label, groups, className }: { label: string; group
   const ninguno = groups.every((g) => g.value.length === 0)
   const chip = (on: boolean) => cn(CHIP, on ? 'border-dash-blue bg-dash-blue text-white' : 'border-line bg-surface text-ink active:bg-surface-muted')
   return (
-    <div role="group" aria-label={label} className={cn('-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:hidden', className)}>
+    <div role="group" aria-label={label} className={cn('-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:[scrollbar-width:thin]', className)}>
       <button type="button" aria-pressed={ninguno} onClick={() => groups.forEach((g) => g.onChange([]))} className={chip(ninguno)}>All</button>
       {groups.map((g, i) => (
         <span key={g.title ?? i} className="contents">
