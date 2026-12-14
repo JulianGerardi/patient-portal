@@ -315,17 +315,30 @@ export function CancelarTurno({ t, onClose }: { t: Turno | null; onClose: () => 
   )
 }
 
-/** Lo que importa de la sección antes de la lista, como el "Talones disponibles" de OSDE (portal.md, "Celular (6)"). */
-export function Resumen({ titulo, n, texto, listo, className }: { titulo: string; n: number; texto: [string, string]; listo: string; className?: string }) {
-  return (
-    <section aria-label={titulo} className={cn('rounded-xl bg-dash-count-bg p-3', className)}>
-      <h2 className="px-1 text-[14px] font-bold text-ink">{titulo}</h2>
-      <p className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-surface px-3 py-2.5 text-center text-[13px] text-ink">
-        {n > 0 ? <><span className="text-[18px] font-bold text-dash-blue tabular-nums">{n}</span> {texto[n === 1 ? 0 : 1]}</>
-          : <><CircleCheck className="size-4 shrink-0 text-dash-ok-fg" aria-hidden /> {listo}</>}
-      </p>
-    </section>
+/** Lo que importa de la sección antes de la lista: una fila amarilla como las de Needs your attention, que lleva a lo
+   primero que falta; sin nada pendiente, una línea con el tilde (portal.md, "Celular (6)" y "Resumen (1)"). */
+export function Resumen({ titulo, n, texto, listo, icon: Icon, accion, className }: {
+  titulo: string; n: number; texto: [string, string]; listo: string; icon: LucideIcon; accion?: { label: string; to: string }; className?: string
+}) {
+  if (n === 0) return (
+    <p role="status" className={cn('flex items-center gap-2.5 rounded-xl border border-line bg-surface px-4 py-3 text-[13px] text-ink', className)}>
+      <CircleCheck className="size-5 shrink-0 text-dash-ok-fg" aria-hidden /> {listo}
+    </p>
   )
+  const cuerpo = (
+    <>
+      <span className={cn(CAJA_ICONO, 'size-10 bg-surface text-attn-fg')}><Icon className="size-5" aria-hidden /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] leading-5 font-bold text-attn-fg">{titulo}</span>
+        <span className="block text-[12px] text-ink-muted"><span className="font-semibold text-ink tabular-nums">{n}</span> {texto[n === 1 ? 0 : 1]}</span>
+      </span>
+      {accion && <span className="flex shrink-0 items-center gap-0.5 text-[13px] font-semibold text-dash-blue">{accion.label}<ChevronRight className="size-4" aria-hidden /></span>}
+    </>
+  )
+  const clase = cn('flex items-center gap-3 rounded-xl border border-warn-fg/25 bg-warn-bg px-4 py-3', className)
+  return accion
+    ? <Link to={accion.to} className={cn(clase, 'transition-colors hover:border-warn-fg/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-blue')}>{cuerpo}</Link>
+    : <section aria-label={titulo} className={clase}>{cuerpo}</section>
 }
 
 /** El vacío trae su acción, como "Buscar en la cartilla" de OSDE; turnos se piden por teléfono (portal.md, "Celular (7)"). */

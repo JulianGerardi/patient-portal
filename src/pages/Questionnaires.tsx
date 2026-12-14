@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, CircleCheck, LoaderCircle, Play, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, CircleCheck, ClipboardList, LoaderCircle, Play, X } from 'lucide-react'
 import { Deslizador, useHoverFluido } from '@/lib/movimiento'
 import { cn } from '@/lib/utils'
 import { CHIP_OPCION, CHIP_OPCION_LIBRE, SELECCIONADO, TARJETA_CON_BARRA } from '@/lib/estilos'
@@ -265,12 +265,14 @@ export default function Questionnaires() {
     )
   }
 
+  const faltan = cuestionarios.filter((q) => !avance(q.id).enviado)
   /* La lista y el cuestionario son pantallas separadas, en todos los anchos (portal.md, "Igualar (3)"). */
   if (elegido) return <div className={COLUMNA}><Card className="p-6"><Formulario key={elegido.id} q={elegido} onSalir={salir} /></Card></div>
   return (
     <div className={cn(COLUMNA, 'flex flex-col gap-5')}>
       <SectionHeader title="Questionnaire" />
-      <Resumen titulo="To complete" n={cuestionarios.filter((q) => !avance(q.id).enviado).length} texto={['questionnaire to complete', 'questionnaires to complete']} listo="Nothing to complete right now." />
+      <Resumen titulo="To complete" n={faltan.length} texto={['questionnaire to complete', 'questionnaires to complete']} listo="Nothing to complete right now."
+        icon={ClipboardList} accion={faltan[0] && { label: avance(faltan[0].id).pasosHechos > 0 ? 'Continue' : 'Start', to: `/questionnaires?q=${faltan[0].id}` }} />
       {/* Una sola card con los dos grupos y el resalte que se desliza entre filas (lib/movimiento), como los menús de la app. */}
       <Card className="p-3">
         <div ref={lista} {...hover.handlers} className="relative flex flex-col gap-5 py-2">

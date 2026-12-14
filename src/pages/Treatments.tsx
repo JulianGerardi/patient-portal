@@ -125,10 +125,12 @@ export function TreatmentsList() {
   const navigate = useNavigate()
   const { planes } = usePortal()
   const orden = [...planes].sort((a, b) => Number(b.casos.some((c) => c.estado === 'Pending')) - Number(a.casos.some((c) => c.estado === 'Pending')))
+  const porDecidir = orden.filter((pl) => pl.casos.some((c) => c.estado === 'Pending'))
   return (
     <div className={cn(COLUMNA, 'flex flex-col gap-4')}>
       <SectionHeader title="Treatment plans" />
-      <Resumen titulo="Waiting for your decision" n={planes.filter((pl) => pl.casos.some((c) => c.estado === 'Pending')).length} texto={['plan to review', 'plans to review']} listo="No plans waiting for a decision." />
+      <Resumen titulo="Waiting for your decision" n={porDecidir.length} texto={['plan to review', 'plans to review']} listo="No plans waiting for a decision."
+        icon={Archive} accion={porDecidir[0] && { label: 'Review', to: `/treatments/${porDecidir[0].id}` }} />
       {orden.length === 0 ? (
         <Card><EmptyState icon={Archive} title="No treatment plans yet" detail="When your dentist presents a plan, you'll review it here." className="py-16" /></Card>
       ) : (
