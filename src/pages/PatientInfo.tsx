@@ -1,4 +1,4 @@
-import { Card, SectionHeader } from '@/components/portal/piezas'
+import { COLUMNA, Card, SectionHeader } from '@/components/portal/piezas'
 import { CabeceraPaciente, InfoBlock, datosDe } from '@/components/portal/paciente'
 import { usePortal } from '@/data/store'
 
@@ -7,7 +7,7 @@ export default function PatientInfo() {
   const { paciente } = usePortal()
   const { general, contacto } = datosDe(paciente)
   return (
-    <div className="flex flex-col gap-5">
+    <div className={`${COLUMNA} flex flex-col gap-5`}>
       <SectionHeader title="Patient information" />
       <Card className="p-4">
         <CabeceraPaciente />

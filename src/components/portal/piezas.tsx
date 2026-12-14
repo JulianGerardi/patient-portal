@@ -46,15 +46,18 @@ export function Saliente({ saliendo, children }: { saliendo: boolean; children: 
   )
 }
 
+/** Las pantallas de lista (Documents, Questionnaire, Patient): una columna centrada, como el celular (portal.md, "Igualar (3)"). */
+export const COLUMNA = 'mx-auto w-full max-w-3xl'
+
 export const MAS = 'flex h-10 items-center justify-center gap-1 rounded-lg border border-line text-[13px] font-semibold text-dash-blue hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue'
 
 /** La lista de un panel del Overview: 3 y "See all" a su pantalla o, si no tiene, "Show all" ahí mismo; igual en escritorio (portal.md, "Igualar (2)"). */
-export function ListaScroll({ label, children, verTodo }: { label: string; children: ReactNode; verTodo?: string }) {
+export function ListaScroll({ label, children, verTodo, className }: { label: string; children: ReactNode; verTodo?: string; className?: string }) {
   const [todos, setTodos] = useState(false)
   const n = Children.count(children)
   return (
     <>
-      <div role="region" aria-label={label} tabIndex={0} className={cn('-m-1 grid grid-cols-1 content-start gap-2 rounded-lg p-1 focus-visible:outline-2 focus-visible:outline-dash-blue', !todos && '[&>*:nth-child(n+4)]:hidden')}>
+      <div role="region" aria-label={label} tabIndex={0} className={cn('-m-1 grid grid-cols-1 content-start gap-2 rounded-lg p-1 focus-visible:outline-2 focus-visible:outline-dash-blue', !todos && '[&>*:nth-child(n+4)]:hidden', className)}>
         {children}
       </div>
       {/* Con su pantalla, el link va siempre: es el único camino a ella desde el Home (portal.md, "Celular (21)"). */}
@@ -74,15 +77,15 @@ export function FilaPlegable({ lead, titulo, sub, pill, tono, children }: { lead
       <button type="button" aria-expanded={abierto} aria-controls={id} onClick={() => setAbierto((v) => !v)}
         className="flex w-full items-center gap-2.5 rounded-lg p-3 text-left focus-visible:outline-2 focus-visible:outline-dash-blue">
         {lead}
-        {/* Mismo tamaño que las filas de Documents y Questionnaire: 12/11 en escritorio, 13/12 en el celular (portal.md, "Igualar (1)"). */}
+        {/* Mismo tamaño que las filas de Documents y Questionnaire: 13/12 en todos los anchos (portal.md, "Igualar (1)" y "(3)"). */}
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 text-xs font-semibold text-ink max-md:text-[13px] max-md:leading-5">{titulo}</span>
-          <span className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-muted max-md:text-[12px]">{sub}</span>
+          <span className="line-clamp-2 text-[13px] leading-5 font-semibold text-ink">{titulo}</span>
+          <span className="mt-0.5 flex items-center gap-1 text-[12px] text-ink-muted">{sub}</span>
         </span>
         {pill}
         <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-ink-muted transition-transform', abierto && 'rotate-180')} />
       </button>
-      {abierto && <div id={id} className="flex flex-col gap-1 border-t border-line-soft px-3 pt-2 pb-3 text-[11px] text-ink max-md:text-[12px]">{children}</div>}
+      {abierto && <div id={id} className="flex flex-col gap-1 border-t border-line-soft px-3 pt-2 pb-3 text-[12px] text-ink">{children}</div>}
     </InnerCard>
   )
 }
@@ -131,7 +134,7 @@ export function SectionHeader({ title, children, onBack }: { title: string; chil
   )
 }
 
-/** Celular: cada título lleva la flecha para volver; sin historia, al Home (portal.md, "Celular (8)"). */
+/** Cada título lleva la flecha para volver; sin historia, al Home (portal.md, "Celular (8)" e "Igualar (3)"). */
 /** Volver a la pantalla anterior o, sin historia (entró por un link), al Home. */
 export function useVolver(sinHistoria = '/') {
   const navigate = useNavigate()
@@ -143,7 +146,7 @@ export function BotonAtras({ onBack, className }: { onBack?: () => void; classNa
   const volver = onBack ?? atras
   return (
     <button type="button" aria-label="Back" onClick={volver}
-      className={cn('-ml-2 flex size-10 shrink-0 items-center justify-center rounded-md text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue md:hidden', className)}>
+      className={cn('-ml-2 flex size-10 shrink-0 items-center justify-center rounded-md text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-dash-blue', className)}>
       <ArrowLeft className="size-5" />
     </button>
   )
@@ -312,10 +315,10 @@ export function CancelarTurno({ t, onClose }: { t: Turno | null; onClose: () => 
   )
 }
 
-/** Celular: lo que importa de la sección antes de la lista, como el "Talones disponibles" de OSDE (portal.md, "Celular (6)"). */
+/** Lo que importa de la sección antes de la lista, como el "Talones disponibles" de OSDE (portal.md, "Celular (6)"). */
 export function Resumen({ titulo, n, texto, listo, className }: { titulo: string; n: number; texto: [string, string]; listo: string; className?: string }) {
   return (
-    <section aria-label={titulo} className={cn('rounded-xl bg-dash-count-bg p-3 md:hidden', className)}>
+    <section aria-label={titulo} className={cn('rounded-xl bg-dash-count-bg p-3', className)}>
       <h2 className="px-1 text-[14px] font-bold text-ink">{titulo}</h2>
       <p className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-surface px-3 py-2.5 text-center text-[13px] text-ink">
         {n > 0 ? <><span className="text-[18px] font-bold text-dash-blue tabular-nums">{n}</span> {texto[n === 1 ? 0 : 1]}</>

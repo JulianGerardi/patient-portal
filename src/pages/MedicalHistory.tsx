@@ -1,7 +1,7 @@
 import { Navigate, useParams } from 'react-router-dom'
 import { Pill } from '@/components/ui/pill'
 import { EmptyState } from '@/components/ui/empty-state'
-import { Card, SectionHeader } from '@/components/portal/piezas'
+import { COLUMNA, Card, SectionHeader } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
 import type { Categoria, ClinicalItem } from '@/data/clinicalItems'
 
@@ -18,7 +18,7 @@ export default function MedicalHistory() {
   if (!categoria) return <Navigate to="/more" replace />
   const items = historia[categoria]
   return (
-    <div className="flex flex-col gap-5">
+    <div className={`${COLUMNA} flex flex-col gap-5`}>
       <SectionHeader title={categoria} />
       <Card className="overflow-hidden">
         {items.length === 0 ? (

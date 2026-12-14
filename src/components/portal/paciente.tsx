@@ -1,14 +1,10 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Calendar, ChevronDown, ChevronRight, Languages, Mail, MapPin, Phone, PersonStanding, type LucideIcon } from 'lucide-react'
+import { Calendar, ChevronRight, Languages, Mail, MapPin, Phone, PersonStanding, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { CAJA_ICONO, ICONO_DATO, ROTULO_DATO, TARJETA_SELECCIONADA } from '@/lib/estilos'
+import { ICONO_DATO, ROTULO_DATO } from '@/lib/estilos'
 import { Avatar, inicialesDe } from '@/components/ui/avatar'
 import { Pill } from '@/components/ui/pill'
-import { Globo } from '@/components/ui/globo'
-import { ClinicalPopover } from '@/components/patients/ClinicalPopover'
-import { Card } from '@/components/portal/piezas'
-import { ICONO_CATEGORIA, type Categoria } from '@/data/clinicalItems'
+import { type Categoria } from '@/data/clinicalItems'
 import { usePortal } from '@/data/store'
 import { CLINICA, CUENTA } from '@/data/portal'
 
@@ -59,50 +55,17 @@ export function CabeceraPaciente() {
 
 export const CLINICAL: Categoria[] = ['Medication', 'Past surgery and hospitalization', 'Medical conditions', 'Allergies']
 
-/** La historia clínica de siempre: cuatro cards que cuelgan el ClinicalPopover; la misma en el Overview y en More. */
-export function HistoriaClinica({ className }: { className?: string }) {
-  const { historia } = usePortal()
-  const [open, setOpen] = useState<{ label: Categoria; rect: DOMRect } | null>(null)
-  return (
-    <div className={cn('grid gap-4 lg:grid-cols-2', className)}>
-      {CLINICAL.map((label) => {
-        const Icon = ICONO_CATEGORIA[label]
-        const activa = open?.label === label
-        return (
-          <Card key={label} className={cn('min-w-0', activa && TARJETA_SELECCIONADA)}>
-            <button
-              type="button"
-              onClick={(e) => {
-                const rect = (e.currentTarget.closest('div') as HTMLElement).getBoundingClientRect()
-                setOpen((o) => (o?.label === label ? null : { label, rect }))
-              }}
-              aria-expanded={activa}
-              className="flex min-h-12 w-full items-center gap-2.5 px-4 py-2"
-            >
-              <span className={cn(CAJA_ICONO, 'size-8')}><Icon className="size-4" /></span>
-              <span className="truncate text-[13px] font-semibold text-ink">{label}</span>
-              <Globo n={historia[label].length} texto={['item on record', 'items on record']} sinTooltip className="-ml-1.5 text-[13px]" />
-              <ChevronDown className={cn('ml-auto size-4 shrink-0 text-ink-muted transition-transform', activa && 'rotate-180')} />
-            </button>
-          </Card>
-        )
-      })}
-      {open && <ClinicalPopover title={open.label} anchor={open.rect} items={historia[open.label]} onClose={() => setOpen(null)} />}
-    </div>
-  )
-}
-
-/** Celular, arriba del Home: saludo a quien entró y la tarjeta del paciente montada sobre la banda (portal.md, "Celular (5)"). */
+/** Arriba del Home: saludo a quien entró y la tarjeta del paciente montada sobre la banda; en escritorio la banda llega a los bordes (portal.md, "Celular (5)" e "Igualar (3)"). */
 export function SaludoPaciente() {
   const navigate = useNavigate()
   const { paciente, pacientes } = usePortal()
   return (
-    <div className="-mx-4 -mt-6 sm:-mx-6 md:hidden">
-      <div className="bg-dash-blue px-4 pt-3 pb-12 sm:px-6">
+    <div className="-mx-4 -mt-6 sm:-mx-6">
+      <div className="bg-dash-blue px-4 pt-3 pb-12 [clip-path:inset(0_-100vmax)] shadow-[0_0_0_100vmax_var(--color-dash-blue)] sm:px-6 md:pt-6">
         <p className="text-[22px] leading-tight font-bold text-white">Hi, {CUENTA.nombre.split(' ')[0]}!</p>
         {paciente.relacion !== 'Self' && <p className="mt-1 text-[13px] text-white/85">You&apos;re viewing {paciente.nombre.split(' ')[0]}&apos;s portal.</p>}
       </div>
-      <section aria-label="Patient" className="mx-4 -mt-9 rounded-xl bg-dash-blue-active p-4 text-white shadow-[0_8px_20px_-8px_rgb(0_0_0/0.45)] sm:mx-6">
+      <section aria-label="Patient" className="mx-4 -mt-9 rounded-xl bg-dash-blue-active p-4 text-white shadow-[0_8px_20px_-8px_rgb(0_0_0/0.45)] sm:mx-6 md:max-w-md">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-[11px] font-semibold tracking-wide uppercase opacity-85">{paciente.nombre}</p>

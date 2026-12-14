@@ -44,11 +44,11 @@ resetean al recargar.
 | `/appointment-link-expired` | `pages/LinkExpired.tsx` |
 | `/` Overview | `pages/Overview.tsx` |
 | `/documents`, `/documents/:id` | `pages/Documents.tsx`, `pages/DocumentDetail.tsx` (firma: `components/portal/FirmaFacil.tsx`; hojas: `components/portal/hojas.ts` con las plantillas de `src/pdfs`, copia de red-clone) |
-| `/more`, `/more/patient`, `/more/history/:categoria` (sólo celular, botón redondo Patient del medio: menú My account con la historia clínica / Your clinic / Log out; Patient information; una pantalla por categoría) | `pages/More.tsx`, `pages/PatientInfo.tsx`, `pages/MedicalHistory.tsx`; saludo y tarjeta del paciente del Home en `components/portal/paciente.tsx` |
-| `/appointments` (sólo celular: Upcoming / Past) | `pages/Appointments.tsx` |
+| `/more`, `/more/patient`, `/more/history/:categoria` (pestaña Patient: menú My account con la historia clínica / Your clinic / Log out; Patient information; una pantalla por categoría) | `pages/More.tsx`, `pages/PatientInfo.tsx`, `pages/MedicalHistory.tsx`; saludo y tarjeta del paciente del Home en `components/portal/paciente.tsx` |
+| `/appointments` (Upcoming / Past, desde "See all" del Home) | `pages/Appointments.tsx` |
 | `/notifications` | `pages/Notifications.tsx` (copia de red-clone), datos en `data/notificaciones.ts` |
 | `/questionnaires?q=` | `pages/Questionnaires.tsx` |
 | `/treatments`, `/treatments/:id` | `pages/Treatments.tsx` |
-| Shell (topbar, campana, banner de tareas, panel del paciente colapsable; en el celular barra de abajo de 5 pestañas con Patient al medio en un círculo) | `components/layout/PortalShell.tsx`, `NotificationBanner.tsx` (copia de red-clone), tareas en `data/tareas.ts` |
+| Shell (topbar azul con las 5 pestañas en escritorio; en el celular barra de abajo con Patient al medio en un círculo; desde "Igualar (3)" escritorio sigue la lógica del celular) | `components/layout/PortalShell.tsx` (`NotificationBanner.tsx` queda sin uso, copia de red-clone) |
 | Accesibilidad (WCAG 2.2) | Panel *Accessibility* (botón junto a la campana y en el login): `components/accesibilidad/PanelAccesibilidad.tsx`, `lib/accesibilidad.ts`, misma pieza que red-clone. Alto contraste con la clase `.contraste` (sigue al dispositivo si no se eligió), títulos en `lib/titulo.tsx`. Ver portal.md §4f y §4g |
 | Estado (sesión, turnos, documentos, planes, cuestionarios) | `data/store.tsx`, mock en `data/portal.ts` |

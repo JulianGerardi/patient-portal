@@ -12,7 +12,7 @@ import { aviso } from '@/components/ui/toaster'
 import { Panel, TITULO_PEGADO } from '@/components/dashboard/primitives'
 import { ChipsFiltro, FilaPlegable, FilaToque, InnerCard, ListaScroll, MAS, Saliente, useConSalida, NOMBRE_ESTADO_DOC, TarjetaDocumento, TurnoAgenda, BotonesTurno, CancelarTurno, LlamarClinica, TONO_TURNO } from '@/components/portal/piezas'
 import { usePortal } from '@/data/store'
-import { HistoriaClinica, SaludoPaciente } from '@/components/portal/paciente'
+import { SaludoPaciente } from '@/components/portal/paciente'
 import { DERIVACIONES, HOY, fecha, type Turno } from '@/data/portal'
 
 type EstadoCuestionario = 'Pending' | 'In Progress' | 'Completed'
@@ -33,10 +33,10 @@ const opciones = (vals: string[]) => [...new Set(vals)].map((value) => ({ value,
 const pasa = (elegidos: string[], v: string) => elegidos.length === 0 || elegidos.includes(v)
 const SIN_RESULTADOS = <EmptyState title="No results match your filters" className="py-6" />
 
-/* Needs your attention reemplaza al banner de tareas en el celular: lleva su amarillo (portal.md, "Celular (8)"). */
+/* Needs your attention reemplaza al banner de tareas: lleva su amarillo (portal.md, "Celular (8)" e "Igualar (3)"). */
 const AMARILLO = 'bg-warn-bg text-attn-fg'
 
-/** Celular: lo pendiente primero, filas que se tocan enteras; el turno propuesto se confirma ahí mismo y los
+/** Lo pendiente primero, filas que se tocan enteras; el turno propuesto se confirma ahí mismo y los
    cuestionarios van juntos en una fila (portal.md, "Celular (2)"). */
 function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
   const p = usePortal()
@@ -59,7 +59,7 @@ function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
   )
   return (
     <Panel title={<span className={cn('flex items-center gap-2', vista.length > 0 && 'text-attn-fg')}>Needs your attention <Globo n={filas.length} texto={['thing to do', 'things to do']} /></span>}
-      className={cn(TITULO_PEGADO, 'md:hidden', vista.length > 0 && 'border border-warn-fg/25 bg-warn-bg')} bodyClassName="gap-2 pt-0">
+      className={cn(TITULO_PEGADO, vista.length > 0 && 'border border-warn-fg/25 bg-warn-bg')} bodyClassName="gap-2 pt-0">
       {vista.length === 0 ? (
         <div role="status" className="flex flex-col items-center gap-2 py-6 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-dash-ok-bg text-dash-ok-fg motion-safe:animate-[paso-check_var(--duracion-lenta)_cubic-bezier(0.34,1.56,0.64,1)_both]">
@@ -73,7 +73,7 @@ function Pendientes({ onCancelar }: { onCancelar: (t: Turno) => void }) {
           </p>
         </div>
       ) : (
-        <ListaScroll label="Things to do">
+        <ListaScroll label="Things to do" className="md:grid-cols-2 xl:grid-cols-3">
           {vista.map(({ x: t, saliendo }) => {
             const turno = p.turnos.find((x) => `turno-${x.id}` === t.id)
             return (
@@ -137,10 +137,8 @@ export default function Overview() {
       <SaludoPaciente />
       <Pendientes onCancelar={setCancelar} />
 
-      {/* La historia clínica: en el celular vive en More (portal.md, "Celular (8)"). */}
-      <HistoriaClinica className="max-md:hidden" />
 
-      <Panel title="Questionnaire" className={cn(TITULO_PEGADO, 'max-md:order-1')} bodyClassName="pt-0">
+      <Panel title="Questionnaire" className={cn(TITULO_PEGADO, 'order-1')} bodyClassName="pt-0">
         {cuestionarios.length === 0 ? (
           <EmptyState title="No questionnaires pending." className="py-6" />
         ) : (

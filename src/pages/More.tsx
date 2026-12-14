@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Bell, ChevronRight, ExternalLink, Mail, MapPin, Phone, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAJA_ICONO } from '@/lib/estilos'
-import { Card } from '@/components/portal/piezas'
+import { COLUMNA, Card } from '@/components/portal/piezas'
 import { Globo } from '@/components/ui/globo'
 import { CLINICAL } from '@/components/portal/paciente'
 import { ICONO_CATEGORIA } from '@/data/clinicalItems'
@@ -44,7 +44,7 @@ export default function More() {
   const navigate = useNavigate()
   const { paciente, pacientes, historia, salir } = usePortal()
   return (
-    <div className="flex flex-col gap-6">
+    <div className={`${COLUMNA} flex flex-col gap-6`}>
       <h1 className="text-[24px] font-bold text-ink">Patient</h1>
       <Grupo titulo="My account">
         <li><Fila icon={UserRound} detalle={`${paciente.nombre} · ${paciente.numero}`} to="/more/patient">Patient information</Fila></li>
