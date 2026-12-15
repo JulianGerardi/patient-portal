@@ -1,4 +1,5 @@
-import { Accessibility, Blend, CirclePause, Contrast, Link2, Volume2, type LucideIcon } from 'lucide-react'
+import type { SVGProps } from 'react'
+import { Blend, CirclePause, Contrast, Link2, Volume2, type LucideIcon } from 'lucide-react'
 import { Drawer, DrawerSection } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
@@ -11,7 +12,16 @@ import { ESCALAS, guardarAjustes, hayAjustes, puedeLeer, restablecerAjustes, use
 
 /* Panel Accessibility: los ajustes se aplican al tocarlos, sin Save, como el tema de Preferences.
    Ver design-reference/portal.md (4g). */
-export const IconoAccesibilidad = Accessibility
+/** El símbolo de acceso universal (la figura de brazos abiertos en un círculo), con el trazo de lucide: igual que red-clone (accesibilidad.md, regla 27). */
+export function IconoAccesibilidad(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden {...props}>
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="6.75" r="0.75" fill="currentColor" />
+      <path d="m7 10 5 1 5-1M12 11v3.5m-2.5 4 2.5-4 2.5 4" />
+    </svg>
+  )
+}
 
 type Clave = Exclude<keyof Ajustes, 'texto'>
 const PANTALLA: { clave: Clave; titulo: string; detalle: string; Icono: LucideIcon }[] = [
