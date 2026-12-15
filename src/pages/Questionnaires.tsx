@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleCheck, ClipboardList, ListChecks, LoaderCircle, Pencil, Play, X } from 'lucide-react'
 import { Deslizador, useHoverFluido } from '@/lib/movimiento'
@@ -42,7 +42,7 @@ function Dientes({ valor, onChange, soloLectura }: { valor: string[]; onChange: 
 /* La pregunta como QuestionBlock de red-clone (Clinical mode › Workflows): card con barra (azul si está contestada), la
    pregunta y su tipo; las opciones, la escala y Yes / No son chips de la app (tocar el elegido lo saca). De a una, la escala
    va en una grilla de 6 (11 si entra) (portal.md, "Celular (21)" e "Igualar (3)"). */
-function PreguntaCampo({ p, valor, onChange, error, soloLectura, grande, enLinea }: { p: Pregunta; valor: string | string[] | undefined; onChange: (v: string | string[]) => void; error: boolean; soloLectura?: boolean; grande?: boolean; enLinea?: boolean }) {
+function PreguntaCampo({ p, valor, onChange, error, soloLectura, grande }: { p: Pregunta; valor: string | string[] | undefined; onChange: (v: string | string[]) => void; error: boolean; soloLectura?: boolean; grande?: boolean }) {
   const lista = Array.isArray(valor) ? valor : []
   const uno = typeof valor === 'string' ? valor : ''
   const contestada = Array.isArray(valor) ? valor.length > 0 : !!uno
@@ -60,11 +60,11 @@ function PreguntaCampo({ p, valor, onChange, error, soloLectura, grande, enLinea
       {p.tipo === 'text' && <textarea value={uno} onChange={(e) => onChange(e.target.value)} readOnly={soloLectura} rows={3} placeholder={soloLectura ? 'Not answered' : 'Enter text here...'} aria-label={p.texto} className={cn(control(), 'resize-none px-3 py-2')} />}
       {p.tipo === 'teeth' && <Dientes valor={lista} onChange={onChange} soloLectura={soloLectura} />}
       {opciones.length > 0 && (
-        <div role="group" aria-label={p.texto} className={cn('flex flex-wrap gap-1.5', grande && p.tipo !== 'number' && (enLinea ? 'gap-2' : 'flex-col gap-2'), grande && p.tipo === 'number' && 'grid grid-cols-6 sm:grid-cols-11')}>
+        <div role="group" aria-label={p.texto} className={cn('flex flex-wrap gap-1.5', grande && p.tipo !== 'number' && 'flex-col gap-2', grande && p.tipo === 'number' && 'grid grid-cols-6 sm:grid-cols-11')}>
           {opciones.map((o) => {
             const on = p.tipo === 'multiple' ? lista.includes(o) : uno === o
             return (
-              <button key={o} type="button" aria-pressed={on} disabled={soloLectura} onClick={() => elegir(o)} className={cn(CHIP_OPCION, 'max-sm:h-9 max-sm:text-[13px]', p.tipo === 'number' && 'min-w-8 px-0 tabular-nums max-sm:min-w-9', grande && p.tipo !== 'number' && (enLinea ? 'h-10 px-4 text-[14px]' : 'h-12 w-full justify-start px-4 text-[15px]'), grande && p.tipo === 'number' && (enLinea ? 'h-10 w-full' : 'h-11 w-full'), on ? SELECCIONADO : CHIP_OPCION_LIBRE, soloLectura && 'pointer-events-none')}>
+              <button key={o} type="button" aria-pressed={on} disabled={soloLectura} onClick={() => elegir(o)} className={cn(CHIP_OPCION, 'max-sm:h-9 max-sm:text-[13px]', p.tipo === 'number' && 'min-w-8 px-0 tabular-nums max-sm:min-w-9', grande && p.tipo !== 'number' && 'h-12 w-full justify-start px-4 text-[15px]', grande && p.tipo === 'number' && 'h-11 w-full', on ? SELECCIONADO : CHIP_OPCION_LIBRE, soloLectura && 'pointer-events-none')}>
                 {o}
               </button>
             )
@@ -87,11 +87,9 @@ function respuestaDe(p: Pregunta, v: string | string[] | undefined) {
 
 /* Cada respuesta del resumen es plegable (la pregunta y un renglón de la respuesta; abierta, la respuesta entera) y se
    edita desde ahí con el lápiz (portal.md, "Resumen editable (1)"). */
-function FilaRespuesta({ p, r, falta, onEditar, edicion }: { p: Pregunta; r: string | null; falta: boolean; onEditar: () => void; edicion?: ReactNode }) {
+function FilaRespuesta({ p, r, falta, onEditar }: { p: Pregunta; r: string | null; falta: boolean; onEditar: () => void }) {
   const [abierta, setAbierta] = useState(false)
   const id = useId()
-  /* En escritorio, Edit abre la pregunta ahí mismo, sin salir del resumen (portal.md, "Escritorio en una página (1)"). */
-  if (edicion) return <li className="p-3">{edicion}</li>
   return (
     <li>
       <div className="flex items-center gap-1 pr-2">
@@ -103,7 +101,7 @@ function FilaRespuesta({ p, r, falta, onEditar, edicion }: { p: Pregunta; r: str
           </span>
           <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-ink-muted transition-transform', abierta && 'rotate-180')} />
         </button>
-        <Button variant="ghost" size="sm" aria-label={`Edit answer: ${p.texto}`} data-editar={p.id} onClick={onEditar} className="h-10 shrink-0 gap-1.5 px-2.5 text-dash-blue">
+        <Button variant="ghost" size="sm" aria-label={`Edit answer: ${p.texto}`} onClick={onEditar} className="h-10 shrink-0 gap-1.5 px-2.5 text-dash-blue">
           <Pencil className="size-4" /><span className="max-sm:sr-only">Edit</span>
         </Button>
       </div>
@@ -112,7 +110,7 @@ function FilaRespuesta({ p, r, falta, onEditar, edicion }: { p: Pregunta; r: str
   )
 }
 
-function ResumenRespuestas({ q, resp, falta, onEditar, edicion }: { q: Cuestionario; resp: Respuestas; falta: (p: Pregunta) => boolean; onEditar: (id: string) => void; edicion?: { id: string; nodo: ReactNode } }) {
+function ResumenRespuestas({ q, resp, falta, onEditar }: { q: Cuestionario; resp: Respuestas; falta: (p: Pregunta) => boolean; onEditar: (id: string) => void }) {
   return (
     <div className="mt-5 flex flex-col gap-5">
       {q.pasos.map((paso) => (
@@ -121,7 +119,7 @@ function ResumenRespuestas({ q, resp, falta, onEditar, edicion }: { q: Cuestiona
             <CircleCheck className={cn('size-3.5', paso.preguntas.some(falta) ? 'text-ink-faint' : 'text-dash-ok-fg')} aria-hidden />{paso.nombre}
           </h3>
           <ul className="divide-y divide-line-soft rounded-lg border border-line">
-            {paso.preguntas.map((p) => <FilaRespuesta key={p.id} p={p} r={respuestaDe(p, resp[p.id])} falta={falta(p)} onEditar={() => onEditar(p.id)} edicion={edicion?.id === p.id ? edicion.nodo : undefined} />)}
+            {paso.preguntas.map((p) => <FilaRespuesta key={p.id} p={p} r={respuestaDe(p, resp[p.id])} falta={falta(p)} onEditar={() => onEditar(p.id)} />)}
           </ul>
         </section>
       ))}
@@ -129,9 +127,8 @@ function ResumenRespuestas({ q, resp, falta, onEditar, edicion }: { q: Cuestiona
   )
 }
 
-/** Una pregunta por pantalla con Back y Next; en escritorio (`todoJunto`) todas en una página; enviado, el resumen de
-    respuestas (portal.md, "Celular (8)", "Igualar (3)" y "Escritorio en una página (1)"). */
-function Formulario({ q, onSalir, todoJunto }: { q: Cuestionario; onSalir: () => void; todoJunto: boolean }) {
+/** Una pregunta por pantalla con Back y Next; enviado, el resumen de respuestas (portal.md, "Questionnaire", "Celular (8)" e "Igualar (3)"). */
+function Formulario({ q, onSalir }: { q: Cuestionario; onSalir: () => void }) {
   const { avance, guardarPaso, guardarBorrador } = usePortal()
   const av = avance(q.id)
   const enviado = av.enviado
@@ -169,7 +166,6 @@ function Formulario({ q, onSalir, todoJunto }: { q: Cuestionario; onSalir: () =>
   const [actual, setActual] = useState(() => Math.max(0, todas.findIndex((x) => vacia(resp[x.id]))))
   const [sentido, setSentido] = useState<1 | -1>(1)
   const [errorActual, setErrorActual] = useState(false)
-  const [editando, setEditando] = useState<string | null>(null)
   const pregunta = todas[actual]
   const pasoActual = q.pasos.find((x) => x.preguntas.includes(pregunta))
   const ir = (n: number, conError = false) => {
@@ -183,61 +179,21 @@ function Formulario({ q, onSalir, todoJunto }: { q: Cuestionario; onSalir: () =>
     ir(actual + 1)
   }
   const verResumen = () => { setRevision(true); setDesdeResumen(false); setErrorActual(false); raiz.current?.scrollIntoView({ block: 'start' }) }
-  const editar = (id: string) => {
-    antes.current = resp[id]
-    if (todoJunto) { setEditando(id); setErrorActual(false); return }
-    ir(todas.findIndex((x) => x.id === id)); setDesdeResumen(true)
-  }
+  const editar = (id: string) => { antes.current = resp[id]; ir(todas.findIndex((x) => x.id === id)); setDesdeResumen(true) }
   /* Desde Edit el botón es Save: vuelve al resumen y, si ya estaba enviado, guarda en el momento (portal.md, "Resumen editable (2)"). */
   const guardarEdicion = () => {
     if (enviado) { guardarPaso(q.id, resp, q.pasos.length - 1, q.pasos.length); aviso.ok('Answer saved.') }
     verResumen()
   }
   const cancelarEdicion = () => { setResp((r) => ({ ...r, [pregunta.id]: antes.current ?? '' })); verResumen() }
-  /* La misma edición, en el lugar (escritorio). */
-  const guardarAca = (p: Pregunta) => {
-    if (falta(p)) return setErrorActual(true)
-    if (enviado) { guardarPaso(q.id, resp, q.pasos.length - 1, q.pasos.length); aviso.ok('Answer saved.') }
-    setEditando(null)
-  }
-  const cancelarAca = (p: Pregunta) => { setResp((r) => ({ ...r, [p.id]: antes.current ?? '' })); setEditando(null); setErrorActual(false) }
-  /* El foco entra a la pregunta al editar y vuelve a su Edit al cerrar. */
-  const ultima = useRef<string | null>(null)
-  useEffect(() => {
-    const id = editando ?? ultima.current
-    ultima.current = editando
-    if (!id) return
-    raiz.current?.querySelector<HTMLElement>(editando ? `[data-edicion="${id}"] :is(button, textarea)` : `[data-editar="${id}"]`)?.focus()
-  }, [editando])
-  const pEditada = todas.find((x) => x.id === editando)
-  const edicion = pEditada && {
-    id: pEditada.id,
-    nodo: (
-      <div data-edicion={pEditada.id} className="flex flex-col gap-3">
-        <PreguntaCampo p={pEditada} valor={resp[pEditada.id]} grande enLinea onChange={(v) => { responder(pEditada.id, v); setErrorActual(false) }} error={errorActual && falta(pEditada)} />
-        <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => cancelarAca(pEditada)}><X /> Cancel</Button>
-          <Button onClick={() => guardarAca(pEditada)}><Check /> Save</Button>
-        </div>
-      </div>
-    ),
-  }
-  /* Escritorio: lo que falta se marca en rojo y se baja a la primera. */
-  const [marcar, setMarcar] = useState(false)
 
   const enviar = () => {
     const conFalta = q.pasos.filter((p) => p.preguntas.some(falta)).map((p) => p.nombre)
-    if (conFalta.length && todoJunto) {
-      setMarcar(true)
-      raiz.current?.querySelector(`[data-pregunta="${todas.find(falta)!.id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-      return
-    }
     if (conFalta.length) { ir(todas.findIndex(falta), true); setDesdeResumen(true); return }
     setGuardando(true)
     window.setTimeout(() => {
       guardarPaso(q.id, resp, q.pasos.length - 1, q.pasos.length)
       setGuardando(false)
-      if (todoJunto) verResumen()
       aviso.ok(enviado ? `${q.nombre} updated.` : `${q.nombre} submitted. Thank you!`)
     }, 350)
   }
@@ -260,41 +216,17 @@ function Formulario({ q, onSalir, todoJunto }: { q: Cuestionario; onSalir: () =>
           </span>
         )}
       </div>
-      {!revision && todoJunto ? (
-        <div className="mt-6 flex flex-col gap-8">
-          {q.pasos.map((paso) => (
-            <section key={paso.nombre} aria-label={paso.nombre} className="flex flex-col gap-3">
-              <h3 className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
-                <CircleCheck className={cn('size-3.5', paso.preguntas.some(falta) || paso.preguntas.every((x) => vacia(resp[x.id])) ? 'text-ink-faint' : 'text-dash-ok-fg')} aria-hidden />{paso.nombre}
-              </h3>
-              {paso.preguntas.map((p) => (
-                <div key={p.id} data-pregunta={p.id} className="scroll-mt-6">
-                  <PreguntaCampo p={p} valor={resp[p.id]} grande enLinea onChange={(v) => responder(p.id, v)} error={marcar && falta(p)} />
-                </div>
-              ))}
-            </section>
-          ))}
-        </div>
-      ) : !revision ? (
+      {!revision ? (
         <div className="mt-5 flex flex-1 flex-col gap-3 overflow-x-clip">
           <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">{pasoActual?.nombre}</p>
           <div key={pregunta.id} data-pregunta={pregunta.id} className={sentido === 1 ? 'motion-safe:animate-[paso-entra_var(--duracion-lenta)_var(--ease-fluido)]' : 'motion-safe:animate-[paso-vuelve_var(--duracion-lenta)_var(--ease-fluido)]'}>
             <PreguntaCampo p={pregunta} valor={resp[pregunta.id]} grande onChange={(v) => { responder(pregunta.id, v); setErrorActual(false) }} error={errorActual && falta(pregunta)} />
           </div>
         </div>
-      ) : <ResumenRespuestas q={q} resp={resp} falta={falta} onEditar={editar} edicion={edicion || undefined} />}
+      ) : <ResumenRespuestas q={q} resp={resp} falta={falta} onEditar={editar} />}
       {/* Mientras se contesta, el pie queda fijo abajo (en el celular, arriba de la barra), con cuánto falta (portal.md, "Celular (4)"). */}
       <div className={cn('mt-10 flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-5 [&>button]:flex-1 sm:[&>button]:flex-none', (!revision || !enviado) && 'sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-6 bg-surface px-6 pt-3 pb-3 shadow-[0_-8px_12px_-10px_rgb(0_0_0/0.25)] lg:bottom-0')}>
-        {!revision && todoJunto ? (
-          <>
-            <div className="flex w-full items-center gap-3">
-              <span className="min-w-0 flex-1"><BarraAvance valor={Math.round((contestadas / todas.length) * 100)} label={`${q.nombre} progress`} /></span>
-              <span className="shrink-0 text-[12px] text-ink-muted tabular-nums">{contestadas} of {todas.length} answered</span>
-            </div>
-            <Button variant="secondary" className="h-11" onClick={onSalir}><X /> Close</Button>
-            <Button className="h-11" loading={guardando} onClick={enviar}><Check /> Submit</Button>
-          </>
-        ) : !revision ? (
+        {!revision ? (
           <>
             <div className="flex w-full items-center gap-3">
               <span className="min-w-0 flex-1"><BarraAvance valor={Math.round(((actual + 1) / todas.length) * 100)} label={`${q.nombre} progress`} /></span>
@@ -358,7 +290,7 @@ export default function Questionnaires() {
   const elegir = (id: string | null) => setParams(id ? { q: id } : {})
   /* Salir del cuestionario vuelve a donde estaba (el Overview si entró desde ahí), no a otra pregunta (portal.md, "Celular (10)"). */
   const volver = useVolver('/questionnaires')
-  /* Escritorio: la lista a la izquierda y el cuestionario a la derecha, en la misma página (portal.md, "Escritorio en una página (1)"). */
+  /* Escritorio: la lista a la izquierda y el cuestionario (de a una pregunta) a la derecha, en la misma página (portal.md, "Escritorio en una página (1)" y "(4)"). */
   const escritorio = useMedia('(min-width: 1024px)')
   const salir = escritorio ? () => elegir(null) : volver
   useEffect(() => { if (elegido) window.scrollTo({ top: 0 }) }, [elegido])
@@ -398,13 +330,13 @@ export default function Questionnaires() {
       <div className="grid grid-cols-[300px_minmax(0,1fr)] items-start gap-5">
         <div className="sticky top-4">{listaCard}</div>
         <Card className="p-6">
-          {elegido ? <Formulario key={elegido.id} q={elegido} onSalir={salir} todoJunto />
+          {elegido ? <Formulario key={elegido.id} q={elegido} onSalir={salir} />
             : <EmptyState icon={ClipboardList} title="No questionnaire selected" detail="Choose a questionnaire on the left to answer it or review what you sent." className="min-h-[420px]" />}
         </Card>
       </div>
     </div>
   )
-  if (elegido) return <div className={COLUMNA}><Card className="p-6"><Formulario key={elegido.id} q={elegido} onSalir={salir} todoJunto={false} /></Card></div>
+  if (elegido) return <div className={COLUMNA}><Card className="p-6"><Formulario key={elegido.id} q={elegido} onSalir={salir} /></Card></div>
   return (
     <div className={cn(COLUMNA, 'flex flex-col gap-5')}>
       <SectionHeader title="Questionnaire" />

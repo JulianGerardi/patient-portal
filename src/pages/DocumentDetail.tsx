@@ -4,7 +4,7 @@ import { Ban, FileX, PenLine } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
 import { DocumentViewer } from '@/components/ui/document-viewer'
-import { VisorEnLinea } from '@/components/portal/MaestroDetalle'
+import { usePantallaCompleta, VisorEnLinea } from '@/components/portal/MaestroDetalle'
 import { DocumentHtml } from '@/components/ui/document-html'
 import { hojaDocumento } from '@/components/portal/hojas'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -21,8 +21,10 @@ export default function DocumentDetail({ enLinea }: { enLinea?: boolean }) {
   const { id } = useParams()
   const navigate = useNavigate()
   const atras = useVolver('/documents') // vuelve a donde estaba, sin apilar la lista (portal.md, "Celular (16)")
-  const volver = enLinea ? () => navigate('/documents') : atras
-  const Visor = enLinea ? VisorEnLinea : DocumentViewer
+  /* Full screen abre el visor entero; al cerrarlo vuelve a la página (portal.md, "Escritorio en una página (4)"). */
+  const { completa, abrir, salir } = usePantallaCompleta()
+  const volver = !enLinea ? atras : completa ? salir : () => navigate('/documents')
+  const Visor = enLinea && !completa ? VisorEnLinea : DocumentViewer
   const { documentos, paciente, resolverDocumento } = usePortal()
   const doc = documentos.find((d) => d.id === id)
   const [firmar, setFirmar] = useState(false)
@@ -46,9 +48,10 @@ export default function DocumentDetail({ enLinea }: { enLinea?: boolean }) {
         title={doc.nombre}
         subtitle={`${doc.tipo} · ${paciente.nombre}`}
         status={<Pill tone={TONO_DOCUMENTO[doc.estado]}>{NOMBRE_ESTADO_DOC[doc.estado]}</Pill>}
-        backLabel="Back to documents"
+        backLabel={completa ? 'Exit full screen' : 'Back to documents'}
         onBack={volver}
         onPdf={() => window.print()}
+        onCompleta={abrir}
         footer={doc.estado === 'Pending' ? (
           <div className="flex gap-3 max-sm:w-full max-sm:[&>button]:flex-1 sm:ml-auto">
             <Button variant="secondary" size="md" onClick={() => setRechazar(true)}><Ban /> Reject</Button>

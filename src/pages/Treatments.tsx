@@ -11,7 +11,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DocumentHtml } from '@/components/ui/document-html'
 import { DocumentViewer } from '@/components/ui/document-viewer'
-import { MaestroDetalle, VisorEnLinea } from '@/components/portal/MaestroDetalle'
+import { MaestroDetalle, usePantallaCompleta, VisorEnLinea } from '@/components/portal/MaestroDetalle'
 import { useMedia } from '@/lib/media'
 import { hojaCaso } from '@/components/portal/hojas'
 import { aviso } from '@/components/ui/toaster'
@@ -165,8 +165,10 @@ export function TreatmentDetail({ enLinea }: { enLinea?: boolean }) {
   const { id } = useParams()
   const navigate = useNavigate()
   const atras = useVolver('/treatments') // como el documento (portal.md, "Celular (16)")
-  const volver = enLinea ? () => navigate('/treatments') : atras
-  const Visor = enLinea ? VisorEnLinea : DocumentViewer
+  /* Full screen como en Documents (portal.md, "Escritorio en una página (4)"). */
+  const { completa, abrir, salir } = usePantallaCompleta()
+  const volver = !enLinea ? atras : completa ? salir : () => navigate('/treatments')
+  const Visor = enLinea && !completa ? VisorEnLinea : DocumentViewer
   const { planes, decidirCaso, paciente } = usePortal()
   const plan = planes.find((p) => p.id === id)
   const [tab, setTab] = useState(() => plan?.casos.find((c) => c.estado === 'Pending')?.id ?? plan?.casos[0]?.id ?? '')
@@ -188,9 +190,10 @@ export function TreatmentDetail({ enLinea }: { enLinea?: boolean }) {
         title={plan.nombre}
         subtitle={`${plan.profesional} · Presented ${fecha(plan.presentado)}`}
         status={<Pill tone={TONO_CASO[caso.estado]}>{NOMBRE_CASO[caso.estado]}</Pill>}
-        backLabel="Back to treatment plans"
+        backLabel={completa ? 'Exit full screen' : 'Back to treatment plans'}
         onBack={volver}
         onPdf={() => window.print()}
+        onCompleta={abrir}
         footer={caso.estado === 'Pending' ? (
           <div className="flex flex-wrap gap-x-3 gap-y-2 max-sm:w-full max-sm:[&>button]:flex-1 sm:ml-auto">
             {plan.casos.length > 1 && <p className="w-full truncate text-[12px] text-ink-muted">Selected: <span className="font-semibold text-ink">{caso.nombre}</span></p>}
