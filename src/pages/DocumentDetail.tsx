@@ -4,29 +4,34 @@ import { Ban, FileX, PenLine } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Pill } from '@/components/ui/pill'
 import { DocumentViewer } from '@/components/ui/document-viewer'
+import { VisorEnLinea } from '@/components/portal/MaestroDetalle'
 import { DocumentHtml } from '@/components/ui/document-html'
 import { hojaDocumento } from '@/components/portal/hojas'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { FirmaFacil } from '@/components/portal/FirmaFacil'
 import { aviso } from '@/components/ui/toaster'
-import { NOMBRE_ESTADO_DOC, SOBRE_HOJA, TONO_DOCUMENTO, useVolver } from '@/components/portal/piezas'
+import { Card, NOMBRE_ESTADO_DOC, SOBRE_HOJA, TONO_DOCUMENTO, useVolver } from '@/components/portal/piezas'
 import { Alert } from '@/components/ui/alert'
 import { usePortal } from '@/data/store'
 import { CLINICA } from '@/data/portal'
 
-export default function DocumentDetail() {
+/** `enLinea`: en escritorio, al lado de la lista; la X vuelve a Documents (portal.md, "Escritorio en una página (3)"). */
+export default function DocumentDetail({ enLinea }: { enLinea?: boolean }) {
   const { id } = useParams()
   const navigate = useNavigate()
-  const volver = useVolver('/documents') // vuelve a donde estaba, sin apilar la lista (portal.md, "Celular (16)")
+  const atras = useVolver('/documents') // vuelve a donde estaba, sin apilar la lista (portal.md, "Celular (16)")
+  const volver = enLinea ? () => navigate('/documents') : atras
+  const Visor = enLinea ? VisorEnLinea : DocumentViewer
   const { documentos, paciente, resolverDocumento } = usePortal()
   const doc = documentos.find((d) => d.id === id)
   const [firmar, setFirmar] = useState(false)
   const [rechazar, setRechazar] = useState(false)
 
-  if (!doc) return (
-    <EmptyState icon={FileX} title="Document not found" detail="It may have been removed by the clinic." accion={{ label: 'Back to documents', onClick: () => navigate('/documents') }} className="py-16" />
-  )
+  if (!doc) {
+    const vacio = <EmptyState icon={FileX} title="Document not found" detail="It may have been removed by the clinic." accion={{ label: 'Back to documents', onClick: () => navigate('/documents') }} className="py-16" />
+    return enLinea ? <Card className="flex h-full">{vacio}</Card> : vacio
+  }
 
   const firmado = () => { resolverDocumento(doc.id, 'Signed'); setFirmar(false); aviso.ok('Document signed.') }
   const nota = doc.estado === 'Rejected'
@@ -37,7 +42,7 @@ export default function DocumentDetail() {
 
   return (
     <>
-      <DocumentViewer
+      <Visor
         title={doc.nombre}
         subtitle={`${doc.tipo} · ${paciente.nombre}`}
         status={<Pill tone={TONO_DOCUMENTO[doc.estado]}>{NOMBRE_ESTADO_DOC[doc.estado]}</Pill>}
@@ -54,7 +59,7 @@ export default function DocumentDetail() {
         {/* El aviso va sobre la hoja, con su ancho, no en la cabecera a todo lo ancho (Julián, 2026-12-02). */}
         {nota && <div className={SOBRE_HOJA}><Alert tone={doc.estado === 'Pending' ? 'info' : 'neutral'} title={nota.title}>{nota.detail}</Alert></div>}
         <DocumentHtml html={hojaDocumento(doc, paciente)} title={doc.nombre} />
-      </DocumentViewer>
+      </Visor>
 
       {firmar && <FirmaFacil onCancel={() => setFirmar(false)} onFirmar={firmado} />}
       {rechazar && (

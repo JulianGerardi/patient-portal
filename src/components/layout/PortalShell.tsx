@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { Archive, BellDot, ClipboardList, FileText, House, IdCard, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useMedia } from '@/lib/media'
 import { ANCHO_PAGINA, CONTENEDOR_PAGINA } from '@/lib/estilos'
 import { Globo } from '@/components/ui/globo'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -118,10 +119,12 @@ function BarraInferior() {
 export function PortalShell() {
   const { sesion } = usePortal()
   const { pathname } = useLocation()
+  const escritorio = useMedia('(min-width: 1024px)')
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   if (!sesion) return <Navigate to="/login" replace />
-  /* El detalle de un documento ocupa la pantalla entera, sin la barra de abajo (como el visor del original). */
-  const completa = /^\/(documents|treatments)\/.+|^\/appointments/.test(pathname)
+  /* El detalle de un documento ocupa la pantalla entera, sin la barra de abajo (como el visor del original); en escritorio
+     va dentro de la página, al lado de la lista (portal.md, "Escritorio en una página (3)"). */
+  const completa = (!escritorio && /^\/(documents|treatments)\/.+/.test(pathname)) || /^\/appointments/.test(pathname)
   return (
     <div className="flex min-h-svh flex-col bg-page-background">
       <a href="#contenido" className="sr-only z-[70] rounded-md bg-dash-blue px-4 py-2.5 text-[13px] font-semibold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-3">Skip to main content</a>

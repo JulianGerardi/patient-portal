@@ -166,8 +166,8 @@ export function useEsCelular() {
 }
 
 /** Celular: una fila que se toca entera, como las de Needs your attention: ícono, nombre, una línea, estado y flecha. */
-export function FilaToque({ icon: Icon, titulo, sub, pill, pillAlLado, to, onClick, tonoIcono, className }: {
-  icon: LucideIcon; titulo: ReactNode; sub?: ReactNode; pill?: ReactNode; pillAlLado?: boolean; to?: string; onClick?: () => void; tonoIcono?: string; className?: string
+export function FilaToque({ icon: Icon, titulo, sub, pill, pillAlLado, to, onClick, tonoIcono, activo, className }: {
+  icon: LucideIcon; titulo: ReactNode; sub?: ReactNode; pill?: ReactNode; pillAlLado?: boolean; to?: string; onClick?: () => void; tonoIcono?: string; activo?: boolean; className?: string
 }) {
   const cuerpo = (
     <>
@@ -185,9 +185,10 @@ export function FilaToque({ icon: Icon, titulo, sub, pill, pillAlLado, to, onCli
       {(to || onClick) && <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-faint" />}
     </>
   )
-  const clase = cn('@container flex w-full items-center gap-2.5 p-3 text-left', (to || onClick) && 'transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue active:bg-surface-muted', className)
-  if (to) return <Link to={to} className={clase}>{cuerpo}</Link>
-  if (onClick) return <button type="button" onClick={onClick} className={clase}>{cuerpo}</button>
+  const clase = cn('@container flex w-full items-center gap-2.5 p-3 text-left', (to || onClick) && 'transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dash-blue active:bg-surface-muted', activo && 'bg-dash-count-bg hover:bg-dash-count-bg', className)
+  const actual = activo ? 'page' as const : undefined
+  if (to) return <Link to={to} aria-current={actual} className={clase}>{cuerpo}</Link>
+  if (onClick) return <button type="button" onClick={onClick} aria-current={actual} className={clase}>{cuerpo}</button>
   return <div className={clase}>{cuerpo}</div>
 }
 

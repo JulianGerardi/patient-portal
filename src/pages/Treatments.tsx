@@ -11,6 +11,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DocumentHtml } from '@/components/ui/document-html'
 import { DocumentViewer } from '@/components/ui/document-viewer'
+import { MaestroDetalle, VisorEnLinea } from '@/components/portal/MaestroDetalle'
+import { useMedia } from '@/lib/media'
 import { hojaCaso } from '@/components/portal/hojas'
 import { aviso } from '@/components/ui/toaster'
 import { BarraAvance, COLUMNA, Card, InnerCard, Resumen, SOBRE_HOJA, SectionHeader, useVolver } from '@/components/portal/piezas'
@@ -94,11 +96,11 @@ const NOMBRE_CASO: Record<Caso['estado'], string> = { Pending: 'Presented', Acce
 const TONO_ESTADO: Record<string, PillTone> = { Presented: 'info', Accepted: 'success', 'In progress': 'info', Completed: 'success', Discarded: 'danger' }
 
 /** La card de plan de la app (PlanCard de red-clone, clinical/TreatmentPlanList): toda la card abre el plan. */
-export function PlanCard({ plan, onAbrir }: { plan: Plan; onAbrir: () => void }) {
+export function PlanCard({ plan, onAbrir, activo }: { plan: Plan; onAbrir: () => void; activo?: boolean }) {
   const r = resumen(plan)
   return (
-    <article className={cn(TARJETA_PANEL, 'group has-[[data-abrir]:focus-visible]:outline-dash-blue relative overflow-hidden transition-colors hover:bg-surface-muted has-[[data-abrir]:focus-visible]:outline-2')}>
-      <button type="button" data-abrir onClick={onAbrir} aria-label={`Open ${plan.nombre}`} className="absolute inset-0 rounded-lg focus-visible:outline-none" />
+    <article className={cn(TARJETA_PANEL, 'group has-[[data-abrir]:focus-visible]:outline-dash-blue relative overflow-hidden transition-colors hover:bg-surface-muted has-[[data-abrir]:focus-visible]:outline-2', activo && 'border-dash-blue ring-1 ring-dash-blue')}>
+      <button type="button" data-abrir onClick={onAbrir} aria-label={`Open ${plan.nombre}`} aria-current={activo ? 'page' : undefined} className="absolute inset-0 rounded-lg focus-visible:outline-none" />
       <header className="flex items-center gap-3 px-4 py-3">
         <Avatar initials={inicialesDe(plan.profesional)} size={36} />
         <span className="min-w-0 flex-1 leading-tight">
@@ -121,37 +123,56 @@ export function PlanCard({ plan, onAbrir }: { plan: Plan; onAbrir: () => void })
   )
 }
 
-export function TreatmentsList() {
+/* Celular y tablet: la lista y el plan a pantalla completa. Escritorio: los dos en la misma página (portal.md, "Escritorio en una página (3)"). */
+export default function Plans() {
+  const { id } = useParams()
+  const escritorio = useMedia('(min-width: 1024px)')
+  if (!escritorio) return id ? <TreatmentDetail /> : (
+    <div className={cn(COLUMNA, 'flex flex-col gap-4')}>
+      <SectionHeader title="Treatment plans" />
+      <ListaPlanes />
+    </div>
+  )
+  return (
+    <MaestroDetalle titulo="Treatment plans" lista={<ListaPlanes activo={id} />}>
+      {id ? <TreatmentDetail key={id} enLinea />
+        : <Card className="flex h-full"><EmptyState icon={Archive} title="No plan selected" detail="Choose a treatment plan on the left to review its options and decide." /></Card>}
+    </MaestroDetalle>
+  )
+}
+
+function ListaPlanes({ activo }: { activo?: string }) {
   const navigate = useNavigate()
   const { planes } = usePortal()
   const orden = [...planes].sort((a, b) => Number(b.casos.some((c) => c.estado === 'Pending')) - Number(a.casos.some((c) => c.estado === 'Pending')))
   const porDecidir = orden.filter((pl) => pl.casos.some((c) => c.estado === 'Pending'))
   return (
-    <div className={cn(COLUMNA, 'flex flex-col gap-4')}>
-      <SectionHeader title="Treatment plans" />
+    <>
       <Resumen titulo="Waiting for your decision" n={porDecidir.length} texto={['plan to review', 'plans to review']} listo="No plans waiting for a decision."
         icon={Archive} accion={porDecidir[0] && { label: 'Review', to: `/treatments/${porDecidir[0].id}` }} />
       {orden.length === 0 ? (
         <Card><EmptyState icon={Archive} title="No treatment plans yet" detail="When your dentist presents a plan, you'll review it here." className="py-16" /></Card>
       ) : (
         <div className="grid gap-5">
-          {orden.map((pl) => <PlanCard key={pl.id} plan={pl} onAbrir={() => navigate(`/treatments/${pl.id}`)} />)}
+          {orden.map((pl) => <PlanCard key={pl.id} plan={pl} activo={pl.id === activo} onAbrir={() => navigate(`/treatments/${pl.id}`)} />)}
         </div>
       )}
-    </div>
+    </>
   )
 }
 
-export function TreatmentDetail() {
+export function TreatmentDetail({ enLinea }: { enLinea?: boolean }) {
   const { id } = useParams()
   const navigate = useNavigate()
-  const volver = useVolver('/treatments') // como el documento (portal.md, "Celular (16)")
+  const atras = useVolver('/treatments') // como el documento (portal.md, "Celular (16)")
+  const volver = enLinea ? () => navigate('/treatments') : atras
+  const Visor = enLinea ? VisorEnLinea : DocumentViewer
   const { planes, decidirCaso, paciente } = usePortal()
   const plan = planes.find((p) => p.id === id)
   const [tab, setTab] = useState(() => plan?.casos.find((c) => c.estado === 'Pending')?.id ?? plan?.casos[0]?.id ?? '')
   const [decision, setDecision] = useState<{ caso: Caso; d: 'Accepted' | 'Discarded' } | null>(null)
 
-  if (!plan) return <Card><EmptyState icon={Archive} title="Treatment plan not found" accion={{ label: 'Back to treatment plans', onClick: () => navigate('/treatments') }} className="py-16" /></Card>
+  if (!plan) return <Card className={cn(enLinea && 'flex h-full')}><EmptyState icon={Archive} title="Treatment plan not found" accion={{ label: 'Back to treatment plans', onClick: () => navigate('/treatments') }} className="py-16" /></Card>
 
   const caso = plan.casos.find((c) => c.id === tab) ?? plan.casos[0]
   const pendientes = plan.casos.filter((c) => c.estado === 'Pending')
@@ -163,7 +184,7 @@ export function TreatmentDetail() {
      una franja que las compara (design-reference/portal.md, "Treatment plans"). */
   return (
     <>
-      <DocumentViewer
+      <Visor
         title={plan.nombre}
         subtitle={`${plan.profesional} · Presented ${fecha(plan.presentado)}`}
         status={<Pill tone={TONO_CASO[caso.estado]}>{NOMBRE_CASO[caso.estado]}</Pill>}
@@ -178,19 +199,19 @@ export function TreatmentDetail() {
           </div>
         ) : undefined}
       >
-        <div className={SOBRE_HOJA}>
+        <div className={cn(SOBRE_HOJA, '@container')}>
           {caso.estado === 'Pending' && <Alert title={pendientes.length > 1 ? `Review the ${plan.casos.length} options and choose one. Accepting one discards the others.` : 'Read the whole plan before deciding.'} />}
           {plan.casos.length > 1 && <Comparar casos={plan.casos} actual={caso.id} onVer={setTab} />}
-          <InnerCard className="grid grid-cols-2 gap-x-6 gap-y-3 bg-surface p-4 sm:grid-cols-5">
-            <Dato label="Status" valor={<Pill tone={TONO_CASO[caso.estado]} size="sm">{NOMBRE_CASO[caso.estado]}</Pill>} className="max-sm:col-span-2" />
+          <InnerCard className="grid grid-cols-2 gap-x-6 gap-y-3 bg-surface p-4 @2xl:grid-cols-5">
+            <Dato label="Status" valor={<Pill tone={TONO_CASO[caso.estado]} size="sm">{NOMBRE_CASO[caso.estado]}</Pill>} className="@max-2xl:col-span-2" />
             <Dato label="Option" valor={caso.tipo} icono={caso.tipo === 'Recommended' ? Star : Layers} />
-            <Dato label="Visits" valor={`${caso.visitas} · ${caso.procedimientos.length} procedures`} icono={CalendarDays} />
+            <Dato label="Visits" valor={<span className="whitespace-normal">{caso.visitas} · {caso.procedimientos.length} procedures</span>} icono={CalendarDays} />
             <Dato label="Total amount" valor={moneda(t.total)} icono={DollarSign} />
             <Dato label="Your estimated portion" valor={moneda(t.paciente)} icono={Wallet} />
           </InnerCard>
         </div>
         <DocumentHtml html={hojaCaso(plan, caso, paciente)} title={`Dental Treatment Plan & Informed Consent - ${caso.nombre}`} />
-      </DocumentViewer>
+      </Visor>
 
       {decision && (
         // Textos de CON-3191 (aceptar) y CON-3192 (descartar).

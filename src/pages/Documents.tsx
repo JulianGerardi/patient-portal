@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { FileText, Signature } from 'lucide-react'
 import { Pill } from '@/components/ui/pill'
 import { cn } from '@/lib/utils'
@@ -7,12 +7,33 @@ import { SearchInput } from '@/components/ui/search-input'
 import { EmptyState } from '@/components/ui/empty-state'
 import { COLUMNA, Card, FilaToque, NOMBRE_ESTADO_DOC, SectionHeader, TONO_DOCUMENTO } from '@/components/portal/piezas'
 import { Globo } from '@/components/ui/globo'
+import { MaestroDetalle } from '@/components/portal/MaestroDetalle'
+import DocumentDetail from '@/pages/DocumentDetail'
+import { useMedia } from '@/lib/media'
 import { usePortal } from '@/data/store'
 import { fecha, type Documento } from '@/data/portal'
 
 const GRUPOS: [string, Documento['estado'][]][] = [['To sign', ['Pending']], ['Signed', ['Signed']], ['Expired and rejected', ['Expired', 'Rejected']]]
 
+/* Celular y tablet: la lista y el documento a pantalla completa. Escritorio: los dos en la misma página (portal.md, "Escritorio en una página (3)"). */
 export default function Documents() {
+  const { id } = useParams()
+  const escritorio = useMedia('(min-width: 1024px)')
+  if (!escritorio) return id ? <DocumentDetail /> : (
+    <div className={cn(COLUMNA, 'flex flex-col gap-5')}>
+      <SectionHeader title="Documents" />
+      <ListaDocumentos />
+    </div>
+  )
+  return (
+    <MaestroDetalle titulo="Documents" lista={<ListaDocumentos activo={id} />}>
+      {id ? <DocumentDetail key={id} enLinea />
+        : <Card className="flex h-full"><EmptyState icon={FileText} title="No document selected" detail="Choose a document on the left to read it, sign it or download it." /></Card>}
+    </MaestroDetalle>
+  )
+}
+
+function ListaDocumentos({ activo }: { activo?: string }) {
   const navigate = useNavigate()
   const { documentos } = usePortal()
   /* Lo que espera firma va primero; después, lo más nuevo. */
@@ -23,8 +44,7 @@ export default function Documents() {
   const vista = filas.filter((d) => coincide(d, q.trim()))
 
   return (
-    <div className={cn(COLUMNA, 'flex flex-col gap-5')}>
-      <SectionHeader title="Documents" />
+    <>
       {/* Buscador y los documentos por estado, en listas compactas que se tocan enteras, en todos los anchos (portal.md, "Celular (8)" e "Igualar (3)"). */}
       <div className="flex flex-col gap-5">
         <SearchInput value={q} onChange={setQ} size="lg" clearable placeholder="Search documents" className="flex-none sm:max-w-none" />
@@ -37,7 +57,7 @@ export default function Documents() {
                 <ul className="divide-y divide-line-soft">
                   {del.map((d) => (
                     <li key={d.id}>
-                      <FilaToque icon={d.estado === 'Pending' ? Signature : FileText} titulo={d.nombre} onClick={() => abrir(d)}
+                      <FilaToque icon={d.estado === 'Pending' ? Signature : FileText} titulo={d.nombre} onClick={() => abrir(d)} activo={d.id === activo}
                         tonoIcono={d.estado === 'Pending' ? 'bg-warn-bg text-attn-fg' : undefined}
                         sub={<><span className="whitespace-nowrap">{d.estado === 'Signed' && d.firmado ? `Signed ${fecha(d.firmado)}` : `Sent ${fecha(d.creado)}`}</span> · <span className="whitespace-nowrap">{d.profesional}</span></>}
                         pill={d.estado !== 'Pending' && d.estado !== 'Signed' && <Pill tone={TONO_DOCUMENTO[d.estado]} size="sm" className="shrink-0">{NOMBRE_ESTADO_DOC[d.estado]}</Pill>} pillAlLado />
@@ -49,6 +69,6 @@ export default function Documents() {
           )
         })}
       </div>
-    </div>
+    </>
   )
 }

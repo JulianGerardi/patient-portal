@@ -9,11 +9,10 @@ import Appointments from './pages/Appointments'
 import Paciente from './pages/Paciente'
 import Overview from '@/pages/Overview'
 import Documents from '@/pages/Documents'
-import DocumentDetail from '@/pages/DocumentDetail'
 import Questionnaires from '@/pages/Questionnaires'
 import Notifications from '@/pages/Notifications'
 import LinkExpired from '@/pages/LinkExpired'
-import { TreatmentDetail, TreatmentsList } from '@/pages/Treatments'
+import Plans from '@/pages/Treatments'
 
 /* Con VITE_HASH_ROUTER=1 las rutas van con # (para publicarlo como página estática). */
 const Router = import.meta.env.VITE_HASH_ROUTER ? HashRouter : BrowserRouter
@@ -32,15 +31,15 @@ export default function App() {
           <Route element={<PortalShell />}>
             <Route index element={<Overview />} />
             <Route path="documents" element={<Documents />} />
-            <Route path="documents/:id" element={<DocumentDetail />} />
+            <Route path="documents/:id" element={<Documents />} />
             <Route path="questionnaires" element={<Questionnaires />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="more" element={<Paciente vista="menu" />} />
             <Route path="more/patient" element={<Paciente vista="info" />} />
             <Route path="more/history/:categoria" element={<Paciente vista="historia" />} />
             <Route path="appointments" element={<Appointments />} />
-            <Route path="treatments" element={<TreatmentsList />} />
-            <Route path="treatments/:id" element={<TreatmentDetail />} />
+            <Route path="treatments" element={<Plans />} />
+            <Route path="treatments/:id" element={<Plans />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
