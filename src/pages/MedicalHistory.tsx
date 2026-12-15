@@ -13,13 +13,20 @@ export const slugDe = (c: Categoria) => Object.keys(SLUG_HISTORIA).find((k) => S
 const TONO: Record<ClinicalItem['status'], 'info' | 'success'> = { Prescribed: 'info', Completed: 'success' }
 
 export default function MedicalHistory() {
-  const { historia } = usePortal()
   const categoria = SLUG_HISTORIA[useParams().categoria ?? '']
   if (!categoria) return <Navigate to="/more" replace />
-  const items = historia[categoria]
   return (
     <div className={`${COLUMNA} flex flex-col gap-5`}>
       <SectionHeader title={categoria} />
+      <ListaHistoria categoria={categoria} />
+    </div>
+  )
+}
+
+/** Lo registrado en una categoría, sin el título de la pantalla. */
+export function ListaHistoria({ categoria }: { categoria: Categoria }) {
+  const items = usePortal().historia[categoria]
+  return (
       <Card className="overflow-hidden">
         {items.length === 0 ? (
           <EmptyState title="Nothing recorded" detail="Your dentist has not recorded anything yet." className="py-8" />
@@ -38,6 +45,5 @@ export default function MedicalHistory() {
           </ul>
         )}
       </Card>
-    </div>
   )
 }

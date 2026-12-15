@@ -6,9 +6,7 @@ import { TituloPagina } from '@/lib/titulo'
 import Login from '@/pages/auth/Login'
 import { ForgotPassword, SelectPatient, SignUp } from '@/pages/auth/flujos'
 import Appointments from './pages/Appointments'
-import More from './pages/More'
-import PatientInfo from './pages/PatientInfo'
-import MedicalHistory from './pages/MedicalHistory'
+import Paciente from './pages/Paciente'
 import Overview from '@/pages/Overview'
 import Documents from '@/pages/Documents'
 import DocumentDetail from '@/pages/DocumentDetail'
@@ -37,9 +35,9 @@ export default function App() {
             <Route path="documents/:id" element={<DocumentDetail />} />
             <Route path="questionnaires" element={<Questionnaires />} />
             <Route path="notifications" element={<Notifications />} />
-            <Route path="more" element={<More />} />
-            <Route path="more/patient" element={<PatientInfo />} />
-            <Route path="more/history/:categoria" element={<MedicalHistory />} />
+            <Route path="more" element={<Paciente vista="menu" />} />
+            <Route path="more/patient" element={<Paciente vista="info" />} />
+            <Route path="more/history/:categoria" element={<Paciente vista="historia" />} />
             <Route path="appointments" element={<Appointments />} />
             <Route path="treatments" element={<TreatmentsList />} />
             <Route path="treatments/:id" element={<TreatmentDetail />} />

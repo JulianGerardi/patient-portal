@@ -9,11 +9,20 @@ import { usePortal } from '@/data/store'
 
 /* Patient information con el diseño de My account: todo a la izquierda, General y Contact lado a lado desde tablet (portal.md, "Celular (12)" y "Paciente (1)"). */
 export default function PatientInfo() {
-  const { paciente } = usePortal()
-  const { general, contacto } = datosDe(paciente)
   return (
     <div className={cn(COLUMNA, 'flex flex-col gap-6')}>
       <SectionHeader title="Patient information" />
+      <DatosPaciente />
+    </div>
+  )
+}
+
+/** La card del paciente y los grupos General y Contact, sin el título de la pantalla. */
+export function DatosPaciente() {
+  const { paciente } = usePortal()
+  const { general, contacto } = datosDe(paciente)
+  return (
+    <>
       <Card className="flex items-center gap-3 p-4">
         <Avatar initials={inicialesDe(paciente.nombre)} size={44} />
         <span className="min-w-0">
@@ -36,6 +45,6 @@ export default function PatientInfo() {
           </Grupo>
         ))}
       </div>
-    </div>
+    </>
   )
 }
